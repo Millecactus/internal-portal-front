@@ -9,7 +9,7 @@ const AuthCallback = () => {
         const state = urlParams.get('state');
 
         if (code) {
-            fetch('http://localhost:4000/user/login/azure/exchange', {
+            fetch(process.env.NEXT_PUBLIC_API_URL+'/user/login/azure/exchange', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
