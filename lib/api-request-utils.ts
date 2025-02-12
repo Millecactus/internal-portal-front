@@ -51,7 +51,7 @@ export async function checkUserAuthentication(accessToken: string | null): Promi
   }
 
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/check-auth`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/check-auth`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
