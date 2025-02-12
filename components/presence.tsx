@@ -56,16 +56,16 @@ function Presence() { // Renamed function to match export
   const weeks = getNextTwoWeeks();
   const selectedDate = weeks[selectedWeekIndex][0];
 
-  const loadPresenceData = async () => {
+  const loadPresenceData = React.useCallback(async () => {
     const startDate = formatDate(weeks[selectedWeekIndex][0]);
     const data = await fetchPresenceData(startDate);
     console.log(data);
     setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
-  };
+  }, [selectedWeekIndex, weeks]);
 
   useEffect(() => {
     loadPresenceData();
-  }, [selectedWeekIndex]);
+  }, [loadPresenceData]);
 
   const handlePresenceChange = async (type: PresenceType, day: Date) => {
     const filtered = presenceEntries.filter(entry => 
@@ -91,7 +91,7 @@ function Presence() { // Renamed function to match export
   };
 
   const getUserNamesForType = (date: Date, type: PresenceType) => {
-    return getUsersForPresence(presenceEntries, date, type).map(user => {
+    return getUsersForPresence(presenceEntries, date, type).map((user: string | { firstname: string, lastname: string }) => {
       if (typeof user === 'string') {
         const foundUser = MOCK_USERS.find(u => u._id === user);
         return foundUser ? `${foundUser.firstname} ${foundUser.lastname}` : 'Unknown User';
