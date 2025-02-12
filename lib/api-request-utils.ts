@@ -1,0 +1,72 @@
+export async function fetchAPI(endpoint: string, options: RequestInit = {}): Promise<Response> {
+  try {
+    const url = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // 🔥 Envoie automatiquement les cookies HTTP-Only
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    return response;
+  } catch (error) {
+    console.error('Error in fetchAPI:', error);
+    throw error;
+  }
+}
+
+export async function fetchWithoutAuth(endpoint: string, options: RequestInit = {}): Promise<Response> {
+  try {
+    const url = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...options.headers,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Request failed with status ${response.status}`);
+    }
+
+    return response;
+  } catch (error) {
+    console.error('Error in fetchWithoutAuth:', error);
+    throw error;
+  }
+}
+
+export async function checkUserAuthentication(accessToken: string | null): Promise<boolean> {
+  if (!accessToken) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/check-auth`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const data = await response.json();
+    return data.result === "ok";
+  } catch (error) {
+    console.error('Error checking user authentication:', error);
+    return false;
+  }
+}
