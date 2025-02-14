@@ -2,11 +2,15 @@ export async function fetchAPI(endpoint: string, options: RequestInit = {}): Pro
   try {
     const url = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
 
+    // Récupérer le token depuis sessionStorage ou cookies
+    const accessToken = sessionStorage.getItem('accessToken') || document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1] || null;
+
     const response = await fetch(url, {
       ...options,
       headers: {
         ...options.headers,
         'Content-Type': 'application/json',
+        ...(accessToken && { 'Authorization': `Bearer ${accessToken}` }),
       },
       credentials: 'include', // 🔥 Envoie automatiquement les cookies HTTP-Only
     });

@@ -11,8 +11,9 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/_next/') || // Ressources Next.js (CSS, JS, etc.)
     pathname.startsWith('/static/') || // Ton dossier public/static
     pathname.startsWith('/api/') || // Tes endpoints API
-    pathname === '/login' || // La page de connexion
-    pathname === '/login/azure-callback' // Le callback Azure
+    pathname.startsWith('/login') || // La page de connexion
+    pathname.startsWith('/login/azure-callback') || // Le callback Azure 
+  pathname.endsWith('.ico') || pathname.endsWith('.png') || pathname.endsWith('.jpg') || pathname.endsWith('.jpeg') || pathname.endsWith('.gif') || pathname.endsWith('.svg') || pathname.endsWith('.css') || pathname.endsWith('.js')
   ) {
     console.log("Go to next")
     return NextResponse.next();

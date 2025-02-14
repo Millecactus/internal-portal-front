@@ -28,7 +28,7 @@ async function fetchPresenceData(startDate: string) {
 
 async function postPresenceData(presenceEntry: PresenceEntry) {
   try {
-    const response = await fetchAPI('/presence', {
+    const response = await fetchAPI('/presence/presence', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -53,34 +53,53 @@ const INITIAL_PRESENCE: PresenceEntry[] = [
 function Presence() { // Renamed function to match export
   const [presenceEntries, setPresenceEntries] = useState<PresenceEntry[]>(INITIAL_PRESENCE);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
-  const weeks = getNextTwoWeeks();
+
+
+
+  const weeks = React.useMemo(() => getNextTwoWeeks(), []); // Utilisez useMemo pour éviter le recalcul
   const selectedDate = weeks[selectedWeekIndex][0];
-
   const loadPresenceData = React.useCallback(async () => {
-    const startDate = formatDate(weeks[selectedWeekIndex][0]);
-    const data = await fetchPresenceData(startDate);
-    console.log(data);
-    setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
+      const startDate = formatDate(weeks[selectedWeekIndex][0]);
+      const data = await fetchPresenceData(startDate);
+      console.log(data);
+      setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
   }, [selectedWeekIndex, weeks]);
-
+  
   useEffect(() => {
-    loadPresenceData();
+      loadPresenceData();
   }, [loadPresenceData]);
 
   const handlePresenceChange = async (type: PresenceType, day: Date) => {
-    const filtered = presenceEntries.filter(entry => 
-      !(new Date(entry.date).toDateString() === day.toDateString() && 
-        entry.user._id === '64749777ade91471d281f1de')
+    const accessToken = sessionStorage.getItem('accessToken') || document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1] || null;
+    const userId = accessToken ? parseJwt(accessToken)._id : '';
+
+    const filtered = presenceEntries.filter(entry =>
+      !(new Date(entry.date).toDateString() === day.toDateString() &&
+        entry.user._id === userId)
     );
     const newEntry = {
       date: day,
       type,
-      user: { _id: '64749777ade91471d281f1de', firstname: 'You', lastname: '' }
+      user: { _id: userId, firstname: '', lastname: '' }
     };
     setPresenceEntries([...filtered, newEntry]);
     await postPresenceData(newEntry);
-    await loadPresenceData(); // Refresh component with new data
+    loadPresenceData(); // Ajouté pour rafraîchir la vue à la fin
   };
+
+  function parseJwt(token: string) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error('Error parsing JWT:', error);
+      return {};
+    }
+  }
 
   const getCurrentUserPresence = (date: Date) => {
     return getPresenceForDate(presenceEntries, date, '64749777ade91471d281f1de');
@@ -99,7 +118,6 @@ function Presence() { // Renamed function to match export
       return `${user.firstname} ${user.lastname}`;
     });
   };
- 
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
@@ -119,7 +137,7 @@ function Presence() { // Renamed function to match export
             <WeekGrid
               days={weeks[selectedWeekIndex]}
               selectedDate={selectedDate}
-              onDateSelect={() => {}}
+              onDateSelect={() => { }}
               onPresenceChange={handlePresenceChange}
               getPresenceType={getCurrentUserPresence}
               getUserCount={getUserCountForType}
