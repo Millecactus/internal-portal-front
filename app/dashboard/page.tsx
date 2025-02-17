@@ -1,6 +1,5 @@
 'use client'
 
-
 import { AppSidebar } from "@/components/app-sidebar"
 import {
   Breadcrumb,
@@ -14,10 +13,84 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { fetchAPI } from "@/lib/api-request-utils"
+
+import { useState, useEffect } from 'react';
+import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
+
+interface UserData {
+  xpHistory: { amount: number }[];
+  completedQuests: any[];
+  badges: any[];
+  level: number;
+  xpForNextLevel: number;
+}
+
+interface ProfileData {
+  firstname: string;
+  lastname: string;
+  email: string;
+}
 
 export default function Page() {
-  
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [profileData, setProfileData] = useState<ProfileData | null>(null);
+  const [peopleAtOfficeToday, setPeopleAtOfficeToday] = useState<string[]>([]);
 
+  useEffect(() => {
+    async function fetchUserData() {
+      try {
+        const response = await fetchAPI('/levelling/');
+        if (!response.ok) {
+          throw new Error('Erreur lors de la récupération des données de levelling');
+        }
+        const data = await response.json();
+        setUserData(data);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des données de levelling:', error);
+      }
+    }
+
+    async function fetchProfileData() {
+      try {
+        const response = await fetchAPI('/users/profile');
+        if (!response.ok) {
+          throw new Error('Erreur lors de la récupération des données de profil');
+        }
+        const data = await response.json();
+        setProfileData(data);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des données de profil:', error);
+      }
+    }
+
+    async function fetchPresenceData() {
+      try {
+        const response = await fetchAPI('/presence/today');
+        if (!response.ok) {
+          throw new Error('Erreur lors de la récupération des données de présence');
+        }
+        const data = await response.json();
+        const officePeople = data
+          .filter((entry: { type: string }) => entry.type === 'office')
+          .map((entry: { user: { firstname: string, lastname: string } }) => `${entry.user.firstname} ${entry.user.lastname}`);
+        console.log(officePeople);
+        setPeopleAtOfficeToday(officePeople);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des données de présence:', error);
+      }
+    }
+
+    fetchUserData();
+    fetchProfileData();
+    fetchPresenceData();
+  }, []);
+
+  const totalXP = userData?.xpHistory.reduce((acc, entry) => acc + entry.amount, 0) || 0;
+  const completedQuestsCount = userData?.completedQuests.length || 0;
+  const badgesCount = userData?.badges.length || 0;
+  const level = userData?.level;
+  const xpForNextLevel = userData?.xpForNextLevel;
   return (
     <SidebarProvider
       style={
@@ -29,31 +102,105 @@ export default function Page() {
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-          <SidebarTrigger className="-ml-1" />
+          <SidebarTrigger className="-ml-1"  />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/dashboard" >Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4">
-          <div className="mb-4">
-            <h2 className="text-lg font-semibold">Bienvenue sur le dashboard (work in progress)</h2>
-            <a href="/presence" className="mt-2 inline-block rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
-              Planning de présence
-            </a>
+          {profileData && (
+            <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
+              <div className="w-16 h-16 bg-gray-200 rounded-full flex-shrink-0"></div> {/* Placeholder pour la photo de profil */}
+              <div>
+                <h3 className="text-lg font-medium">Bienvenue !</h3>
+                <p className="text-sm font-bold">Prénom: <span className="text-lg">{profileData.firstname}</span></p>
+                <p className="text-sm font-bold">Nom: <span className="text-lg">{profileData.lastname}</span></p>
+                <p className="text-sm font-bold">Email: <span className="text-lg">{profileData.email}</span></p>
+              </div>
+            </div>
+          )}
+          <div className="grid grid-cols-3 gap-4">
+            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <Star className="h-5 w-5 text-yellow-500" />
+              <div>
+                <h3 className="text-sm font-medium">Niveau</h3>
+                <p className="text-lg font-bold">{level}</p>
+                <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                  <div
+                    className="bg-blue-600 h-2.5 rounded-full"
+                    style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
+                  ></div>
+                </div>
+                <p className="text-sm mt-1">Progrès vers le niveau suivant : {totalXP}/{xpForNextLevel ? totalXP + xpForNextLevel : 'N/A'} XP</p>
+                <div className="mt-2">
+                  <a href="/levelling" className="inline-block rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+                    Voir le détail du niveau
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-green-500" />
+              <div>
+                <h3 className="text-sm font-medium">Quêtes complétées</h3>
+                <p className="text-lg font-bold">{completedQuestsCount}</p>
+              </div>
+            </div>
+            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <Award className="h-5 w-5 text-blue-500" />
+              <div>
+                <h3 className="text-sm font-medium">Badges</h3>
+                <p className="text-lg font-bold">{badgesCount}</p>
+              </div>
+            </div>
+            <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+              <h3 className="text-sm font-medium">Au bureau aujourd'hui</h3>
+              <ul className="list-disc pl-5">
+                {peopleAtOfficeToday.length > 0 ? (
+                  peopleAtOfficeToday.map((person, index) => (
+                    <li key={index} className="text-sm font-bold">
+                      {person}
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-sm font-bold">
+                    Personne 😱
+                  </li>
+                )}
+              </ul>
+              <div className="mt-2">
+                <a href="/presence" className="inline-block rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+                  Planning de présence
+                </a>
+              </div>
+            </div>
+            <div className="p-4 bg-white rounded-lg shadow flex justify-center items-center">
+              <div className="flex flex-col items-center">
+                <h3 className="text-sm font-medium mb-2">Rejoindre notre serveur Discord</h3>
+                <iframe
+                  src="https://discord.com/widget?id=785522078152392705&theme=dark"
+                  width="350"
+                  height="500"
+                  frameBorder="0"
+                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
+                </iframe>
+              </div>
+            </div>
           </div>
-          {Array.from({ length: 10 }).map((_, index) => (
-            <div
-              key={index}
-              className="aspect-video h-12 w-full rounded-lg bg-muted/50"
-            />
-          ))}
         </div>
+        {Array.from({ length: 10 }).map((_, index) => (
+          <div
+            key={index}
+            className="aspect-video h-12 w-full rounded-lg bg-muted/50"
+          />
+        ))}
+
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

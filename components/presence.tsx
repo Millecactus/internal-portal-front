@@ -121,10 +121,10 @@ function Presence() { // Renamed function to match export
 
   return (
     <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-white rounded-xl shadow-lg p-8">
+      <div className="space-y-8">
+        <div className="bg-white rounded-xl shadow-lg p-8 w-full">
           <h1 className="text-2xl font-bold text-gray-900 mb-6">
-            Office Presence Planner
+            Planning de présence
           </h1>
 
           <div className="space-y-6">
