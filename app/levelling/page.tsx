@@ -48,16 +48,8 @@ interface UserData {
     xpForNextLevel: number;
 }
 
-interface ProfileData {
-    firstname: string;
-    lastname: string;
-    email: string;
-}
-
 export default function Page() {
     const [userData, setUserData] = useState<UserData | null>(null);
-    const [profileData, setProfileData] = useState<ProfileData | null>(null);
-    const [peopleAtOfficeToday, setPeopleAtOfficeToday] = useState<string[]>([]);
 
     useEffect(() => {
         async function fetchUserData() {
@@ -73,39 +65,7 @@ export default function Page() {
             }
         }
 
-        async function fetchProfileData() {
-            try {
-                const response = await fetchAPI('/users/profile');
-                if (!response.ok) {
-                    throw new Error('Erreur lors de la récupération des données de profil');
-                }
-                const data = await response.json();
-                setProfileData(data);
-            } catch (error) {
-                console.error('Erreur lors de la récupération des données de profil:', error);
-            }
-        }
-
-        async function fetchPresenceData() {
-            try {
-                const response = await fetchAPI('/presence/today');
-                if (!response.ok) {
-                    throw new Error('Erreur lors de la récupération des données de présence');
-                }
-                const data = await response.json();
-                const officePeople = data
-                    .filter((entry: { type: string }) => entry.type === 'office')
-                    .map((entry: { user: { firstname: string, lastname: string } }) => `${entry.user.firstname} ${entry.user.lastname}`);
-                console.log(officePeople);
-                setPeopleAtOfficeToday(officePeople);
-            } catch (error) {
-                console.error('Erreur lors de la récupération des données de présence:', error);
-            }
-        }
-
         fetchUserData();
-        fetchProfileData();
-        fetchPresenceData();
     }, []);
 
     const totalXP = userData?.xpHistory.reduce((acc, entry) => acc + entry.amount, 0) || 0;

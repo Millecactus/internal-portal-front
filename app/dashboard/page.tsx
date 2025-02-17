@@ -20,8 +20,8 @@ import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icô
 
 interface UserData {
   xpHistory: { amount: number }[];
-  completedQuests: any[];
-  badges: any[];
+  completedQuests: object[]; // Remplacement de any par object
+  badges: object[]; // Remplacement de any par object
   level: number;
   xpForNextLevel: number;
 }
@@ -159,7 +159,7 @@ export default function Page() {
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
-              <h3 className="text-sm font-medium">Au bureau aujourd'hui</h3>
+              <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
               <ul className="list-disc pl-5">
                 {peopleAtOfficeToday.length > 0 ? (
                   peopleAtOfficeToday.map((person, index) => (
