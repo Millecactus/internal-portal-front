@@ -3,12 +3,12 @@
 import { useEffect } from 'react';
 
 const AuthCallback = () => {
-    console.log("auth callback")
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const state = urlParams.get('state');
         console.log("code received")
+
         if (code) {
             fetch(process.env.NEXT_PUBLIC_API_URL+'/users/login/azure/exchange', {
                 method: 'POST',
@@ -20,7 +20,8 @@ const AuthCallback = () => {
             })
                 .then((response) => {
                     if (!response.ok) {
-                        throw new Error('Network response was not ok');
+                        console.error('Authentication failed');
+                         window.location.href = `/register`;
                     }
                     console.log(response);
 
@@ -28,6 +29,7 @@ const AuthCallback = () => {
                         const accessToken = data.accessToken;
                         const refreshToken = data.refreshToken;
 
+                        
                         // Stockage dans sessionStorage
                         sessionStorage.setItem('accessToken', accessToken);
                         sessionStorage.setItem('refreshToken', refreshToken);
@@ -43,7 +45,8 @@ const AuthCallback = () => {
                 })
                 .catch((error) => {
                     console.error('Authentication failed', error);
-                    window.location.href = '/login';
+                    window.location.href = `/register`;
+
                 });
         }
     }, []);

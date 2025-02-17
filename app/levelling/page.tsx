@@ -48,8 +48,17 @@ interface UserData {
     xpForNextLevel: number;
 }
 
+interface AvailableQuest {
+    _id: string;
+    name: string;
+    description: string;
+    xpReward: number;
+    badgeReward?: string;
+}
+
 export default function Page() {
     const [userData, setUserData] = useState<UserData | null>(null);
+    const [availableQuests, setAvailableQuests] = useState<AvailableQuest[]>([]);
 
     useEffect(() => {
         async function fetchUserData() {
@@ -65,7 +74,21 @@ export default function Page() {
             }
         }
 
+        async function fetchAvailableQuests() {
+            try {
+                const response = await fetchAPI('/levelling/available-quests');
+                if (!response.ok) {
+                    throw new Error('Erreur lors de la récupération des quêtes disponibles');
+                }
+                const data = await response.json();
+                setAvailableQuests(data);
+            } catch (error) {
+                console.error('Erreur lors de la récupération des quêtes disponibles:', error);
+            }
+        }
+
         fetchUserData();
+        fetchAvailableQuests();
     }, []);
 
     const totalXP = userData?.xpHistory.reduce((acc, entry) => acc + entry.amount, 0) || 0;
@@ -100,8 +123,7 @@ export default function Page() {
                         <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2 w-full">
                             <Star className="h-5 w-5 text-yellow-500" />
                             <div className="flex-1">
-                                <h3 className="text-sm font-medium">Niveau</h3>
-                                <p className="text-lg font-bold">{level}</p>
+                                <p className="text-lg font-bold">Niveau {level}</p>
                                 <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
                                     <div
                                         className="bg-blue-600 h-2.5 rounded-full"
@@ -119,6 +141,7 @@ export default function Page() {
                                 <h3 className="text-sm font-medium">Quêtes complétées</h3>
                                 <p className="text-lg font-bold">{completedQuestsCount}</p>
                             </div>
+                            
                         </div>
                         <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
                             <Award className="h-5 w-5 text-blue-500" />
@@ -135,20 +158,37 @@ export default function Page() {
                             <ul className="list-disc pl-5">
                                 {userData?.completedQuests.map((completedQuest, index) => (
                                     <li key={index} className="text-sm">
-                                        {completedQuest.quest.name} - {new Date(completedQuest.completionDate).toLocaleDateString()}
+                                        {completedQuest.quest.name} - le {new Date(completedQuest.completionDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}
                                     </li>
                                 ))}
                             </ul>
                         </div>
                         <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
                             <h3 className="text-sm font-medium">Badges obtenus</h3>
-                            <ul className="list-disc pl-5">
+                            <div className="grid grid-cols-2 gap-4">
                                 {userData?.badges.map((badge, index) => (
-                                    <li key={index} className="text-sm">
-                                        {badge.badge.name} - {new Date(badge.awardedDate).toLocaleDateString()}
-                                    </li>
+                                    <div key={index} className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg">
+                                        <div className="w-16 h-16 bg-gray-300 rounded-md"></div> {/* Placeholder pour l'image */}
+                                        <div className="flex-1">
+                                            <p className="text-sm font-bold">{badge.badge.name}</p>
+                                            <p className="text-xs">Obtenu le {new Date(badge.awardedDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                                        </div>
+                                    </div>
                                 ))}
-                            </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                        <h3 className="text-sm font-medium">Quêtes disponibles</h3>
+                        <div className="space-y-2">
+                            {availableQuests.map((quest, index) => (
+                                <div key={index} className="p-4 bg-gray-100 rounded-lg shadow">
+                                    <h4 className="text-md font-semibold">{quest.name}</h4>
+                                    <p className="text-sm">{quest.description}</p>
+                                    <p className="text-sm font-bold">XP: {quest.xpReward}</p>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>

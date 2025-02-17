@@ -13,6 +13,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/') || // Tes endpoints API
     pathname.startsWith('/login') || // La page de connexion
     pathname.startsWith('/login/azure-callback') || // Le callback Azure 
+    pathname.startsWith('/register') || // Le callback Azure 
   pathname.endsWith('.ico') || pathname.endsWith('.png') || pathname.endsWith('.jpg') || pathname.endsWith('.jpeg') || pathname.endsWith('.gif') || pathname.endsWith('.svg') || pathname.endsWith('.css') || pathname.endsWith('.js')
   ) {
     console.log("Go to next")
