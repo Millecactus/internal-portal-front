@@ -134,7 +134,7 @@ export default function Page() {
               </div>
             </div>
           )}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
               <Star className="h-10 w-10 text-yellow-500" />
               <div className="flex-1">
