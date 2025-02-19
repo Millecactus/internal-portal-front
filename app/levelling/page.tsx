@@ -121,12 +121,12 @@ export default function Page() {
 
                     <div className="grid grid-cols-1 gap-4">
                         <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2 w-full">
-                            <Star className="h-5 w-5 text-yellow-500" />
+                            <Star className="h-10 w-10 text-yellow-500" />
                             <div className="flex-1">
                                 <p className="text-lg font-bold">Niveau {level}</p>
                                 <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
                                     <div
-                                        className="bg-blue-600 h-2.5 rounded-full"
+                                        className="bg-primary h-2.5 rounded-full"
                                         style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
                                     ></div>
                                 </div>
@@ -136,7 +136,7 @@ export default function Page() {
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-                            <CheckCircle className="h-5 w-5 text-green-500" />
+                            <CheckCircle className="h-10 w-10 text-green-500" />
                             <div>
                                 <h3 className="text-sm font-medium">Quêtes complétées</h3>
                                 <p className="text-lg font-bold">{completedQuestsCount}</p>
@@ -144,7 +144,7 @@ export default function Page() {
                             
                         </div>
                         <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-                            <Award className="h-5 w-5 text-blue-500" />
+                            <Award className="h-10 w-10 text-blue-500" />
                             <div>
                                 <h3 className="text-sm font-medium">Badges</h3>
                                 <p className="text-lg font-bold">{badgesCount}</p>

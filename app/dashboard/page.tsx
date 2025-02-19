@@ -156,14 +156,14 @@ export default function Page() {
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-500" />
+              <CheckCircle className="h-10 w-10 text-green-500" />
               <div>
                 <h3 className="text-sm font-medium">Quêtes complétées</h3>
                 <p className="text-lg font-bold">{completedQuestsCount}</p>
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <Award className="h-5 w-5 text-blue-500" />
+              <Award className="h-10 w-10 text-blue-500" />
               <div>
                 <h3 className="text-sm font-medium">Badges</h3>
                 <p className="text-lg font-bold">{badgesCount}</p>
