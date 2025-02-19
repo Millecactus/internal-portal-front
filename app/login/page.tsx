@@ -9,7 +9,17 @@ export default function Page() {
   const router = useRouter();
 
   useEffect(() => {
-    const accessToken = sessionStorage.getItem('accessToken') || document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1] || null;
+    let accessToken = null;
+    try {
+      accessToken = sessionStorage.getItem('accessToken');
+    } catch (error) {
+      console.error('Erreur lors de l\'accès à sessionStorage:', error);
+    }
+
+    if (!accessToken) {
+      const cookieToken = document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1];
+      accessToken = cookieToken || null;
+    }
     
     if (accessToken) {
       checkUserAuthentication(accessToken).then(isAuthenticated => {
@@ -20,7 +30,7 @@ export default function Page() {
         console.error('Erreur lors de la vérification de l\'authentification:', error);
       });
     }
-  }, []);
+  }, [router]);
 
   return (
     <div className="flex h-screen w-full items-center justify-center px-4">
