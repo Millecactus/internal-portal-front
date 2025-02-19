@@ -18,6 +18,7 @@ import { CircleParking, Calendar } from 'lucide-react'; // Importation de l'icô
 
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
+import Image from 'next/image'; // Importation de l'élément Image de Next.js
 
 interface UserData {
   xpHistory: { amount: number }[];
@@ -75,7 +76,6 @@ export default function Page() {
         const officePeople = data
           .filter((entry: { type: string }) => entry.type === 'office')
           .map((entry: { user: { firstname: string, lastname: string } }) => `${entry.user.firstname} ${entry.user.lastname}`);
-        console.log(officePeople);
         setPeopleAtOfficeToday(officePeople);
       } catch (error) {
         console.error('Erreur lors de la récupération des données de présence:', error);
@@ -116,9 +116,11 @@ export default function Page() {
         <div className="flex flex-1 flex-col gap-4 p-4">
           {profileData && (
             <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
-              <img
+              <Image
                 src="/avatar.png"
                 alt="Photo de profil"
+                width={64}
+                height={64}
                 className="w-16 h-16 rounded-full flex-shrink-0"
               />
               <div>
