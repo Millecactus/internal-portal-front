@@ -11,7 +11,7 @@ interface WeekSelectorProps {
 
 export function WeekSelector({ weeks, selectedWeekIndex, onWeekChange }: WeekSelectorProps) {
   return (
-    <div className="flex items-center justify-between px-4 py-2 bg-muted rounded-lg">
+    <div className="flex items-center justify-between px-4 py-2 bg-black text-white rounded-lg">
       <Button
         variant="ghost"
         size="icon"

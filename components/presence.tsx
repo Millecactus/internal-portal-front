@@ -57,7 +57,8 @@ function Presence() { // Renamed function to match export
 
 
   const weeks = React.useMemo(() => getNextTwoWeeks(), []); // Utilisez useMemo pour éviter le recalcul
-  const selectedDate = weeks[selectedWeekIndex][0];
+  const today = new Date();
+  const selectedDate = today;
   const loadPresenceData = React.useCallback(async () => {
       const startDate = formatDate(weeks[selectedWeekIndex][0]);
       const data = await fetchPresenceData(startDate);

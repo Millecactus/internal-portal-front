@@ -40,12 +40,12 @@ export function WeekGrid({
                 key={day.toISOString()}
                 className={cn(
                   "p-4 text-center font-medium w-1/6",
-                  formatDate(selectedDate) === formatDate(day) && "bg-primary/10"
+                  formatDate(selectedDate) === formatDate(day) && "text-white bg-primary"
                 )}
                 onClick={() => onDateSelect(day)}
               >
                 <div>{format(day, 'EEE')}</div>
-                <div className="text-sm text-gray-500">{format(day, 'MMM d')}</div>
+                <div className={cn("text-sm text-gray-500", formatDate(selectedDate) === formatDate(day) && "text-white")}>{format(day, 'MMM d')}</div>
               </th>
             ))}
           </tr>
@@ -73,8 +73,8 @@ export function WeekGrid({
                     key={`${day.toISOString()}-${type}`}
                     className={cn(
                       "p-4 border-l relative w-1/6",
-                      isSelected && "bg-primary/10",
-                      "group hover:bg-gray-50 transition-colors"
+                      isSelected && "bg-primary/30",
+                      "group hover:bg-primary transition-colors"
                     )}
                   >
                     <div className="min-h-[80px] flex flex-col items-center justify-center gap-1 overflow-y-auto max-h-24">
@@ -90,7 +90,7 @@ export function WeekGrid({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-0 m-auto h-8 w-8"
+                        className="opacity-0 group-hover:opacity-100  transition-opacity absolute inset-0 m-auto h-8 w-8"
                         onClick={() => handleCellClick(type, day)}
                       >
                         <Plus className="h-4 w-4" />

@@ -14,6 +14,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { fetchAPI } from "@/lib/api-request-utils"
+import { CircleParking, Calendar } from 'lucide-react'; // Importation de l'icône de calendrier
 
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
@@ -102,12 +103,12 @@ export default function Page() {
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-          <SidebarTrigger className="-ml-1"  />
+          <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="/dashboard" >Dashboard</BreadcrumbLink>
+                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
@@ -115,27 +116,43 @@ export default function Page() {
         <div className="flex flex-1 flex-col gap-4 p-4">
           {profileData && (
             <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
-              <div className="w-16 h-16 bg-gray-200 rounded-full flex-shrink-0"></div> {/* Placeholder pour la photo de profil */}
+              <img
+                src="/avatar.png"
+                alt="Photo de profil"
+                className="w-16 h-16 rounded-full flex-shrink-0"
+              />
               <div>
                 <h3 className="text-lg font-medium">Bienvenue !</h3>
-                <p className="text-sm font-bold"><span className="text-lg">{profileData.firstname} {profileData.lastname}</span></p>
-                <p className="text-sm font-bold"><span className="text-lg">{profileData.email}</span></p>
+                <p className="text-sm font-bold">
+                  <span className="text-lg">
+                    {profileData.firstname} {profileData.lastname}
+                  </span>
+                </p>
+                <p className="text-sm font-bold">
+                  <span className="text-lg">{profileData.email}</span>
+                </p>
               </div>
             </div>
           )}
           <div className="grid grid-cols-3 gap-4">
             <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <Star className="h-5 w-5 text-yellow-500" />
+              <Star className="h-10 w-10 text-yellow-500" />
               <div className="flex-1">
                 <p className="text-lg font-bold">Niveau {level}</p>
                 <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
                   <div
-                    className="bg-blue-600 h-2.5 rounded-full"
-                    style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
+                    className="bg-primary h-2.5 rounded-full"
+                    style={{
+                      width: `${
+                        (totalXP / (totalXP + (xpForNextLevel || 0))) * 100
+                      }%`,
+                    }}
                   ></div>
                 </div>
-                <p className="text-sm mt-1">Progrès vers le niveau suivant : {totalXP}/{xpForNextLevel ? totalXP + xpForNextLevel : 'N/A'} XP</p>
-                
+                <p className="text-sm mt-1">
+                  Progrès vers le niveau suivant : {totalXP}/
+                  {xpForNextLevel ? totalXP + xpForNextLevel : "N/A"} XP
+                </p>
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
@@ -162,39 +179,63 @@ export default function Page() {
                     </li>
                   ))
                 ) : (
-                  <li className="text-sm font-bold">
-                    Personne 😱
-                  </li>
+                  <li className="text-sm font-bold">Personne 😱</li>
                 )}
               </ul>
-              <div className="mt-2">
-                <a href="/presence" className="inline-block rounded bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
+              <div className="mt-2 flex justify-start">
+                <a
+                  href="/presence"
+                  className="rounded bg-primary px-4 py-2 text-white hover:bg-secondary flex items-center gap-2"
+                >
+                  <CircleParking />
                   Planning de présence
                 </a>
               </div>
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex justify-center items-center">
               <div className="flex flex-col items-center">
-                <h3 className="text-sm font-medium mb-2">Rejoindre notre serveur Discord</h3>
+                <h3 className="text-sm font-medium mb-2">
+                  Rejoindre notre serveur Discord
+                </h3>
                 <iframe
                   src="https://discord.com/widget?id=785522078152392705&theme=dark"
                   width="350"
                   height="500"
                   frameBorder="0"
-                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
-                </iframe>
+                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                ></iframe>
               </div>
+            </div>
+            <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+              <h3 className="text-sm font-medium">Prochains évènements</h3>
+              <ul className="list-none pl-0">
+                <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  <div>
+                    <h4 className="text-md font-bold">Monthly Février</h4>
+                    <p className="text-sm">06/03/2025 à 18h</p>
+                  </div>
+                </li>
+                <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  <div>
+                    <h4 className="text-md font-bold">Lan Programisto</h4>
+                    <p className="text-sm">15/03/2025 à 18h</p>
+                  </div>
+                </li>
+                <li className="p-2 bg-gray-100 rounded-lg flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-primary" />
+                  <div>
+                    <h4 className="text-md font-bold">Monthly Mars</h4>
+                    <p className="text-sm">03/04/2025 à 18h</p>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
-        {Array.from({ length: 10 }).map((_, index) => (
-          <div
-            key={index}
-            className="aspect-video h-12 w-full rounded-lg bg-muted/50"
-          />
-        ))}
-
       </SidebarInset>
     </SidebarProvider>
   );
+
 }

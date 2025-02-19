@@ -21,26 +21,27 @@ const AuthCallback = () => {
                 .then((response) => {
                     if (!response.ok) {
                         console.error('Authentication failed');
-                         window.location.href = `/register`;
+                        window.location.href = `/register`;
                     }
-                    console.log(response);
+                    else {
+                        console.log(response);
 
-                    response.json().then(data => {
-                        const accessToken = data.accessToken;
-                        const refreshToken = data.refreshToken;
-
-                        
-                        // Stockage dans sessionStorage
-                        sessionStorage.setItem('accessToken', accessToken);
-                        sessionStorage.setItem('refreshToken', refreshToken);
-
-                        // Stockage dans les cookies
-                        document.cookie = `accessToken=${accessToken}; path=/;`;
-                        document.cookie = `refreshToken=${refreshToken}; path=/;`;
-                        window.history.replaceState({}, document.title, window.location.pathname);
-                        window.location.href = '/dashboard';
-                    });
-
+                        response.json().then(data => {
+                            const accessToken = data.accessToken;
+                            const refreshToken = data.refreshToken;
+    
+                            
+                            // Stockage dans sessionStorage
+                            sessionStorage.setItem('accessToken', accessToken);
+                            sessionStorage.setItem('refreshToken', refreshToken);
+    
+                            // Stockage dans les cookies
+                            document.cookie = `accessToken=${accessToken}; path=/;`;
+                            document.cookie = `refreshToken=${refreshToken}; path=/;`;
+                            window.history.replaceState({}, document.title, window.location.pathname);
+                            window.location.href = '/dashboard';
+                        });
+                    }
                     
                 })
                 .catch((error) => {
