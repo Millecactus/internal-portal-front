@@ -78,15 +78,10 @@ export function WeekGrid({
                         "group hover:bg-primary transition-colors"
                       )}
                     >
-                      <div className="min-h-[80px] flex flex-col items-center justify-center gap-1 overflow-y-auto max-h-24 px-2">
+                      <div className="min-h-[100px] flex flex-col items-center justify-start gap-1 overflow-y-auto max-h-24 px-2 text-center">
                         <div className="text-sm">
                           {userNames.map((name, index) => (
                             <React.Fragment key={index}>
-                              {index === 0 && userNames.length > 5 && (
-                                <span className="block ">
-                                  <br />
-                                </span>
-                              )}
                               {name}
                               <br />
                             </React.Fragment>
