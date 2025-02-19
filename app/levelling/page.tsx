@@ -165,7 +165,7 @@ export default function Page() {
                         </div>
                         <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
                             <h3 className="text-sm font-medium">Badges obtenus</h3>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {userData?.badges.map((badge, index) => (
                                     <div key={index} className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg">
                                         <div className="w-16 h-16 bg-gray-300 rounded-md"></div> {/* Placeholder pour l'image */}
@@ -192,12 +192,6 @@ export default function Page() {
                         </div>
                     </div>
                 </div>
-                {Array.from({ length: 10 }).map((_, index) => (
-                    <div
-                        key={index}
-                        className="aspect-video h-12 w-full rounded-lg bg-muted/50"
-                    />
-                ))}
 
             </SidebarInset>
         </SidebarProvider>

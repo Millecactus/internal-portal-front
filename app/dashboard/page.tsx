@@ -39,6 +39,62 @@ export default function Page() {
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [peopleAtOfficeToday, setPeopleAtOfficeToday] = useState<string[]>([]);
 
+
+  useEffect(() => {
+    const konamiCode = [
+      "ArrowUp", "ArrowUp",
+      "ArrowDown", "ArrowDown",
+      "ArrowLeft", "ArrowRight",
+      "ArrowLeft", "ArrowRight",
+      "b", "a"
+    ];
+
+    let konamiIndex = 0;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === konamiCode[konamiIndex]) {
+        konamiIndex++;
+        if (konamiIndex === konamiCode.length) {
+          activateNeonMode();
+          konamiIndex = 0;
+        }
+      } else {
+        konamiIndex = 0;
+      }
+    }
+
+    function activateNeonMode() {
+      document.body.classList.add("neon-mode");
+      const konamiImage = document.createElement("img");
+      konamiImage.src = "/konamicode.png";
+      konamiImage.style.position = "fixed";
+      konamiImage.style.left = "0";
+      konamiImage.style.top = "50%";
+      konamiImage.style.transform = "translateY(-50%)";
+      konamiImage.style.transition = "left 5s ease-in-out";
+      document.body.appendChild(konamiImage);
+
+      // Déplacer l'image vers la droite
+      setTimeout(() => {
+        konamiImage.style.left = "100%";
+      }, 0);
+
+      // Revenir à la normale après 5s
+      setTimeout(() => {
+        document.body.classList.remove("neon-mode");
+        document.body.removeChild(konamiImage);
+      }, 5000);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    // Nettoyage de l'événement lors du démontage du composant
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+
   useEffect(() => {
     async function fetchUserData() {
       try {
