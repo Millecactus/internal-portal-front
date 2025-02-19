@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import { fetchAPI } from '@/lib/api-request-utils';
+
 
 const AuthCallback = () => {
     useEffect(() => {
@@ -39,7 +41,29 @@ const AuthCallback = () => {
                             document.cookie = `accessToken=${accessToken}; path=/;`;
                             document.cookie = `refreshToken=${refreshToken}; path=/;`;
                             window.history.replaceState({}, document.title, window.location.pathname);
+
+
+                            (async () => {
+                                try {
+                                    const response = await fetchAPI('/users/profile');
+
+                                    if (!response.ok) {
+                                        throw new Error('Failed to fetch user profile');
+                                    }
+
+                                    const userData = await response.json();
+                                    const { firstname, lastname, email } = userData;
+                                    sessionStorage.setItem('user', JSON.stringify({ firstname, lastname, email }));
+                                } catch (error) {
+                                    console.error('Failed to fetch user profile', error);
+                                }
+                            })();
+
+
                             window.location.href = '/dashboard';
+
+
+
                         });
                     }
                     
