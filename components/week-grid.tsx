@@ -78,10 +78,15 @@ export function WeekGrid({
                         "group hover:bg-primary transition-colors"
                       )}
                     >
-                      <div className="min-h-[80px] flex flex-col items-center justify-center gap-1 overflow-y-auto max-h-24">
+                      <div className="min-h-[80px] flex flex-col items-center justify-center gap-1 overflow-y-auto max-h-24 px-2">
                         <div className="text-sm">
                           {userNames.map((name, index) => (
                             <React.Fragment key={index}>
+                              {index === 0 && userNames.length > 5 && (
+                                <span className="block ">
+                                  <br />
+                                </span>
+                              )}
                               {name}
                               <br />
                             </React.Fragment>
@@ -91,7 +96,7 @@ export function WeekGrid({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="opacity-0 group-hover:opacity-100  transition-opacity absolute inset-0 m-auto h-8 w-8"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-0 m-auto h-8 w-8"
                           onClick={() => handleCellClick(type, day)}
                         >
                           <Plus className="h-4 w-4" />
