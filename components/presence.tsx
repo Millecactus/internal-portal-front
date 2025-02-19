@@ -116,7 +116,7 @@ function Presence() { // Renamed function to match export
         const foundUser = MOCK_USERS.find(u => u._id === user);
         return foundUser ? `${foundUser.firstname} ${foundUser.lastname}` : 'Unknown User';
       }
-      return `${user.firstname} ${user.lastname}`;
+      return `${user.firstname.charAt(0).toUpperCase() + user.firstname.slice(1).toLowerCase()} ${user.lastname.charAt(0).toUpperCase() + user.lastname.slice(1).toLowerCase()}`;
     });
   };
 
