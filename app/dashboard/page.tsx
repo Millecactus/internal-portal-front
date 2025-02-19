@@ -212,7 +212,7 @@ export default function Page() {
                 <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-primary" />
                   <div>
-                    <h4 className="text-md font-bold">Monthly Février</h4>
+                    <h4 className="text-md font-bold">Monthly Mars</h4>
                     <p className="text-sm">06/03/2025 à 18h</p>
                   </div>
                 </li>
@@ -220,13 +220,13 @@ export default function Page() {
                   <Calendar className="h-5 w-5 text-primary" />
                   <div>
                     <h4 className="text-md font-bold">Lan Programisto</h4>
-                    <p className="text-sm">15/03/2025 à 18h</p>
+                    <p className="text-sm">14/03/2025 à 18h</p>
                   </div>
                 </li>
                 <li className="p-2 bg-gray-100 rounded-lg flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-primary" />
                   <div>
-                    <h4 className="text-md font-bold">Monthly Mars</h4>
+                    <h4 className="text-md font-bold">Monthly Avril</h4>
                     <p className="text-sm">03/04/2025 à 18h</p>
                   </div>
                 </li>
