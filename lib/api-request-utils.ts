@@ -16,7 +16,11 @@ export async function fetchAPI(endpoint: string, options: RequestInit = {}): Pro
     });
 
     if (!response.ok) {
-      throw new Error(`Request failed with status ${response.status}`);
+      if (response.status === 401) {
+        window.location.href = '/login';
+      } else {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
     }
 
     return response;
