@@ -53,12 +53,10 @@ const INITIAL_PRESENCE: PresenceEntry[] = [
 function Presence() { // Renamed function to match export
   const [presenceEntries, setPresenceEntries] = useState<PresenceEntry[]>(INITIAL_PRESENCE);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
-
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
 
   const weeks = React.useMemo(() => getNextTwoWeeks(), []); // Utilisez useMemo pour éviter le recalcul
-  const today = new Date();
-  const selectedDate = today;
   const loadPresenceData = React.useCallback(async () => {
       const startDate = formatDate(weeks[selectedWeekIndex][0]);
       const data = await fetchPresenceData(startDate);
@@ -66,6 +64,10 @@ function Presence() { // Renamed function to match export
       setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
   }, [selectedWeekIndex, weeks]);
   
+  useEffect(() => {
+    setSelectedDate(new Date());
+  }, []);
+
   useEffect(() => {
       loadPresenceData();
   }, [loadPresenceData]);

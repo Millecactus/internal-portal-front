@@ -1,3 +1,4 @@
+'use client'
 import React from 'react';
 import { format } from 'date-fns';
 import { Building2, Home, Briefcase, Plus, GraduationCap, DoorOpen } from 'lucide-react';
