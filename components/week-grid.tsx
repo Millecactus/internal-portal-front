@@ -1,19 +1,24 @@
 'use client'
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { format } from 'date-fns';
-import { Building2, Home, Briefcase, Plus, GraduationCap, DoorOpen } from 'lucide-react';
+import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus } from 'lucide-react';
 import { Button } from './ui/button';
 import { PresenceType } from '@/types/presence';
 import { cn } from '@/lib/utils';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 interface WeekGridProps {
   days: Date[];
   selectedDate: Date;
   onDateSelect: (date: Date) => void;
   onPresenceChange: (type: PresenceType, day: Date) => void;
-  getPresenceType: (date: Date) => PresenceType | undefined;
-  getUserCount: (date: Date, type: PresenceType) => number;
-  getUserNames: (date: Date, type: PresenceType) => string[];
+  getUserNames: (date: Date, type: PresenceType, period: string) => string[];
+  currentUser: { firstname: string; lastname: string } | null;
 }
 
 export function WeekGrid({
@@ -21,13 +26,55 @@ export function WeekGrid({
   selectedDate,
   onDateSelect,
   onPresenceChange,
-  getPresenceType,
-  getUserCount,
   getUserNames,
+  currentUser,
 }: WeekGridProps) {
-  const handleCellClick = (type: PresenceType, day: Date) => {
-    onDateSelect(day);
-    onPresenceChange(type, day);
+  const [expandedType, setExpandedType] = useState<{ [key: string]: PresenceType | null }>({});
+
+  useEffect(() => {
+    const initialExpandedType: { [key: string]: PresenceType | null } = {};
+    days.forEach(day => {
+      const dayKey = day.toISOString();
+      initialExpandedType[dayKey] = 'office'; // Par défaut, la catégorie "office" est dépliée
+    });
+    setExpandedType(initialExpandedType);
+  }, [days]);
+
+  const handleButtonClick = (type: PresenceType, day: Date) => {
+    const dayKey = day.toISOString();
+    setExpandedType((prev) => ({
+      ...prev,
+      [dayKey]: prev[dayKey] === type ? null : type,
+    }));
+  };
+
+  const handleAddClick = (type: PresenceType, day: Date, period: string) => {
+    const adjustedDay = new Date(day);
+    if (period === 'Matin') {
+      adjustedDay.setHours(2, 0, 0, 0); // Minuit pour le matin
+    } else if (period === 'Après-midi') {
+      adjustedDay.setHours(14, 0, 0, 0); // 12h pour l'après-midi
+    }
+    onPresenceChange(type, adjustedDay);
+  };
+
+  const currentUserName = currentUser ? `${currentUser.firstname} ${currentUser.lastname}` : '';
+
+  const translateType = (type: PresenceType) => {
+    switch (type) {
+      case 'office':
+        return 'bureau';
+      case 'remote':
+        return 'télétravail';
+      case 'client':
+        return 'clients';
+      case 'school':
+        return 'école';
+      case 'away':
+        return 'absent';
+      default:
+        return type;
+    }
   };
 
   return (
@@ -53,51 +100,57 @@ export function WeekGrid({
             </tr>
           </thead>
           <tbody>
-            {(['office', 'remote', 'client', 'school', 'away'] as PresenceType[]).map((type) => (
-              <tr key={type} className="border-t">
-                <td className="p-4 w-1/12">
-                  <div className="flex gap-2 items-center font-medium capitalize">
-                    {type === 'office' && <Building2 className="h-4 w-4" />}
-                    {type === 'remote' && <Home className="h-4 w-4" />}
-                    {type === 'client' && <Briefcase className="h-4 w-4" />}
-                    {type === 'school' && <GraduationCap className="h-4 w-4" />}
-                    {type === 'away' && <DoorOpen className="h-4 w-4" />}
-                    <span className="hidden sm:inline">{type}</span>
-                  </div>
-                </td>
+            {['Matin', 'Après-midi'].map((period) => (
+              <tr key={period} className="border-t">
+                <td className="p-4 w-1/12 font-medium">{period}</td>
                 {days.map((day) => {
-                  const isSelected = getPresenceType(day) === type;
-                  const userCount = getUserCount(day, type);
-                  const userNames = getUserNames(day, type);
-                  
+                  const dayKey = day.toISOString();
+                  const currentExpandedType = expandedType[dayKey];
+
                   return (
-                    <td
-                      key={`${day.toISOString()}-${type}`}
-                      className={cn(
-                        "p-4 border-l relative w-1/6 sm:w-1/3",
-                        isSelected && "bg-primary/30",
-                        "group hover:bg-primary transition-colors"
-                      )}
-                    >
-                      <div className="min-h-[100px] flex flex-col items-center justify-start gap-1 overflow-y-auto max-h-24 px-2 text-center">
-                        <div className="text-sm">
-                          {userNames.map((name, index) => (
-                            <React.Fragment key={index}>
-                              {name}
-                              <br />
-                            </React.Fragment>
-                          ))}
-                          {userCount > userNames.length && ` +${userCount - userNames.length}`}
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="opacity-0 group-hover:opacity-100 transition-opacity absolute inset-0 m-auto h-8 w-8"
-                          onClick={() => handleCellClick(type, day)}
-                        >
-                          <Plus className="h-4 w-4" />
-                        </Button>
-                      </div>
+                    <td key={`${dayKey}-${period}`} className="p-4 border-l relative w-1/6 sm:w-1/3">
+                      <Accordion type="single" collapsible className="w-full" defaultValue="office">
+                        {(['office', 'remote', 'client', 'school', 'away'] as PresenceType[]).map((type) => (
+                          <AccordionItem key={type} value={type}>
+                            <AccordionTrigger>
+                              <div className="flex items-center">
+                                {type === 'office' && <Building2 className="h-4 w-4" />}
+                                {type === 'remote' && <Home className="h-4 w-4" />}
+                                {type === 'client' && <Briefcase className="h-4 w-4" />}
+                                {type === 'school' && <GraduationCap className="h-4 w-4" />}
+                                {type === 'away' && <DoorOpen className="h-4 w-4" />}
+                                <span className="ml-2 capitalize">{translateType(type)}</span>
+                                <span className="ml-1 text-xs text-gray-500">({getUserNames(day, type, period).length})</span>
+                                {getUserNames(day, type, period).includes(currentUserName) && (
+                                  <span className="ml-2 h-2 w-2 bg-yellow-500 rounded-full"></span>
+                                )}
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                              <div className="text-sm mt-2 transition-all duration-1000 ease-in-out text-left w-full h-32 overflow-y-auto relative group">
+                                <div>
+                                  {getUserNames(day, type, period).map((name, index) => (
+                                    <React.Fragment key={index}>
+                                      {name}
+                                      <br />
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                                <div className="absolute inset-0 bg-gray-500 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                                <Button
+                                  variant="secondary"
+                                  size="icon"
+                                  onClick={() => handleAddClick(type, day, period)}
+                                  className="absolute inset-0 m-auto bg-black text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                  style={{ top: '50%', transform: 'translateY(-50%)' }}
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
                     </td>
                   );
                 })}

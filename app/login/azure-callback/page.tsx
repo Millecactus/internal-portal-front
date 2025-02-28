@@ -9,10 +9,9 @@ const AuthCallback = () => {
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const state = urlParams.get('state');
-        console.log("code received")
 
         if (code) {
-            fetch(process.env.NEXT_PUBLIC_API_URL+'/users/login/azure/exchange', {
+            fetch(process.env.NEXT_PUBLIC_API_URL + '/users/login/azure/exchange', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -26,17 +25,16 @@ const AuthCallback = () => {
                         window.location.href = `/register`;
                     }
                     else {
-                        console.log(response);
 
                         response.json().then(data => {
                             const accessToken = data.accessToken;
                             const refreshToken = data.refreshToken;
-    
-                            
+
+
                             // Stockage dans sessionStorage
                             sessionStorage.setItem('accessToken', accessToken);
                             sessionStorage.setItem('refreshToken', refreshToken);
-    
+
                             // Stockage dans les cookies
                             document.cookie = `accessToken=${accessToken}; path=/;`;
                             document.cookie = `refreshToken=${refreshToken}; path=/;`;
@@ -66,7 +64,7 @@ const AuthCallback = () => {
 
                         });
                     }
-                    
+
                 })
                 .catch((error) => {
                     console.error('Authentication failed', error);

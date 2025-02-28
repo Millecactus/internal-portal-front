@@ -5,6 +5,7 @@ import { WeekSelector } from './week-selector'; // Corrected import path and cha
 import { getNextTwoWeeks, formatDate } from '../lib/date-utils';
 import { getPresenceForDate, getUsersForPresence } from '../lib/presence-utils';
 import { fetchAPI } from '../lib/api-request-utils'; // Import fetchAPI from api-request-utils
+import { getUser } from '../lib/utils'; // Import getUser from utils
 import type { PresenceEntry, PresenceType } from '../types/presence';
 
 // Mock users - in a real app, this would come from your backend
@@ -45,45 +46,46 @@ async function postPresenceData(presenceEntry: PresenceEntry) {
 
 // Mock initial presence data - in a real app, this would come from your backend
 const INITIAL_PRESENCE: PresenceEntry[] = [
-  { user: { _id: 'user-1', firstname: 'Alice', lastname: 'Johnson' }, type: 'office', date: new Date(2024, 2, 18) },
-  { user: { _id: 'user-2', firstname: 'Bob', lastname: 'Smith' }, type: 'remote', date: new Date(2024, 2, 18) },
-  { user: { _id: 'user-3', firstname: 'Carol', lastname: 'White' }, type: 'client', date: new Date(2024, 2, 19) },
+  { user: { _id: 'user-1', firstname: 'Alice', lastname: 'Johnson' }, type: 'office', date: new Date(2024, 2, 18, 9) }, // Matin
+  { user: { _id: 'user-2', firstname: 'Bob', lastname: 'Smith' }, type: 'remote', date: new Date(2024, 2, 18, 14) }, // Après-midi
+  { user: { _id: 'user-3', firstname: 'Carol', lastname: 'White' }, type: 'client', date: new Date(2024, 2, 19, 9) }, // Matin
 ];
 
 function Presence() { // Renamed function to match export
   const [presenceEntries, setPresenceEntries] = useState<PresenceEntry[]>(INITIAL_PRESENCE);
   const [selectedWeekIndex, setSelectedWeekIndex] = useState(0);
   const [selectedDate, setSelectedDate] = useState(new Date());
-
+  const [currentUser, setCurrentUser] = useState(getUser());
 
   const weeks = React.useMemo(() => getNextTwoWeeks(), []); // Utilisez useMemo pour éviter le recalcul
   const loadPresenceData = React.useCallback(async () => {
-      const startDate = formatDate(weeks[selectedWeekIndex][0]);
-      const data = await fetchPresenceData(startDate);
-      console.log(data);
-      setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
+    const startDate = formatDate(weeks[selectedWeekIndex][0]);
+    const data = await fetchPresenceData(startDate);
+    setPresenceEntries(data.length ? data : INITIAL_PRESENCE);
   }, [selectedWeekIndex, weeks]);
-  
+
   useEffect(() => {
     setSelectedDate(new Date());
   }, []);
 
   useEffect(() => {
-      loadPresenceData();
+    loadPresenceData();
   }, [loadPresenceData]);
 
   const handlePresenceChange = async (type: PresenceType, day: Date) => {
     const accessToken = sessionStorage.getItem('accessToken') || document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1] || null;
     const userId = accessToken ? parseJwt(accessToken)._id : '';
 
+    const period = day.getHours() < 12 ? 'Matin' : 'Après-midi';
     const filtered = presenceEntries.filter(entry =>
       !(new Date(entry.date).toDateString() === day.toDateString() &&
-        entry.user._id === userId)
+        entry.user._id === userId &&
+        (entry.date.getHours() < 12 ? 'Matin' : 'Après-midi') === period)
     );
     const newEntry = {
       date: day,
       type,
-      user: { _id: userId, firstname: '', lastname: '' }
+      user: { _id: userId, firstname: currentUser?.firstname || '', lastname: currentUser?.lastname || '' }
     };
     setPresenceEntries([...filtered, newEntry]);
     await postPresenceData(newEntry);
@@ -94,7 +96,7 @@ function Presence() { // Renamed function to match export
     try {
       const base64Url = token.split('.')[1];
       const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
         return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
       }).join(''));
       return JSON.parse(jsonPayload);
@@ -104,22 +106,21 @@ function Presence() { // Renamed function to match export
     }
   }
 
-  const getCurrentUserPresence = (date: Date) => {
-    return getPresenceForDate(presenceEntries, date, '64749777ade91471d281f1de');
-  };
+  const getUserNamesForType = (date: Date, type: PresenceType, period: string) => {
 
-  const getUserCountForType = (date: Date, type: PresenceType) => {
-    return getUsersForPresence(presenceEntries, date, type).length;
-  };
-
-  const getUserNamesForType = (date: Date, type: PresenceType) => {
-    return getUsersForPresence(presenceEntries, date, type).map((user: string | { firstname: string, lastname: string }) => {
+    return getUsersForPresence(presenceEntries, date, type, period).map((user: string | { firstname: string, lastname: string }) => {
       if (typeof user === 'string') {
         const foundUser = MOCK_USERS.find(u => u._id === user);
         return foundUser ? `${foundUser.firstname} ${foundUser.lastname}` : 'Unknown User';
       }
       return `${user.firstname.charAt(0).toUpperCase() + user.firstname.slice(1).toLowerCase()} ${user.lastname.charAt(0).toUpperCase() + user.lastname.slice(1).toLowerCase()}`;
     });
+  };
+
+  const handleWeekChange = (index: number) => {
+    setSelectedWeekIndex(index);
+    loadPresenceData(); // Recharger les données de présence lors du changement de semaine
+    setCurrentUser(getUser()); // Mettre à jour currentUser lors du changement de semaine
   };
 
   return (
@@ -134,7 +135,7 @@ function Presence() { // Renamed function to match export
             <WeekSelector
               weeks={weeks}
               selectedWeekIndex={selectedWeekIndex}
-              onWeekChange={setSelectedWeekIndex}
+              onWeekChange={handleWeekChange}
             />
 
             <WeekGrid
@@ -142,9 +143,8 @@ function Presence() { // Renamed function to match export
               selectedDate={selectedDate}
               onDateSelect={() => { }}
               onPresenceChange={handlePresenceChange}
-              getPresenceType={getCurrentUserPresence}
-              getUserCount={getUserCountForType}
               getUserNames={getUserNamesForType}
+              currentUser={currentUser}
             />
           </div>
         </div>

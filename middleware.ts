@@ -4,7 +4,6 @@ import { checkUserAuthentication } from '@/lib/api-request-utils';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  console.log(`Middleware intercepted: ${pathname}`);
 
   // Ignorer les fichiers statiques, les ressources Next.js, les API, /login et /login/azure-callback
   if (
@@ -14,9 +13,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/login') || // La page de connexion
     pathname.startsWith('/login/azure-callback') || // Le callback Azure 
     pathname.startsWith('/register') || // Le callback Azure 
-  pathname.endsWith('.ico') || pathname.endsWith('.png') || pathname.endsWith('.jpg') || pathname.endsWith('.jpeg') || pathname.endsWith('.gif') || pathname.endsWith('.svg') || pathname.endsWith('.css') || pathname.endsWith('.js')
+    pathname.endsWith('.ico') || pathname.endsWith('.png') || pathname.endsWith('.jpg') || pathname.endsWith('.jpeg') || pathname.endsWith('.gif') || pathname.endsWith('.svg') || pathname.endsWith('.css') || pathname.endsWith('.js')
   ) {
-    console.log("Go to next")
     return NextResponse.next();
   }
 
