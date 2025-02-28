@@ -120,6 +120,9 @@ export function WeekGrid({
                                   {getUserNames(day, type, period).map((name, index) => (
                                     <React.Fragment key={index}>
                                       {name}
+                                      {name === currentUserName && (
+                                        <span className="ml-2 inline-block h-2 w-2 bg-yellow-500 rounded-full"></span>
+                                      )}
                                       <br />
                                     </React.Fragment>
                                   ))}

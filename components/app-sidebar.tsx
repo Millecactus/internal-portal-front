@@ -1,5 +1,4 @@
-"use client"
-
+'use client'
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
@@ -89,7 +88,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarGroup>
             <SidebarGroupContent className="px-1.5 md:px-0">
               <SidebarMenu>
-                    {data.navMain.map((item) => (
+                {data.navMain.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <a href={item.url}>
                       <SidebarMenuButton
@@ -115,7 +114,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-              <NavUser user={data.user} />
+          <NavUser user={data.user} />
         </SidebarFooter>
       </Sidebar>
     </Sidebar>
