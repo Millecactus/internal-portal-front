@@ -1,7 +1,8 @@
 'use client'
 import React, { useEffect } from 'react';
 import { format } from 'date-fns';
-import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus } from 'lucide-react';
+import { fr } from 'date-fns/locale';
+import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus, Sun, Moon } from 'lucide-react';
 import { Button } from './ui/button';
 import { PresenceType } from '@/types/presence';
 import { cn } from '@/lib/utils';
@@ -82,16 +83,19 @@ export function WeekGrid({
                   )}
                   onClick={() => onDateSelect(day)}
                 >
-                  <div>{format(day, 'EEE')}</div>
-                  <div className={cn("text-sm text-gray-500", formatDate(selectedDate) === formatDate(day) && "text-white")}>{format(day, 'MMM d')}</div>
+                  <div>{format(day, 'EEE', { locale: fr }).charAt(0).toUpperCase() + format(day, 'EEE', { locale: fr }).slice(1)}</div>
+                  <div className={cn("text-sm text-gray-500", formatDate(selectedDate) === formatDate(day) && "text-white")}>{format(day, 'd MMM', { locale: fr })}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {['Matin', 'Après-midi'].map((period) => (
-              <tr key={period} className="border-t">
-                <td className="p-4 w-1/12 font-medium">{period}</td>
+            {['Matin', 'Après-midi'].map((period, index) => (
+              <tr key={period} className={cn("border-t", period === 'Après-midi' && "bg-gray-100")}>
+                <td className="p-4 w-1/12 font-medium flex items-center">
+                  {period === 'Matin' ? <span className="inline-block h-6 w-6 mr-2">☀️</span> : <span className="inline-block h-6 w-6 mr-2">🌙</span>}
+                  {period}
+                </td>
                 {days.map((day) => {
                   const dayKey = day.toISOString();
 

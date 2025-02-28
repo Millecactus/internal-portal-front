@@ -2,6 +2,8 @@ import React from 'react';
 import { Button } from './ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatWeekRange } from '@/lib/date-utils';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface WeekSelectorProps {
   weeks: Date[][];
@@ -10,6 +12,12 @@ interface WeekSelectorProps {
 }
 
 export function WeekSelector({ weeks, selectedWeekIndex, onWeekChange }: WeekSelectorProps) {
+  const formatWeekRangeInFrench = (week: Date[]) => {
+    const start = format(week[0], 'd MMM', { locale: fr });
+    const end = format(week[week.length - 1], 'd MMM', { locale: fr });
+    return `${start} - ${end}`;
+  };
+
   return (
     <div className="flex items-center justify-between px-4 py-2 bg-black text-white rounded-lg">
       <Button
@@ -22,7 +30,7 @@ export function WeekSelector({ weeks, selectedWeekIndex, onWeekChange }: WeekSel
       </Button>
 
       <div className="text-sm font-medium">
-        {formatWeekRange(weeks[selectedWeekIndex])}
+        {formatWeekRangeInFrench(weeks[selectedWeekIndex])}
       </div>
 
       <Button
