@@ -26,43 +26,37 @@ const AuthCallback = () => {
                     }
                     else {
 
-                        response.json().then(data => {
-                            const accessToken = data.accessToken;
-                            const refreshToken = data.refreshToken;
+                        (async () => {
+                            try {
+                                const data = await response.json();
+                                const accessToken = data.accessToken;
+                                const refreshToken = data.refreshToken;
 
+                                // Stockage dans sessionStorage
+                                sessionStorage.setItem('accessToken', accessToken);
+                                sessionStorage.setItem('refreshToken', refreshToken);
 
-                            // Stockage dans sessionStorage
-                            sessionStorage.setItem('accessToken', accessToken);
-                            sessionStorage.setItem('refreshToken', refreshToken);
+                                // Stockage dans les cookies
+                                document.cookie = `accessToken=${accessToken}; path=/;`;
+                                document.cookie = `refreshToken=${refreshToken}; path=/;`;
 
-                            // Stockage dans les cookies
-                            document.cookie = `accessToken=${accessToken}; path=/;`;
-                            document.cookie = `refreshToken=${refreshToken}; path=/;`;
-                            window.history.replaceState({}, document.title, window.location.pathname);
+                                const profileResponse = await fetchAPI('/users/profile');
 
-
-                            (async () => {
-                                try {
-                                    const response = await fetchAPI('/users/profile');
-
-                                    if (!response.ok) {
-                                        throw new Error('Failed to fetch user profile');
-                                    }
-
-                                    const userData = await response.json();
-                                    const { firstname, lastname, email } = userData;
-                                    sessionStorage.setItem('user', JSON.stringify({ firstname, lastname, email }));
-                                } catch (error) {
-                                    console.error('Failed to fetch user profile', error);
+                                if (!profileResponse.ok) {
+                                    throw new Error('Failed to fetch user profile');
                                 }
-                            })();
 
+                                const userData = await profileResponse.json();
+                                const { firstname, lastname, email } = userData;
+                                sessionStorage.setItem('user', JSON.stringify({ firstname, lastname, email }));
 
-                            window.location.href = '/dashboard';
-
-
-
-                        });
+                                window.history.replaceState({}, document.title, window.location.pathname);
+                                window.location.href = '/dashboard';
+                            } catch (error) {
+                                console.error('Failed to process authentication', error);
+                                window.location.href = `/register`;
+                            }
+                        })();
                     }
 
                 })
