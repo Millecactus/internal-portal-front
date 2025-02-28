@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { format } from 'date-fns';
 import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus } from 'lucide-react';
 import { Button } from './ui/button';
@@ -29,15 +29,12 @@ export function WeekGrid({
   getUserNames,
   currentUser,
 }: WeekGridProps) {
-  const [expandedType, setExpandedType] = useState<{ [key: string]: PresenceType | null }>({});
-
   useEffect(() => {
     const initialExpandedType: { [key: string]: PresenceType | null } = {};
     days.forEach(day => {
       const dayKey = day.toISOString();
       initialExpandedType[dayKey] = 'office'; // Par défaut, la catégorie "office" est dépliée
     });
-    setExpandedType(initialExpandedType);
   }, [days]);
 
   const handleAddClick = (type: PresenceType, day: Date, period: string) => {
