@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { WeekGrid } from './week-grid'; // Corrected import path and changed to default import
 import { WeekSelector } from './week-selector'; // Corrected import path and changed to default import
 import { getNextTwoWeeks, formatDate } from '../lib/date-utils';
-import { getPresenceForDate, getUsersForPresence } from '../lib/presence-utils';
+import { getUsersForPresence } from '../lib/presence-utils'; // Removed unused import getPresenceForDate
 import { fetchAPI } from '../lib/api-request-utils'; // Import fetchAPI from api-request-utils
 import { getUser } from '../lib/utils'; // Import getUser from utils
 import type { PresenceEntry, PresenceType } from '../types/presence';

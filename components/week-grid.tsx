@@ -40,14 +40,6 @@ export function WeekGrid({
     setExpandedType(initialExpandedType);
   }, [days]);
 
-  const handleButtonClick = (type: PresenceType, day: Date) => {
-    const dayKey = day.toISOString();
-    setExpandedType((prev) => ({
-      ...prev,
-      [dayKey]: prev[dayKey] === type ? null : type,
-    }));
-  };
-
   const handleAddClick = (type: PresenceType, day: Date, period: string) => {
     const adjustedDay = new Date(day);
     if (period === 'Matin') {
@@ -105,7 +97,6 @@ export function WeekGrid({
                 <td className="p-4 w-1/12 font-medium">{period}</td>
                 {days.map((day) => {
                   const dayKey = day.toISOString();
-                  const currentExpandedType = expandedType[dayKey];
 
                   return (
                     <td key={`${dayKey}-${period}`} className="p-4 border-l relative w-1/6 sm:w-1/3">
