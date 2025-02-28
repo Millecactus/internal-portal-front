@@ -2,7 +2,7 @@
 import React, { useEffect } from 'react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus, Sun, Moon } from 'lucide-react';
+import { Building2, Home, Briefcase, GraduationCap, DoorOpen, Plus } from 'lucide-react'; // Removed Sun, Moon
 import { Button } from './ui/button';
 import { PresenceType } from '@/types/presence';
 import { cn } from '@/lib/utils';
@@ -90,7 +90,7 @@ export function WeekGrid({
             </tr>
           </thead>
           <tbody>
-            {['Matin', 'Après-midi'].map((period, index) => (
+            {['Matin', 'Après-midi'].map((period) => (
               <tr key={period} className={cn("border-t", period === 'Après-midi' && "bg-gray-100")}>
                 <td className="p-4 w-1/12 font-medium flex items-center">
                   {period === 'Matin' ? <span className="inline-block h-6 w-6 mr-2">☀️</span> : <span className="inline-block h-6 w-6 mr-2">🌙</span>}
