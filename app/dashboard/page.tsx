@@ -124,13 +124,12 @@ export default function Page() {
 
     async function fetchPresenceData() {
       try {
-        const response = await fetchAPI('/presence/today');
+        const response = await fetchAPI('/presence/today/office');
         if (!response.ok) {
           throw new Error('Erreur lors de la récupération des données de présence');
         }
         const data = await response.json();
         const officePeople = data
-          .filter((entry: { type: string }) => entry.type === 'office')
           .map((entry: { user: { firstname: string, lastname: string } }) => `${entry.user.firstname} ${entry.user.lastname}`);
         setPeopleAtOfficeToday(officePeople);
       } catch (error) {
@@ -201,9 +200,8 @@ export default function Page() {
                   <div
                     className="bg-primary h-2.5 rounded-full"
                     style={{
-                      width: `${
-                        (totalXP / (totalXP + (xpForNextLevel || 0))) * 100
-                      }%`,
+                      width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100
+                        }%`,
                     }}
                   ></div>
                 </div>
@@ -270,15 +268,15 @@ export default function Page() {
                 <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-primary" />
                   <div>
-                    <h4 className="text-md font-bold">Monthly Mars</h4>
-                    <p className="text-sm">06/03/2025 à 18h</p>
+                    <h4 className="text-md font-bold">Lan Programisto</h4>
+                    <p className="text-sm">14/03/2025 à 18h</p>
                   </div>
                 </li>
                 <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-primary" />
                   <div>
-                    <h4 className="text-md font-bold">Lan Programisto</h4>
-                    <p className="text-sm">14/03/2025 à 18h</p>
+                    <h4 className="text-md font-bold">Comedy Club</h4>
+                    <p className="text-sm">20/03/2025 à 18h45</p>
                   </div>
                 </li>
                 <li className="p-2 bg-gray-100 rounded-lg flex items-center gap-2">
