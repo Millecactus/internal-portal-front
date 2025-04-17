@@ -142,29 +142,27 @@ function Presence() { // Renamed function to match export
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen">
       <div className="space-y-8">
-        <div className="bg-white rounded-xl shadow-lg p-8 w-full">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">
-            Planning de présence
-          </h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">
+          Planning de présence
+        </h1>
 
-          <div className="space-y-6">
-            <WeekSelector
-              weeks={weeks}
-              selectedWeekIndex={selectedWeekIndex}
-              onWeekChange={handleWeekChange}
-            />
+        <div className="space-y-6">
+          <WeekSelector
+            weeks={weeks}
+            selectedWeekIndex={selectedWeekIndex}
+            onWeekChange={handleWeekChange}
+          />
 
-            <WeekGrid
-              days={weeks[selectedWeekIndex]}
-              selectedDate={selectedDate}
-              onDateSelect={() => { }}
-              onPresenceChange={handlePresenceChange}
-              getUserNames={getUserNamesForType}
-              currentUser={currentUser}
-            />
-          </div>
+          <WeekGrid
+            days={weeks[selectedWeekIndex]}
+            selectedDate={selectedDate}
+            onDateSelect={() => { }}
+            onPresenceChange={handlePresenceChange}
+            getUserNames={getUserNamesForType}
+            currentUser={currentUser}
+          />
         </div>
       </div>
     </div>

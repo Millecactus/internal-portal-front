@@ -168,7 +168,7 @@ export default function Page() {
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4">
+        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
           {profileData && (
             <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
               <Image

@@ -35,7 +35,11 @@ export default function Page() {
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <Presence></Presence>
+        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+          <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-4">
+            <Presence></Presence>
+          </div>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )
