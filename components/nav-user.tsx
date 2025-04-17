@@ -39,6 +39,10 @@ export function NavUser({
   const { isMobile } = useSidebar()
   const router = useRouter();
 
+  if (!user || !user.firstname || !user.lastname) {
+    return null;
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -78,7 +82,7 @@ export function NavUser({
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem 
+            <DropdownMenuItem
               onClick={() => router.push('/logout')}
               className="cursor-pointer hover:cursor-pointer"
             >

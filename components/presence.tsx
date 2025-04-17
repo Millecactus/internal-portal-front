@@ -76,6 +76,11 @@ function Presence() { // Renamed function to match export
     const accessToken = sessionStorage.getItem('accessToken') || document.cookie.split('; ').find(row => row.startsWith('accessToken='))?.split('=')[1] || null;
     const userId = accessToken ? parseJwt(accessToken)._id : '';
 
+    if (!currentUser) {
+      console.error('Current user information is missing');
+      return;
+    }
+
     const period = day.getHours() < 12 ? 'Matin' : 'Après-midi';
     const filtered = presenceEntries.filter(entry =>
       !(new Date(entry.date).toDateString() === day.toDateString() &&
@@ -85,11 +90,15 @@ function Presence() { // Renamed function to match export
     const newEntry = {
       date: day,
       type,
-      user: { _id: userId, firstname: currentUser?.firstname || '', lastname: currentUser?.lastname || '' }
+      user: {
+        _id: userId,
+        firstname: currentUser.firstname,
+        lastname: currentUser.lastname
+      }
     };
     setPresenceEntries([...filtered, newEntry]);
     await postPresenceData(newEntry);
-    loadPresenceData(); // Ajouté pour rafraîchir la vue à la fin
+    loadPresenceData();
   };
 
   function parseJwt(token: string) {
@@ -107,13 +116,22 @@ function Presence() { // Renamed function to match export
   }
 
   const getUserNamesForType = (date: Date, type: PresenceType, period: string) => {
-
     return getUsersForPresence(presenceEntries, date, type, period).map((user: string | { firstname: string, lastname: string }) => {
       if (typeof user === 'string') {
         const foundUser = MOCK_USERS.find(u => u._id === user);
         return foundUser ? `${foundUser.firstname} ${foundUser.lastname}` : 'Unknown User';
       }
-      return `${user.firstname.charAt(0).toUpperCase() + user.firstname.slice(1).toLowerCase()} ${user.lastname.charAt(0).toUpperCase() + user.lastname.slice(1).toLowerCase()}`;
+
+      // Vérification de sécurité pour firstname et lastname
+      const formattedFirstName = user.firstname
+        ? user.firstname.charAt(0).toUpperCase() + user.firstname.slice(1).toLowerCase()
+        : '';
+
+      const formattedLastName = user.lastname
+        ? user.lastname.charAt(0).toUpperCase() + user.lastname.slice(1).toLowerCase()
+        : '';
+
+      return `${formattedFirstName} ${formattedLastName}`.trim() || 'Utilisateur inconnu';
     });
   };
 
