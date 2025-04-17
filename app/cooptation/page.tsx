@@ -36,6 +36,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { fetchAPI } from "@/lib/api-request-utils"
+import confetti from 'canvas-confetti'
 
 enum CooptationStatus {
     Sent = 'Sent',
@@ -82,6 +83,7 @@ export default function CooptationPage() {
     const [cooptations, setCooptations] = useState<Cooptation[]>([])
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+    const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false)
     const [cooptationToDelete, setCooptationToDelete] = useState<Cooptation | null>(null)
     const [editingCooptation, setEditingCooptation] = useState<Cooptation | null>(null)
     const [formData, setFormData] = useState({
@@ -128,6 +130,18 @@ export default function CooptationPage() {
             })
 
             if (response.ok) {
+                if (!editingCooptation) {
+                    // Animation de confettis
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    })
+
+                    // Afficher la popin de succès
+                    setIsSuccessDialogOpen(true)
+                }
+
                 fetchCooptations()
                 setIsDialogOpen(false)
                 resetForm()
@@ -381,6 +395,18 @@ export default function CooptationPage() {
                                 Supprimer
                             </Button>
                         </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle className="text-center">Merci pour ta cooptation ! 🎉</DialogTitle>
+                    </DialogHeader>
+                    <div className="flex justify-center">
+                        <Button onClick={() => setIsSuccessDialogOpen(false)}>
+                            Fermer
+                        </Button>
                     </div>
                 </DialogContent>
             </Dialog>
