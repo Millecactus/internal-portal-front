@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Plus, Pencil, Mail, Clock, X, CheckCircle } from "lucide-react"
+import { Plus, Pencil, Mail, Clock, X, CheckCircle, Trash2 } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
 import {
     SidebarInset,
@@ -81,6 +81,8 @@ const statusLabels = {
 export default function CooptationPage() {
     const [cooptations, setCooptations] = useState<Cooptation[]>([])
     const [isDialogOpen, setIsDialogOpen] = useState(false)
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+    const [cooptationToDelete, setCooptationToDelete] = useState<Cooptation | null>(null)
     const [editingCooptation, setEditingCooptation] = useState<Cooptation | null>(null)
     const [formData, setFormData] = useState({
         firstname: '',
@@ -160,6 +162,22 @@ export default function CooptationPage() {
             note: cooptation.note
         })
         setIsDialogOpen(true)
+    }
+
+    const handleDelete = async (id: string) => {
+        try {
+            const response = await fetchAPI(`/cooptation/${id}`, {
+                method: 'DELETE',
+            })
+
+            if (response.ok) {
+                fetchCooptations()
+                setIsDeleteDialogOpen(false)
+                setCooptationToDelete(null)
+            }
+        } catch (error) {
+            console.error('Error deleting cooptation:', error)
+        }
     }
 
     return (
@@ -313,13 +331,25 @@ export default function CooptationPage() {
                                                 </TableCell>
                                                 <TableCell>{cooptation.note}</TableCell>
                                                 <TableCell>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() => handleEdit(cooptation)}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
+                                                    <div className="flex gap-2">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => handleEdit(cooptation)}
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => {
+                                                                setCooptationToDelete(cooptation)
+                                                                setIsDeleteDialogOpen(true)
+                                                            }}
+                                                        >
+                                                            <Trash2 className="h-4 w-4 text-red-500" />
+                                                        </Button>
+                                                    </div>
                                                 </TableCell>
                                             </TableRow>
                                         ))
@@ -330,6 +360,30 @@ export default function CooptationPage() {
                     </div>
                 </div>
             </SidebarInset>
+            <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirmer la suppression</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                        <p>Êtes-vous sûr de vouloir supprimer la cooptation de {cooptationToDelete?.firstname} {cooptationToDelete?.lastname} ?</p>
+                        <div className="flex justify-end space-x-2">
+                            <Button variant="outline" onClick={() => {
+                                setIsDeleteDialogOpen(false)
+                                setCooptationToDelete(null)
+                            }}>
+                                Annuler
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                onClick={() => cooptationToDelete && handleDelete(cooptationToDelete._id)}
+                            >
+                                Supprimer
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </SidebarProvider>
     )
 } 
