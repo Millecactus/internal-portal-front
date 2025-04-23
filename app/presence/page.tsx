@@ -15,13 +15,7 @@ import {
 import Presence from "@/components/presence" // Corrected import to default import
 export default function Page() {
   return (
-    <SidebarProvider
-      style={
-        {
-          "--sidebar-width": "50px",
-        } as React.CSSProperties
-      }
-    >
+    <SidebarProvider defaultOpen={false}>
       <AppSidebar />
       <SidebarInset>
         <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
