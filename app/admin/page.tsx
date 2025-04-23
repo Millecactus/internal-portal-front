@@ -10,7 +10,7 @@ export default function AdminPage() {
             <div>
                 <h1 className="text-3xl font-bold">Tableau de bord Admin</h1>
                 <p className="text-muted-foreground">
-                    Gestion de l'application et des utilisateurs
+                    Gestion de l&apos;application et des utilisateurs
                 </p>
             </div>
 

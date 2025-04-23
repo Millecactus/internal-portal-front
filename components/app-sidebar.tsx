@@ -3,7 +3,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Command, Bolt, CircleParking, Star, Users, Calendar } from "lucide-react"
+import { Command, Bolt, CircleParking, Star, Users } from "lucide-react"
 
 import { NavUser } from "@/components/nav-user"
 import {
@@ -15,9 +15,7 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-  SidebarTrigger,
+  SidebarMenuItem
 } from "@/components/ui/sidebar"
 
 import { getUser } from "@/lib/utils"
@@ -78,7 +76,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(() => {
     return data.navMain.find(item => pathname.startsWith(item.url)) || data.navMain[0]
   })
-  const { setOpen } = useSidebar()
 
   React.useEffect(() => {
     const currentItem = data.navMain.find(item => pathname.startsWith(item.url))

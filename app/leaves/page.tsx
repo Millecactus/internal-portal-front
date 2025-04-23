@@ -338,7 +338,7 @@ export default function LeavesPage() {
                                             </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="type">Type d'absence</Label>
+                                            <Label htmlFor="type">Type d&apos;absence</Label>
                                             <Select
                                                 value={formData.type}
                                                 onValueChange={(value) => setFormData({ ...formData, type: value as LeaveType })}
@@ -384,7 +384,7 @@ export default function LeavesPage() {
                                         <div className="flex flex-col items-start">
                                             <span>{year}</span>
                                             <span className="text-sm font-normal text-gray-500 data-[state=closed]:block data-[state=open]:hidden">
-                                                {leaves.length} {leaves.length === 1 ? 'demande d\'absence' : 'demandes d\'absence'}
+                                                {leaves.length} {leaves.length === 1 ? 'demande d&apos;absence' : 'demandes d&apos;absence'}
                                             </span>
                                         </div>
                                     </AccordionTrigger>
@@ -398,7 +398,7 @@ export default function LeavesPage() {
                                                         <TableHead>Date de fin</TableHead>
                                                         <TableHead>Type</TableHead>
                                                         <TableHead>Commentaire</TableHead>
-                                                        <TableHead>Date d'approbation</TableHead>
+                                                        <TableHead>Date d&apos;approbation</TableHead>
                                                         <TableHead>Raison du rejet</TableHead>
                                                         <TableHead className="w-[100px]">Actions</TableHead>
                                                     </TableRow>
