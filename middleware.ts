@@ -23,14 +23,15 @@ export async function middleware(request: NextRequest) {
 
   if (!accessToken) {
     console.log('No access token found, redirecting to /login');
-    return NextResponse.redirect(new URL('/login', request.url));
+    const currentPath = encodeURIComponent(request.nextUrl.pathname);
+    return NextResponse.redirect(new URL(`/login?redirectUrl=${currentPath}`, request.url));
   }
 
   const isAuthenticated = await checkUserAuthentication(accessToken);
-
   if (!isAuthenticated) {
     console.log('User is not authenticated, redirecting to /login');
-    return NextResponse.redirect(new URL('/login', request.url));
+    const currentPath = encodeURIComponent(request.nextUrl.pathname);
+    return NextResponse.redirect(new URL(`/login?redirectUrl=${currentPath}`, request.url));
   }
 
   return NextResponse.next();

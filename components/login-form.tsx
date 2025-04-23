@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button"
 
 export function LoginForm() {
   const handleLoginRedirect = () => {
-    window.location.href = process.env.NEXT_PUBLIC_API_URL+"/users/login/azure";
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirectUrl = urlParams.get('redirectUrl');
+    const azureLoginUrl = redirectUrl
+      ? `${process.env.NEXT_PUBLIC_API_URL}/users/login/azure?redirectUrl=${encodeURIComponent(redirectUrl)}`
+      : `${process.env.NEXT_PUBLIC_API_URL}/users/login/azure`;
+    window.location.href = azureLoginUrl;
   };
 
   return (

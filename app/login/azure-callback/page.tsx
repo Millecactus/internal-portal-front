@@ -51,7 +51,23 @@ const AuthCallback = () => {
                                 sessionStorage.setItem('user', JSON.stringify({ firstname, lastname, email }));
 
                                 window.history.replaceState({}, document.title, window.location.pathname);
-                                window.location.href = '/dashboard';
+
+                                // Récupérer le redirectUrl depuis les cookies
+                                const storedRedirectUrl = document.cookie
+                                    .split('; ')
+                                    .find(row => row.startsWith('redirectUrl='))
+                                    ?.split('=')[1];
+
+                                // Nettoyer le cookie redirectUrl
+                                if (storedRedirectUrl) {
+                                    const cookies = document.cookie.split('; ');
+                                    const updatedCookies = cookies.filter(cookie => !cookie.startsWith('redirectUrl='));
+                                    document.cookie = updatedCookies.join('; ');
+                                }
+
+                                // Redirection vers l'URL spécifiée ou vers le dashboard par défaut
+                                const redirectUrl = storedRedirectUrl ? decodeURIComponent(storedRedirectUrl) : '/dashboard';
+                                window.location.href = redirectUrl;
                             } catch (error) {
                                 console.error('Failed to process authentication', error);
                                 window.location.href = `/register`;

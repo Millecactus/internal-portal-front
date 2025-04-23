@@ -17,7 +17,8 @@ export async function fetchAPI(endpoint: string, options: RequestInit = {}): Pro
 
     if (!response.ok) {
       if (response.status === 401) {
-        window.location.href = '/login';
+        const currentPath = encodeURIComponent(window.location.pathname);
+        window.location.href = `/login?redirectUrl=${currentPath}`;
       } else {
         throw new Error(`Request failed with status ${response.status}`);
       }
