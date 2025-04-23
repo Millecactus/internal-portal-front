@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { checkUserAuthentication } from '@/lib/api-request-utils';
+import { checkUserAuthentication, checkUserAdmin } from '@/lib/api-request-utils';
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -18,7 +18,6 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 🔥 Récupérer le token depuis les cookies HTTP-Only
   const accessToken = request.cookies.get('accessToken')?.value;
 
   if (!accessToken) {
@@ -32,6 +31,13 @@ export async function middleware(request: NextRequest) {
     console.log('User is not authenticated, redirecting to /login');
     const currentPath = encodeURIComponent(request.nextUrl.pathname);
     return NextResponse.redirect(new URL(`/login?redirectUrl=${currentPath}`, request.url));
+  }
+
+  if (pathname.startsWith('/admin')) {
+    const isAdmin = await checkUserAdmin(accessToken);
+    if (!isAdmin) {
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
   }
 
   return NextResponse.next();

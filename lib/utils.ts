@@ -11,6 +11,13 @@ export function getUser() {
       const userFromSession = sessionStorage.getItem('user');
       if (userFromSession) {
         return JSON.parse(userFromSession);
+      } else if (window.document.cookie && window.document.cookie.includes('user')) {
+        console.log("userFromSession is undefined");
+        const userFromCookie = window.document.cookie.split('; ').find(row => row.startsWith('user='));
+        if (userFromCookie) {
+          sessionStorage.setItem('user', userFromCookie.split('=')[1]);
+          return JSON.parse(userFromCookie.split('=')[1]);
+        }
       }
     }
   } catch (error) {

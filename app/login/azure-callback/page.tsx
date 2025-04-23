@@ -47,8 +47,9 @@ const AuthCallback = () => {
                                 }
 
                                 const userData = await profileResponse.json();
-                                const { firstname, lastname, email } = userData;
-                                sessionStorage.setItem('user', JSON.stringify({ firstname, lastname, email }));
+                                // Store the full user object in sessionStorage
+                                sessionStorage.setItem('user', JSON.stringify(userData));
+                                document.cookie = `user=${JSON.stringify(userData)}; path=/;`;
 
                                 window.history.replaceState({}, document.title, window.location.pathname);
 

@@ -40,6 +40,7 @@ interface UserData {
             name: string;
             description: string;
             id: number;
+            imageUrl?: string;
         };
         awardedDate: string;
         _id: string;
@@ -162,7 +163,11 @@ export default function Page() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {userData?.badges.map((badge, index) => (
                                     <div key={index} className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg">
-                                        <div className="w-16 h-16 bg-gray-300 rounded-md"></div> {/* Placeholder pour l'image */}
+                                        <img
+                                            src={badge.badge.imageUrl || "/badge.png"}
+                                            alt={badge.badge.name}
+                                            className="w-16 h-16 rounded-md object-cover"
+                                        />
                                         <div className="flex-1">
                                             <p className="text-sm font-bold">{badge.badge.name}</p>
                                             <p className="text-xs">Obtenu le {new Date(badge.awardedDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>

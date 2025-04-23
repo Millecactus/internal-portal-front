@@ -1,3 +1,6 @@
+import { hasPermission, hasRole, hasAnyRole, ROLES, PERMISSIONS } from "./roles-utils";
+
+
 export async function fetchAPI(endpoint: string, options: RequestInit = {}): Promise<Response> {
   try {
     const url = `${process.env.NEXT_PUBLIC_API_URL}${endpoint}`;
@@ -76,6 +79,37 @@ export async function checkUserAuthentication(accessToken: string | null): Promi
     return data.result === "ok";
   } catch (error) {
     console.error('Error checking user authentication:', error);
+    return false;
+  }
+}
+
+export async function checkUserAdmin(accessToken: string | null): Promise<boolean> {
+  console.log("Checking user admin");
+  if (!accessToken) {
+    console.log("No access token found");
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/profile`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!response.ok) {
+      console.log("Response not ok");
+      return false;
+    }
+
+    const data = await response.json();
+    const isAdmin = hasRole(data, ROLES.ADMIN);
+    const hasAdminPermission = hasPermission(data, PERMISSIONS.ADMIN_ACCESS);
+    return isAdmin && hasAdminPermission;
+  } catch (error) {
+    console.error('Error checking user admin:', error);
     return false;
   }
 }

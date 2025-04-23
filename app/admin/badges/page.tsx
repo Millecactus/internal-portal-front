@@ -1,0 +1,337 @@
+'use client'
+
+import * as React from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Plus, Pencil, Trash2 } from "lucide-react"
+import { AdminSidebar } from "@/components/admin-sidebar"
+import {
+    SidebarInset,
+    SidebarProvider,
+    SidebarTrigger,
+} from "@/components/ui/sidebar"
+import {
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { fetchAPI } from "@/lib/api-request-utils"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+
+interface Badge {
+    _id: string
+    name: string
+    description: string
+    imageUrl: string
+}
+
+export default function AdminBadgesPage() {
+    const [badges, setBadges] = React.useState<Badge[]>([])
+    const [isOpen, setIsOpen] = React.useState(false)
+    const [isEditOpen, setIsEditOpen] = React.useState(false)
+    const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
+    const [selectedBadge, setSelectedBadge] = React.useState<Badge | null>(null)
+    const [newBadge, setNewBadge] = React.useState({
+        name: '',
+        description: '',
+        imageUrl: ''
+    })
+
+    React.useEffect(() => {
+        const fetchBadges = async () => {
+            try {
+                const response = await fetchAPI('/levelling-admin/badges')
+                const data = await response.json()
+                setBadges(data)
+            } catch (error) {
+                console.error('Erreur lors de la récupération des badges:', error)
+            }
+        }
+
+        fetchBadges()
+    }, [])
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        try {
+            const response = await fetchAPI('/levelling-admin/badges', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(newBadge),
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setBadges([data, ...badges])
+                setIsOpen(false)
+                setNewBadge({ name: '', description: '', imageUrl: '' })
+            }
+        } catch (error) {
+            console.error('Erreur lors de la création du badge:', error)
+        }
+    }
+
+    const handleEdit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!selectedBadge) return
+
+        try {
+            const response = await fetchAPI(`/levelling-admin/badges/${selectedBadge._id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(selectedBadge),
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setBadges(badges.map(badge => badge._id === data._id ? data : badge))
+                setIsEditOpen(false)
+                setSelectedBadge(null)
+            }
+        } catch (error) {
+            console.error('Erreur lors de la modification du badge:', error)
+        }
+    }
+
+    const handleDelete = async () => {
+        if (!selectedBadge) return
+
+        try {
+            const response = await fetchAPI(`/levelling-admin/badges/${selectedBadge._id}`, {
+                method: 'DELETE',
+            })
+            if (response.ok) {
+                setBadges(badges.filter(badge => badge._id !== selectedBadge._id))
+                setIsDeleteOpen(false)
+                setSelectedBadge(null)
+            }
+        } catch (error) {
+            console.error('Erreur lors de la suppression du badge:', error)
+        }
+    }
+
+    return (
+        <SidebarProvider defaultOpen={true}>
+            <AdminSidebar />
+            <SidebarInset>
+                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                    <SidebarTrigger className="-ml-1" />
+                    <Separator orientation="vertical" className="mr-2 h-4" />
+                    <Breadcrumb>
+                        <BreadcrumbList>
+                            <BreadcrumbItem className="hidden md:block">
+                                <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem className="hidden md:block">
+                                <BreadcrumbLink href="/admin/badges">Gestion des badges</BreadcrumbLink>
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                </header>
+                <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Gestion des badges</CardTitle>
+                            <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                <DialogTrigger asChild>
+                                    <Button>
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Nouveau badge
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Créer un nouveau badge</DialogTitle>
+                                        <DialogDescription>
+                                            Remplissez les informations pour créer un nouveau badge.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <form onSubmit={handleSubmit} className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="name">Nom</Label>
+                                            <Input
+                                                id="name"
+                                                value={newBadge.name}
+                                                onChange={(e) => setNewBadge({ ...newBadge, name: e.target.value })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="description">Description</Label>
+                                            <Textarea
+                                                id="description"
+                                                value={newBadge.description}
+                                                onChange={(e) => setNewBadge({ ...newBadge, description: e.target.value })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="imageUrl">URL de l'image</Label>
+                                            <Input
+                                                id="imageUrl"
+                                                value={newBadge.imageUrl}
+                                                onChange={(e) => setNewBadge({ ...newBadge, imageUrl: e.target.value })}
+                                            />
+                                        </div>
+                                        <div className="flex justify-end gap-2">
+                                            <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                                                Annuler
+                                            </Button>
+                                            <Button type="submit">
+                                                Créer
+                                            </Button>
+                                        </div>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[50px]">Image</TableHead>
+                                        <TableHead>Nom</TableHead>
+                                        <TableHead>Description</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {badges.map((badge) => (
+                                        <TableRow key={badge._id}>
+                                            <TableCell>
+                                                <img
+                                                    src={badge.imageUrl || "/badge.png"}
+                                                    alt={badge.name}
+                                                    className="h-8 w-8 rounded-full object-cover"
+                                                />
+                                            </TableCell>
+                                            <TableCell className="font-medium">{badge.name}</TableCell>
+                                            <TableCell>{badge.description}</TableCell>
+                                            <TableCell className="text-right">
+                                                <div className="flex justify-end gap-2">
+                                                    <Dialog open={isEditOpen && selectedBadge?._id === badge._id} onOpenChange={(open) => {
+                                                        if (open) {
+                                                            setSelectedBadge(badge)
+                                                        } else {
+                                                            setSelectedBadge(null)
+                                                        }
+                                                        setIsEditOpen(open)
+                                                    }}>
+                                                        <DialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon">
+                                                                <Pencil className="h-4 w-4" />
+                                                            </Button>
+                                                        </DialogTrigger>
+                                                        <DialogContent>
+                                                            <DialogHeader>
+                                                                <DialogTitle>Modifier le badge</DialogTitle>
+                                                                <DialogDescription>
+                                                                    Modifiez les informations du badge.
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <form onSubmit={handleEdit} className="space-y-4">
+                                                                <div className="space-y-2">
+                                                                    <Label htmlFor="edit-name">Nom</Label>
+                                                                    <Input
+                                                                        id="edit-name"
+                                                                        value={selectedBadge?.name || ''}
+                                                                        onChange={(e) => setSelectedBadge(selectedBadge ? { ...selectedBadge, name: e.target.value } : null)}
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    <Label htmlFor="edit-description">Description</Label>
+                                                                    <Textarea
+                                                                        id="edit-description"
+                                                                        value={selectedBadge?.description || ''}
+                                                                        onChange={(e) => setSelectedBadge(selectedBadge ? { ...selectedBadge, description: e.target.value } : null)}
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    <Label htmlFor="edit-imageUrl">URL de l'image</Label>
+                                                                    <Input
+                                                                        id="edit-imageUrl"
+                                                                        value={selectedBadge?.imageUrl || ''}
+                                                                        onChange={(e) => setSelectedBadge(selectedBadge ? { ...selectedBadge, imageUrl: e.target.value } : null)}
+                                                                    />
+                                                                </div>
+                                                                <div className="flex justify-end gap-2">
+                                                                    <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                                                        Annuler
+                                                                    </Button>
+                                                                    <Button type="submit">
+                                                                        Enregistrer
+                                                                    </Button>
+                                                                </div>
+                                                            </form>
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                    <Dialog open={isDeleteOpen && selectedBadge?._id === badge._id} onOpenChange={(open: boolean) => {
+                                                        if (open) {
+                                                            setSelectedBadge(badge)
+                                                        } else {
+                                                            setSelectedBadge(null)
+                                                        }
+                                                        setIsDeleteOpen(open)
+                                                    }}>
+                                                        <DialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </DialogTrigger>
+                                                        <DialogContent>
+                                                            <DialogHeader>
+                                                                <DialogTitle>Supprimer le badge</DialogTitle>
+                                                                <DialogDescription>
+                                                                    Êtes-vous sûr de vouloir supprimer ce badge ? Cette action est irréversible.
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <DialogFooter>
+                                                                <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                                                                    Annuler
+                                                                </Button>
+                                                                <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+                                                                    Supprimer
+                                                                </Button>
+                                                            </DialogFooter>
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </div>
+            </SidebarInset>
+        </SidebarProvider>
+    )
+} 
