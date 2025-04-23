@@ -9,6 +9,7 @@ export default function Home() {
     const isAuthenticated = false; // Remplacez par votre logique d'authentification
 
     if (isAuthenticated) {
+      console.log("HERE2")
       router.push("/dashboard");
     } else {
       router.push("/login");

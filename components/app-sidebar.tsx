@@ -2,7 +2,7 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Command, Bolt, CircleParking, Star, Users } from "lucide-react"
+import { Command, Bolt, CircleParking, Star, Users, Calendar } from "lucide-react"
 
 import { NavUser } from "@/components/nav-user"
 import {
@@ -52,6 +52,12 @@ const data = {
       title: "Cooptation",
       url: "/cooptation",
       icon: Users,
+      isActive: false,
+    },
+    {
+      title: "Absences",
+      url: "/leaves",
+      icon: Calendar,
       isActive: false,
     }
   ],
