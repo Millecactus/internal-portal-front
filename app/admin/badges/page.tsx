@@ -39,6 +39,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import Image from "next/image"
 
 interface Badge {
     _id: string
@@ -191,7 +192,7 @@ export default function AdminBadgesPage() {
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="imageUrl">URL de l'image</Label>
+                                            <Label htmlFor="imageUrl">URL de l&apos;image</Label>
                                             <Input
                                                 id="imageUrl"
                                                 value={newBadge.imageUrl}
@@ -224,10 +225,12 @@ export default function AdminBadgesPage() {
                                     {badges.map((badge) => (
                                         <TableRow key={badge._id}>
                                             <TableCell>
-                                                <img
+                                                <Image
                                                     src={badge.imageUrl || "/badge.png"}
                                                     alt={badge.name}
-                                                    className="h-8 w-8 rounded-full object-cover"
+                                                    width={32}
+                                                    height={32}
+                                                    className="rounded-full object-cover"
                                                 />
                                             </TableCell>
                                             <TableCell className="font-medium">{badge.name}</TableCell>
@@ -274,7 +277,7 @@ export default function AdminBadgesPage() {
                                                                     />
                                                                 </div>
                                                                 <div className="space-y-2">
-                                                                    <Label htmlFor="edit-imageUrl">URL de l'image</Label>
+                                                                    <Label htmlFor="edit-imageUrl">URL de l&apos;image</Label>
                                                                     <Input
                                                                         id="edit-imageUrl"
                                                                         value={selectedBadge?.imageUrl || ''}

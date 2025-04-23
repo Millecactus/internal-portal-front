@@ -53,6 +53,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Image from 'next/image'
 
 interface User {
     _id: string
@@ -316,10 +317,12 @@ export default function AdminQuestsPage() {
                                             <Label>Badge</Label>
                                             {selectedBadge ? (
                                                 <div className="flex items-center gap-2 p-2 border rounded-md">
-                                                    <img
+                                                    <Image
                                                         src={selectedBadge.imageUrl || "/badge.png"}
                                                         alt={selectedBadge.name}
-                                                        className="h-6 w-6 rounded-full object-cover"
+                                                        width={24}
+                                                        height={24}
+                                                        className="rounded-full object-cover"
                                                     />
                                                     <span className="flex-1">{selectedBadge.name}</span>
                                                     <Button
@@ -356,10 +359,12 @@ export default function AdminQuestsPage() {
                                                                         }}
                                                                     >
                                                                         <div className="flex items-center gap-2">
-                                                                            <img
+                                                                            <Image
                                                                                 src={badge.imageUrl || "/badge.png"}
                                                                                 alt={badge.name}
-                                                                                className="h-6 w-6 rounded-full object-cover"
+                                                                                width={24}
+                                                                                height={24}
+                                                                                className="rounded-full object-cover"
                                                                             />
                                                                             <span>{badge.name}</span>
                                                                         </div>
@@ -503,10 +508,12 @@ export default function AdminQuestsPage() {
                                                                     <Label>Badge</Label>
                                                                     {selectedBadge ? (
                                                                         <div className="flex items-center gap-2 p-2 border rounded-md">
-                                                                            <img
+                                                                            <Image
                                                                                 src={selectedBadge.imageUrl || "/badge.png"}
                                                                                 alt={selectedBadge.name}
-                                                                                className="h-6 w-6 rounded-full object-cover"
+                                                                                width={24}
+                                                                                height={24}
+                                                                                className="rounded-full object-cover"
                                                                             />
                                                                             <span className="flex-1">{selectedBadge.name}</span>
                                                                             <Button
@@ -543,10 +550,12 @@ export default function AdminQuestsPage() {
                                                                                                 }}
                                                                                             >
                                                                                                 <div className="flex items-center gap-2">
-                                                                                                    <img
+                                                                                                    <Image
                                                                                                         src={badge.imageUrl || "/badge.png"}
                                                                                                         alt={badge.name}
-                                                                                                        className="h-6 w-6 rounded-full object-cover"
+                                                                                                        width={24}
+                                                                                                        height={24}
+                                                                                                        className="rounded-full object-cover"
                                                                                                     />
                                                                                                     <span>{badge.name}</span>
                                                                                                 </div>

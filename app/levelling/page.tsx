@@ -17,6 +17,7 @@ import { fetchAPI } from "@/lib/api-request-utils"
 
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
+import Image from 'next/image';
 
 interface UserData {
     xpHistory: { amount: number }[];
@@ -163,10 +164,12 @@ export default function Page() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {userData?.badges.map((badge, index) => (
                                     <div key={index} className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg">
-                                        <img
+                                        <Image
                                             src={badge.badge.imageUrl || "/badge.png"}
                                             alt={badge.badge.name}
-                                            className="w-16 h-16 rounded-md object-cover"
+                                            width={64}
+                                            height={64}
+                                            className="rounded-md object-cover"
                                         />
                                         <div className="flex-1">
                                             <p className="text-sm font-bold">{badge.badge.name}</p>

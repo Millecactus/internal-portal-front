@@ -1,4 +1,4 @@
-import { hasPermission, hasRole, hasAnyRole, ROLES, PERMISSIONS } from "./roles-utils";
+import { hasPermission, hasRole, ROLES, PERMISSIONS } from "./roles-utils";
 
 
 export async function fetchAPI(endpoint: string, options: RequestInit = {}): Promise<Response> {
