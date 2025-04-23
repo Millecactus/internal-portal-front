@@ -323,6 +323,7 @@ export default function AdminQuestsPage() {
                                                         width={24}
                                                         height={24}
                                                         className="rounded-full object-cover"
+                                                        unoptimized={!!selectedBadge.imageUrl}
                                                     />
                                                     <span className="flex-1">{selectedBadge.name}</span>
                                                     <Button
@@ -365,6 +366,7 @@ export default function AdminQuestsPage() {
                                                                                 width={24}
                                                                                 height={24}
                                                                                 className="rounded-full object-cover"
+                                                                                unoptimized={!!badge.imageUrl}
                                                                             />
                                                                             <span>{badge.name}</span>
                                                                         </div>
@@ -514,6 +516,7 @@ export default function AdminQuestsPage() {
                                                                                 width={24}
                                                                                 height={24}
                                                                                 className="rounded-full object-cover"
+                                                                                unoptimized={!!selectedBadge.imageUrl}
                                                                             />
                                                                             <span className="flex-1">{selectedBadge.name}</span>
                                                                             <Button
@@ -556,6 +559,7 @@ export default function AdminQuestsPage() {
                                                                                                         width={24}
                                                                                                         height={24}
                                                                                                         className="rounded-full object-cover"
+                                                                                                        unoptimized={!!badge.imageUrl}
                                                                                                     />
                                                                                                     <span>{badge.name}</span>
                                                                                                 </div>

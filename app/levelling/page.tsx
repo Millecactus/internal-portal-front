@@ -170,6 +170,7 @@ export default function Page() {
                                             width={64}
                                             height={64}
                                             className="rounded-md object-cover"
+                                            unoptimized={!!badge.badge.imageUrl}
                                         />
                                         <div className="flex-1">
                                             <p className="text-sm font-bold">{badge.badge.name}</p>

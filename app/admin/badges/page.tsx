@@ -231,6 +231,7 @@ export default function AdminBadgesPage() {
                                                     width={32}
                                                     height={32}
                                                     className="rounded-full object-cover"
+                                                    unoptimized={!!badge.imageUrl}
                                                 />
                                             </TableCell>
                                             <TableCell className="font-medium">{badge.name}</TableCell>
