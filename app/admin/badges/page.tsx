@@ -40,6 +40,15 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import Image from "next/image"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { Search, ArrowUpDown } from "lucide-react"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 
 interface Badge {
     _id: string
@@ -48,12 +57,30 @@ interface Badge {
     imageUrl: string
 }
 
+interface BadgeResponse {
+    data: Badge[]
+    pagination: PaginationData
+}
+
 export default function AdminBadgesPage() {
     const [badges, setBadges] = React.useState<Badge[]>([])
     const [isOpen, setIsOpen] = React.useState(false)
     const [isEditOpen, setIsEditOpen] = React.useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
     const [selectedBadge, setSelectedBadge] = React.useState<Badge | null>(null)
+    const [pagination, setPagination] = React.useState<PaginationData>({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: 50,
+        hasNextPage: false,
+        hasPreviousPage: false
+    })
+    const [filters, setFilters] = React.useState({
+        search: '',
+        sortBy: 'updatedAt' as 'updatedAt' | 'name',
+        sortOrder: 'desc' as 'asc' | 'desc'
+    })
     const [newBadge, setNewBadge] = React.useState({
         name: '',
         description: '',
@@ -63,16 +90,42 @@ export default function AdminBadgesPage() {
     React.useEffect(() => {
         const fetchBadges = async () => {
             try {
-                const response = await fetchAPI('/levelling-admin/badges')
-                const data = await response.json()
-                setBadges(data)
+                const queryParams = new URLSearchParams({
+                    page: pagination.currentPage.toString(),
+                    limit: pagination.itemsPerPage.toString(),
+                    ...(filters.search && { search: filters.search }),
+                    sortBy: filters.sortBy,
+                    sortOrder: filters.sortOrder
+                })
+
+                const response = await fetchAPI(`/levelling-admin/badges?${queryParams.toString()}`)
+                const data: BadgeResponse = await response.json()
+                setBadges(data.data)
+                setPagination(data.pagination)
             } catch (error) {
                 console.error('Erreur lors de la récupération des badges:', error)
             }
         }
 
         fetchBadges()
-    }, [])
+    }, [pagination.currentPage, pagination.itemsPerPage, filters])
+
+    const handlePageChange = (newPage: number) => {
+        setPagination(prev => ({ ...prev, currentPage: newPage }))
+    }
+
+    const handleItemsPerPageChange = (value: string) => {
+        setPagination(prev => ({
+            ...prev,
+            itemsPerPage: parseInt(value),
+            currentPage: 1
+        }))
+    }
+
+    const handleFilterChange = (key: keyof typeof filters, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }))
+        setPagination(prev => ({ ...prev, currentPage: 1 }))
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -212,6 +265,37 @@ export default function AdminBadgesPage() {
                             </Dialog>
                         </CardHeader>
                         <CardContent>
+                            <div className="flex flex-col gap-4 mb-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="relative flex-1">
+                                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            placeholder="Rechercher un badge..."
+                                            value={filters.search}
+                                            onChange={(e) => handleFilterChange('search', e.target.value)}
+                                            className="pl-8"
+                                        />
+                                    </div>
+                                    <Select
+                                        value={`${filters.sortBy}-${filters.sortOrder}`}
+                                        onValueChange={(value) => {
+                                            const [sortBy, sortOrder] = value.split('-') as [typeof filters.sortBy, typeof filters.sortOrder]
+                                            setFilters(prev => ({ ...prev, sortBy, sortOrder }))
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-[180px]">
+                                            <ArrowUpDown className="mr-2 h-4 w-4" />
+                                            <SelectValue placeholder="Trier par" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                            <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                            <SelectItem value="name-asc">Nom (A-Z)</SelectItem>
+                                            <SelectItem value="name-desc">Nom (Z-A)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -332,6 +416,11 @@ export default function AdminBadgesPage() {
                                     ))}
                                 </TableBody>
                             </Table>
+                            <Pagination
+                                pagination={pagination}
+                                onPageChange={handlePageChange}
+                                onItemsPerPageChange={handleItemsPerPageChange}
+                            />
                         </CardContent>
                     </Card>
                 </div>

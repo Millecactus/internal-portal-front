@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays } from "lucide-react"
 import { PERMISSIONS, hasPermission } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -28,7 +28,6 @@ const user = getUser() || {
 const data = {
     user: user,
     navMain: [
-
         {
             title: "Admin dashboard",
             url: "/admin",
@@ -49,6 +48,20 @@ const data = {
             icon: BookOpen,
             isActive: false,
             permissions: [PERMISSIONS.ADMIN_QUESTMANAGEMENT],
+        },
+        {
+            title: "Gestion des rôles",
+            url: "/admin/roles",
+            icon: UserCog,
+            isActive: false,
+            permissions: undefined,
+        },
+        {
+            title: "Gestion des événements",
+            url: "/admin/events",
+            icon: CalendarDays,
+            isActive: false,
+            permissions: undefined,
         },
         {
             title: "Gestion des cooptations",

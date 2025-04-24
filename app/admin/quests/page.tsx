@@ -54,6 +54,8 @@ import {
 } from "@/components/ui/popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Image from 'next/image'
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { Search, Filter, ArrowUpDown } from "lucide-react"
 
 interface User {
     _id: string
@@ -82,6 +84,16 @@ interface Quest {
     lootboxHour?: number
 }
 
+interface QuestResponse {
+    data: Quest[]
+    pagination: PaginationData
+}
+
+interface BadgeResponse {
+    data: Badge[]
+    pagination: PaginationData
+}
+
 export default function AdminQuestsPage() {
     const [quests, setQuests] = React.useState<Quest[]>([])
     const [badges, setBadges] = React.useState<Badge[]>([])
@@ -92,6 +104,20 @@ export default function AdminQuestsPage() {
     const [isCompleteOpen, setIsCompleteOpen] = React.useState(false)
     const [selectedQuest, setSelectedQuest] = React.useState<Quest | null>(null)
     const [selectedUsers, setSelectedUsers] = React.useState<User[]>([])
+    const [pagination, setPagination] = React.useState<PaginationData>({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: 50,
+        hasNextPage: false,
+        hasPreviousPage: false
+    })
+    const [filters, setFilters] = React.useState({
+        search: '',
+        status: 'all' as 'all' | 'draft' | 'open' | 'closed',
+        sortBy: 'updatedAt' as 'updatedAt' | 'startDate' | 'endDate' | 'xpReward' | 'name',
+        sortOrder: 'desc' as 'asc' | 'desc'
+    })
     const [newQuest, setNewQuest] = React.useState({
         name: '',
         description: '',
@@ -109,9 +135,19 @@ export default function AdminQuestsPage() {
     React.useEffect(() => {
         const fetchQuests = async () => {
             try {
-                const response = await fetchAPI('/levelling-admin/quests')
-                const data = await response.json()
-                setQuests(data)
+                const queryParams = new URLSearchParams({
+                    page: pagination.currentPage.toString(),
+                    limit: pagination.itemsPerPage.toString(),
+                    ...(filters.search && { search: filters.search }),
+                    ...(filters.status !== 'all' && { status: filters.status }),
+                    sortBy: filters.sortBy,
+                    sortOrder: filters.sortOrder
+                })
+
+                const response = await fetchAPI(`/levelling-admin/quests?${queryParams.toString()}`)
+                const data: QuestResponse = await response.json()
+                setQuests(data.data)
+                setPagination(data.pagination)
             } catch (error) {
                 console.error('Erreur lors de la récupération des quêtes:', error)
             }
@@ -120,8 +156,8 @@ export default function AdminQuestsPage() {
         const fetchBadges = async () => {
             try {
                 const response = await fetchAPI('/levelling-admin/badges')
-                const data = await response.json()
-                setBadges(data)
+                const data: BadgeResponse = await response.json()
+                setBadges(data.data)
             } catch (error) {
                 console.error('Erreur lors de la récupération des badges:', error)
             }
@@ -140,7 +176,7 @@ export default function AdminQuestsPage() {
         fetchQuests()
         fetchBadges()
         fetchUsers()
-    }, [])
+    }, [pagination.currentPage, pagination.itemsPerPage, filters])
 
     React.useEffect(() => {
         if (selectedQuest?.badgeReward) {
@@ -244,6 +280,23 @@ export default function AdminQuestsPage() {
         } catch (error) {
             console.error('Erreur lors de la complétion de la quête:', error)
         }
+    }
+
+    const handlePageChange = (newPage: number) => {
+        setPagination(prev => ({ ...prev, currentPage: newPage }))
+    }
+
+    const handleItemsPerPageChange = (value: string) => {
+        setPagination(prev => ({
+            ...prev,
+            itemsPerPage: parseInt(value),
+            currentPage: 1 // Reset to first page when changing items per page
+        }))
+    }
+
+    const handleFilterChange = (key: keyof typeof filters, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }))
+        setPagination(prev => ({ ...prev, currentPage: 1 }))
     }
 
     return (
@@ -425,6 +478,58 @@ export default function AdminQuestsPage() {
                             </Dialog>
                         </CardHeader>
                         <CardContent>
+                            <div className="flex flex-col gap-4 mb-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="relative flex-1">
+                                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Input
+                                            placeholder="Rechercher une quête..."
+                                            value={filters.search}
+                                            onChange={(e) => handleFilterChange('search', e.target.value)}
+                                            className="pl-8"
+                                        />
+                                    </div>
+                                    <Select
+                                        value={filters.status}
+                                        onValueChange={(value) => handleFilterChange('status', value)}
+                                    >
+                                        <SelectTrigger className="w-[180px]">
+                                            <Filter className="mr-2 h-4 w-4" />
+                                            <SelectValue placeholder="Filtrer par statut" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="all">Tous les statuts</SelectItem>
+                                            <SelectItem value="draft">Brouillon</SelectItem>
+                                            <SelectItem value="open">Ouverte</SelectItem>
+                                            <SelectItem value="closed">Fermée</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <Select
+                                        value={`${filters.sortBy}-${filters.sortOrder}`}
+                                        onValueChange={(value) => {
+                                            const [sortBy, sortOrder] = value.split('-') as [typeof filters.sortBy, typeof filters.sortOrder]
+                                            setFilters(prev => ({ ...prev, sortBy, sortOrder }))
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-[180px]">
+                                            <ArrowUpDown className="mr-2 h-4 w-4" />
+                                            <SelectValue placeholder="Trier par" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                            <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                            <SelectItem value="startDate-desc">Date de début (récent)</SelectItem>
+                                            <SelectItem value="startDate-asc">Date de début (ancien)</SelectItem>
+                                            <SelectItem value="endDate-desc">Date de fin (récent)</SelectItem>
+                                            <SelectItem value="endDate-asc">Date de fin (ancien)</SelectItem>
+                                            <SelectItem value="xpReward-desc">XP (décroissant)</SelectItem>
+                                            <SelectItem value="xpReward-asc">XP (croissant)</SelectItem>
+                                            <SelectItem value="name-asc">Nom (A-Z)</SelectItem>
+                                            <SelectItem value="name-desc">Nom (Z-A)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -745,6 +850,11 @@ export default function AdminQuestsPage() {
                                     ))}
                                 </TableBody>
                             </Table>
+                            <Pagination
+                                pagination={pagination}
+                                onPageChange={handlePageChange}
+                                onItemsPerPageChange={handleItemsPerPageChange}
+                            />
                         </CardContent>
                     </Card>
                 </div>

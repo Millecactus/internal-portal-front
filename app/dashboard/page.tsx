@@ -14,11 +14,23 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { fetchAPI } from "@/lib/api-request-utils"
-import { CircleParking, Calendar } from 'lucide-react'; // Importation de l'icône de calendrier
+import { CircleParking } from 'lucide-react'; // Importation de l'icône de calendrier
 
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
 import Image from 'next/image'; // Importation de l'élément Image de Next.js
+
+interface Event {
+  name: string;
+  description: string;
+  type: string;
+  location?: string;
+  date: string;
+  link?: string;
+  maxParticipants?: number;
+  registeredUsers: string[];
+  imageUrl?: string;
+}
 
 interface UserData {
   xpHistory: { amount: number }[];
@@ -38,6 +50,7 @@ export default function Page() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [peopleAtOfficeToday, setPeopleAtOfficeToday] = useState<string[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
 
 
   useEffect(() => {
@@ -137,9 +150,23 @@ export default function Page() {
       }
     }
 
+    async function fetchEvents() {
+      try {
+        const response = await fetchAPI('/event/upcoming');
+        if (!response.ok) {
+          throw new Error('Erreur lors de la récupération des événements');
+        }
+        const data = await response.json();
+        setEvents(data.data);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des événements:', error);
+      }
+    }
+
     fetchUserData();
     fetchProfileData();
     fetchPresenceData();
+    fetchEvents();
   }, []);
 
   const totalXP = userData?.xpHistory.reduce((acc, entry) => acc + entry.amount, 0) || 0;
@@ -259,27 +286,42 @@ export default function Page() {
             <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
               <h3 className="text-sm font-medium">Prochains évènements</h3>
               <ul className="list-none pl-0">
-                <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
-                  <div>
-                    <h4 className="text-md font-bold">Lan Programisto</h4>
-                    <p className="text-sm">14/03/2025 à 18h</p>
-                  </div>
-                </li>
-                <li className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
-                  <div>
-                    <h4 className="text-md font-bold">Comedy Club</h4>
-                    <p className="text-sm">20/03/2025 à 18h45</p>
-                  </div>
-                </li>
-                <li className="p-2 bg-gray-100 rounded-lg flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-primary" />
-                  <div>
-                    <h4 className="text-md font-bold">Monthly Avril</h4>
-                    <p className="text-sm">03/04/2025 à 18h</p>
-                  </div>
-                </li>
+                {events.length > 0 ? (
+                  events.map((event, index) => (
+                    <li key={index} className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
+                      <div className="relative w-12 h-12 flex-shrink-0">
+                        <Image
+                          src={event.imageUrl || "/event.png"}
+                          alt={event.name}
+                          fill
+                          className="rounded-lg object-cover"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="text-md font-bold">{event.name}</h4>
+                        <p className="text-sm">{new Date(event.date).toLocaleDateString('fr-FR', {
+                          day: 'numeric',
+                          month: 'numeric',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}</p>
+                        {event.location && (
+                          <p className="text-sm text-gray-600">{event.location}</p>
+                        )}
+                        {event.maxParticipants && (
+                          <p className="text-sm text-gray-600">
+                            {event.registeredUsers.length}/{event.maxParticipants} participants
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  ))
+                ) : (
+                  <li className="p-2 bg-gray-100 rounded-lg">
+                    <p className="text-sm">Aucun événement à venir</p>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
