@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound } from "lucide-react"
 import { PERMISSIONS, hasPermission } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -48,6 +48,13 @@ const data = {
             icon: BookOpen,
             isActive: false,
             permissions: [PERMISSIONS.ADMIN_QUESTMANAGEMENT],
+        },
+        {
+            title: "Gestion des groupes",
+            url: "/admin/groups",
+            icon: UsersRound,
+            isActive: false,
+            permissions: undefined,
         },
         {
             title: "Gestion des rôles",
