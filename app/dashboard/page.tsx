@@ -19,8 +19,10 @@ import { CircleParking } from 'lucide-react'; // Importation de l'icône de cale
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
 import Image from 'next/image'; // Importation de l'élément Image de Next.js
+import Link from 'next/link'; // Ajout de l'import de Link
 
 interface Event {
+  _id: string; // Ajout de l'ID
   name: string;
   description: string;
   type: string;
@@ -285,44 +287,49 @@ export default function Page() {
             </div>
             <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
               <h3 className="text-sm font-medium">Prochains évènements</h3>
-              <ul className="list-none pl-0">
-                {events.length > 0 ? (
-                  events.map((event, index) => (
-                    <li key={index} className="p-2 bg-gray-100 rounded-lg mb-2 flex items-center gap-2">
-                      <div className="relative w-12 h-12 flex-shrink-0">
+              <div className="space-y-2">
+                {events.map((event) => (
+                  <Link
+                    href={`/events/${event._id}`}
+                    key={event._id}
+                    className="block hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="p-2 bg-gray-100 rounded-lg flex items-center gap-4">
+                      <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white">
                         <Image
                           src={event.imageUrl || "/event.png"}
                           alt={event.name}
                           fill
-                          className="rounded-lg object-cover"
+                          className="object-contain"
                         />
                       </div>
-                      <div className="flex-1">
-                        <h4 className="text-md font-bold">{event.name}</h4>
-                        <p className="text-sm">{new Date(event.date).toLocaleDateString('fr-FR', {
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-md font-bold truncate">{event.name}</h4>
+                        <p className="text-sm text-gray-600">{new Date(event.date).toLocaleDateString('fr-FR', {
                           day: 'numeric',
-                          month: 'numeric',
+                          month: 'long',
                           year: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit'
                         })}</p>
                         {event.location && (
-                          <p className="text-sm text-gray-600">{event.location}</p>
+                          <p className="text-sm text-gray-600 truncate">{event.location}</p>
                         )}
                         {event.maxParticipants && (
                           <p className="text-sm text-gray-600">
-                            {event.registeredUsers.length}/{event.maxParticipants} participants
+                            {event.registeredUsers.length} / {event.maxParticipants} participants
                           </p>
                         )}
                       </div>
-                    </li>
-                  ))
-                ) : (
-                  <li className="p-2 bg-gray-100 rounded-lg">
-                    <p className="text-sm">Aucun événement à venir</p>
-                  </li>
+                    </div>
+                  </Link>
+                ))}
+                {events.length === 0 && (
+                  <div className="p-2 bg-gray-100 rounded-lg">
+                    <p className="text-sm text-gray-600">Aucun événement à venir</p>
+                  </div>
                 )}
-              </ul>
+              </div>
             </div>
           </div>
         </div>
