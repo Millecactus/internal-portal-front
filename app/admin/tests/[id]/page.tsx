@@ -1,0 +1,1286 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { fetchAPI } from "@/lib/api-request-utils";
+import {
+    Dialog,
+    DialogTrigger,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogFooter,
+    DialogClose,
+} from "@/components/ui/dialog";
+import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { AdminSidebar } from "@/components/admin-sidebar";
+import { SidebarInset } from "@/components/ui/sidebar";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator } from "@/components/ui/separator";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+
+interface Category {
+    _id: string;
+    name: string;
+}
+
+interface Test {
+    _id: string;
+    title: string;
+    description: string;
+    targetJob: string;
+    seniorityLevel: string;
+    questions: any[];
+    state: string;
+    categories: {
+        categoryId: string;
+        expertiseLevel: string;
+    }[];
+    createdAt: string;
+    updatedAt: string;
+}
+
+interface TestResult {
+    _id: string;
+    testId: string;
+    candidateId: string;
+    candidate: {
+        firstName: string;
+        lastName: string;
+        email: string;
+    };
+    state: 'pending' | 'inProgress' | 'finish';
+    responses?: any[];
+    createdAt: string;
+    updatedAt: string;
+    startDate?: string;
+    endDate?: string;
+    score?: number;
+    totalPoints?: number;
+    maxScore?: number;
+}
+
+interface Candidate {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+    draft: "Brouillon",
+    open: "Ouvert",
+    closed: "Fermé",
+};
+
+const STATUS_COLORS: Record<string, string> = {
+    draft: "bg-gray-200 text-gray-700",
+    open: "bg-green-100 text-green-700",
+    closed: "bg-red-100 text-red-700",
+};
+
+const EXPERTISE_LEVELS = [
+    { label: "Débutant", value: "beginner" },
+    { label: "Intermédiaire", value: "intermediate" },
+    { label: "Avancé", value: "advanced" },
+];
+
+const TEST_STATE_LABELS: Record<string, string> = {
+    pending: "En attente",
+    inProgress: "En cours",
+    finish: "Terminé",
+};
+
+const TEST_STATE_COLORS: Record<string, string> = {
+    pending: "bg-yellow-100 text-yellow-700",
+    inProgress: "bg-blue-100 text-blue-700",
+    finish: "bg-green-100 text-green-700",
+};
+
+const TEST_STATE_OPTIONS = [
+    { label: "Tous les états", value: "all" },
+    { label: "En attente", value: "pending" },
+    { label: "En cours", value: "inProgress" },
+    { label: "Terminé", value: "finish" },
+];
+
+const SORT_OPTIONS = [
+    { label: "Date d'invitation (récent)", value: "invitationDate_desc" },
+    { label: "Date d'invitation (ancien)", value: "invitationDate_asc" },
+    { label: "Nom A-Z", value: "lastName_asc" },
+    { label: "Nom Z-A", value: "lastName_desc" },
+];
+
+export default function TestDetailsPage() {
+    const params = useParams();
+    const testId = params.id;
+    const [test, setTest] = useState<Test | null>(null);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+    const [questions, setQuestions] = useState<any[]>([]);
+    const [editQuestion, setEditQuestion] = useState<any | null>(null);
+    const [openQuestionDialog, setOpenQuestionDialog] = useState(false);
+    const [questionForm, setQuestionForm] = useState({
+        questionType: "MCQ",
+        instruction: "",
+        maxScore: 1,
+        possibleResponses: [{ possibleResponse: "", valid: false }],
+        time: 30,
+        textType: "text",
+    });
+    const [openAddQuestionDialog, setOpenAddQuestionDialog] = useState(false);
+    const [addQuestionForm, setAddQuestionForm] = useState({
+        questionType: "MCQ",
+        instruction: "",
+        maxScore: 1,
+        possibleResponses: [{ possibleResponse: "", valid: false }],
+        time: 30,
+        textType: "text",
+    });
+    const [openGenerateDialog, setOpenGenerateDialog] = useState(false);
+    const [generateForm, setGenerateForm] = useState({
+        numberOfQuestions: 1,
+        category: 'ALL',
+    });
+    const [candidates, setCandidates] = useState<TestResult[]>([]);
+    const [candidatesPagination, setCandidatesPagination] = useState<any>(null);
+    const [candidatesLoading, setCandidatesLoading] = useState(false);
+    const [candidatesSearch, setCandidatesSearch] = useState("");
+    const [candidatesPage, setCandidatesPage] = useState(1);
+    const [candidatesState, setCandidatesState] = useState("all");
+    const [candidatesSort, setCandidatesSort] = useState(SORT_OPTIONS[0].value);
+    const [openInviteDialog, setOpenInviteDialog] = useState(false);
+    const [candidatesList, setCandidatesList] = useState<Candidate[]>([]);
+    const [candidatesListPagination, setCandidatesListPagination] = useState<any>(null);
+    const [candidatesListPage, setCandidatesListPage] = useState(1);
+    const [candidatesListSort, setCandidatesListSort] = useState("lastName_asc");
+    const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
+    const [newCandidate, setNewCandidate] = useState({
+        firstName: "",
+        lastName: "",
+        email: "",
+    });
+    const [isAddingNew, setIsAddingNew] = useState(false);
+    const [inviteSearch, setInviteSearch] = useState("");
+    const [assignedCandidatesSearch, setAssignedCandidatesSearch] = useState("");
+    const [openReinviteDialog, setOpenReinviteDialog] = useState(false);
+    const [selectedResultId, setSelectedResultId] = useState<string | null>(null);
+    const [openViewDialog, setOpenViewDialog] = useState(false);
+    const [selectedResult, setSelectedResult] = useState<TestResult | null>(null);
+    const [openManualCorrectionDialog, setOpenManualCorrectionDialog] = useState(false);
+    const [selectedResponse, setSelectedResponse] = useState<any>(null);
+    const [correctionForm, setCorrectionForm] = useState({
+        score: 0,
+        comment: "",
+    });
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                // Récupérer le test et les questions associées
+                const res = await fetchAPI(`/exams/test/${testId}`);
+                const data = await res.json();
+                setTest(data.test);
+                setQuestions(data.questions || []);
+                // Récupérer toutes les catégories
+                const categoriesRes = await fetchAPI("/exams/categories");
+                const categoriesData = await categoriesRes.json();
+                setCategories(categoriesData.array || []);
+            } catch (e) {
+                setError("Erreur lors du chargement des données");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchData();
+    }, [testId]);
+
+    const handleOpenEditQuestion = (question: any) => {
+        setEditQuestion(question);
+        setQuestionForm({
+            questionType: question.questionType,
+            instruction: question.instruction,
+            maxScore: question.maxScore,
+            possibleResponses: question.possibleResponses && question.questionType === "MCQ" ? question.possibleResponses : [{ possibleResponse: "", valid: false }],
+            time: question.time,
+            textType: question.textType || "text",
+        });
+        setOpenQuestionDialog(true);
+    };
+
+    const fetchQuestions = async (testId: string) => {
+        const res = await fetchAPI(`/exams/test/${testId}`);
+        const data = await res.json();
+        setTest(data.test);
+        setQuestions(data.questions || []);
+    };
+
+    const handleEditQuestion = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editQuestion) return;
+        await fetchAPI(`/exams/test/modifyQuestion/${editQuestion._id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                instruction: questionForm.instruction,
+                maxScore: questionForm.maxScore,
+                time: questionForm.time,
+                textType: questionForm.textType,
+                possibleResponses: questionForm.questionType === "MCQ" ? questionForm.possibleResponses : undefined,
+            }),
+        });
+        setOpenQuestionDialog(false);
+        fetchQuestions(testId as string);
+    };
+
+    const handleAddQuestion = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await fetchAPI(`/exams/test/addCustomQuestion/${testId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                questionType: addQuestionForm.questionType,
+                instruction: addQuestionForm.instruction,
+                maxScore: addQuestionForm.maxScore,
+                time: addQuestionForm.time,
+                textType: addQuestionForm.textType,
+                possibleResponses: addQuestionForm.questionType === "MCQ" ? addQuestionForm.possibleResponses : undefined,
+            }),
+        });
+        setOpenAddQuestionDialog(false);
+        setAddQuestionForm({
+            questionType: "MCQ",
+            instruction: "",
+            maxScore: 1,
+            possibleResponses: [{ possibleResponse: "", valid: false }],
+            time: 30,
+            textType: "text",
+        });
+        fetchQuestions(testId as string);
+    };
+
+    const handleDeleteQuestion = async (questionId: string) => {
+        await fetchAPI(`/exams/test/question/${testId}/${questionId}`, {
+            method: "DELETE",
+        });
+        fetchQuestions(testId as string);
+    };
+
+    const handleGenerateQuestions = async (e: React.FormEvent) => {
+        e.preventDefault();
+        await fetchAPI(`/exams/test/generateQuestions/${testId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                numberOfQuestions: generateForm.numberOfQuestions,
+                category: generateForm.category,
+            }),
+        });
+        setOpenGenerateDialog(false);
+        setGenerateForm({ numberOfQuestions: 1, category: 'ALL' });
+        fetchQuestions(testId as string);
+    };
+
+    const fetchCandidates = async (params: { page?: number; search?: string; state?: string; sort?: string } = {}) => {
+        setCandidatesLoading(true);
+        try {
+            const query = new URLSearchParams({
+                page: String(params.page || candidatesPage),
+                search: params.search ?? assignedCandidatesSearch,
+                sortBy: (params.sort ?? candidatesSort).split("_")[0],
+                sortOrder: (params.sort ?? candidatesSort).split("_")[1],
+                ...(params.state && params.state !== "all" ? { state: params.state } : {}),
+            });
+            const res = await fetchAPI(`/exams/test/${testId}/candidates?${query.toString()}`);
+            const data = await res.json();
+            setCandidates(data.data);
+            setCandidatesPagination(data.pagination);
+        } catch (e) {
+            setCandidates([]);
+            setCandidatesPagination(null);
+        } finally {
+            setCandidatesLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchCandidates({ page: 1, search: assignedCandidatesSearch, state: candidatesState, sort: candidatesSort });
+    }, [assignedCandidatesSearch, candidatesState, candidatesSort]);
+
+    useEffect(() => {
+        fetchCandidates({ page: candidatesPage, search: assignedCandidatesSearch, state: candidatesState, sort: candidatesSort });
+    }, [candidatesPage]);
+
+    const searchCandidates = async (search: string) => {
+        try {
+            const query = new URLSearchParams({
+                page: String(candidatesListPage),
+                search: search,
+                sortBy: candidatesListSort.split("_")[0],
+                sortOrder: candidatesListSort.split("_")[1],
+            });
+            const res = await fetchAPI(`/exams-candidate?${query.toString()}`);
+            const data = await res.json();
+            setCandidatesList(data.data || []);
+            setCandidatesListPagination(data.pagination);
+        } catch (e) {
+            setCandidatesList([]);
+            setCandidatesListPagination(null);
+        }
+    };
+
+    useEffect(() => {
+        if (inviteSearch) {
+            const timeout = setTimeout(() => {
+                searchCandidates(inviteSearch);
+            }, 300);
+            return () => clearTimeout(timeout);
+        } else {
+            setCandidatesList([]);
+            setCandidatesListPagination(null);
+        }
+    }, [inviteSearch, candidatesListPage, candidatesListSort]);
+
+    const handleInviteCandidate = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            let candidateId = selectedCandidate?._id;
+
+            if (isAddingNew) {
+                // Créer un nouveau candidat et l'inviter au test
+                const res = await fetchAPI("/exams-candidate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ...newCandidate, testId }),
+                });
+                const data = await res.json();
+                candidateId = data.candidate._id;
+            }
+
+            if (candidateId) {
+                // Inviter le candidat au test (nouvelle route)
+                await fetchAPI(`/exams/invite`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ candidateId, testId }),
+                });
+                setOpenInviteDialog(false);
+                setInviteSearch("");
+                setSelectedCandidate(null);
+                setNewCandidate({ firstName: "", lastName: "", email: "" });
+                setIsAddingNew(false);
+                fetchCandidates(); // Rafraîchir la liste des candidats
+            }
+        } catch (e) {
+            console.error("Erreur lors de l'invitation du candidat:", e);
+        }
+    };
+
+    const handleOpenReinvite = (resultId: string) => {
+        setSelectedResultId(resultId);
+        setOpenReinviteDialog(true);
+    };
+
+    const handleReinvite = async () => {
+        if (!selectedResultId) return;
+
+        try {
+            await fetchAPI(`/exams/reinvite/${selectedResultId}`, {
+                method: "POST",
+            });
+            setOpenReinviteDialog(false);
+            setSelectedResultId(null);
+        } catch (e) {
+            console.error("Erreur lors de la réinvitation:", e);
+        }
+    };
+
+    const handleOpenView = (result: TestResult) => {
+        setSelectedResult(result);
+        setOpenViewDialog(true);
+    };
+
+    const handleOpenManualCorrection = (response: any, question: any) => {
+        setSelectedResponse(response);
+        setCorrectionForm({
+            score: response.score || 0,
+            comment: response.comment || "",
+        });
+        setOpenManualCorrectionDialog(true);
+    };
+
+    const handleManualCorrection = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedResult || !selectedResponse) return;
+
+        try {
+            const res = await fetchAPI(`/exams/result/${selectedResult._id}/response/${selectedResponse.questionId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    score: correctionForm.score,
+                    comment: correctionForm.comment,
+                }),
+            });
+            const data = await res.json();
+
+            // Mettre à jour le résultat localement
+            if (selectedResult.responses) {
+                const updatedResponses = selectedResult.responses.map((r: any) =>
+                    r.questionId === selectedResponse.questionId
+                        ? { ...r, score: correctionForm.score, comment: correctionForm.comment }
+                        : r
+                );
+                setSelectedResult({
+                    ...selectedResult,
+                    responses: updatedResponses,
+                    score: data.scoreGlobal,
+                });
+            }
+
+            setOpenManualCorrectionDialog(false);
+        } catch (error) {
+            console.error("Erreur lors de la correction manuelle:", error);
+        }
+    };
+
+    if (loading) return <div className="p-6">Chargement...</div>;
+    if (error) return <div className="p-6 text-red-600">{error}</div>;
+    if (!test) return <div className="p-6">Test non trouvé</div>;
+
+    return (
+        <SidebarProvider defaultOpen={true}>
+            <AdminSidebar />
+            <SidebarInset>
+                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                    <SidebarTrigger className="-ml-1" />
+                    <Separator orientation="vertical" className="mr-2 h-4" />
+                    <Breadcrumb>
+                        <BreadcrumbList>
+                            <BreadcrumbItem className="hidden md:block">
+                                <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem className="hidden md:block">
+                                <BreadcrumbLink href="/admin/tests">Tests</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <BreadcrumbLink href={`/admin/tests/${testId}`}>{test.title}</BreadcrumbLink>
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                </header>
+                <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>{test.title}</CardTitle>
+                        </CardHeader>
+                        <div className="p-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h2 className="text-lg font-semibold mb-4">Informations générales</h2>
+                                    <dl className="space-y-4">
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Titre</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">{test.title}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Description</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">{test.description}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Métier ciblé</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">{test.targetJob}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Niveau</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">{test.seniorityLevel}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">État</dt>
+                                            <dd className="mt-1">
+                                                <span className={`px-2 py-1 text-xs font-semibold rounded ${STATUS_COLORS[test.state] || "bg-gray-100 text-gray-700"}`}>
+                                                    {STATUS_LABELS[test.state] || test.state}
+                                                </span>
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Date de création</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">
+                                                {new Date(test.createdAt).toLocaleDateString()}
+                                            </dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-sm font-medium text-gray-500">Dernière modification</dt>
+                                            <dd className="mt-1 text-sm text-gray-900">
+                                                {new Date(test.updatedAt).toLocaleDateString()}
+                                            </dd>
+                                        </div>
+                                    </dl>
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-semibold mb-4">Catégories</h2>
+                                    {test.categories && test.categories.length > 0 ? (
+                                        <ul className="space-y-2">
+                                            {test.categories.map((cat) => {
+                                                const category = categories.find(c => c._id === cat.categoryId);
+                                                return (
+                                                    <li key={cat.categoryId} className="flex items-center gap-2 text-sm">
+                                                        <span className="font-medium">{category?.name || "Catégorie inconnue"}</span>
+                                                        <span className="text-gray-500">
+                                                            ({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label || cat.expertiseLevel})
+                                                        </span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-sm text-gray-500">Aucune catégorie associée</p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Candidats</CardTitle>
+                            <Button onClick={() => setOpenInviteDialog(true)}>
+                                <UserPlus className="w-4 h-4 mr-2" />
+                                Inviter un candidat
+                            </Button>
+                        </CardHeader>
+                        <div className="p-6">
+                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+                                <div className="flex flex-1 items-center gap-2">
+                                    <Input
+                                        placeholder="Rechercher un candidat..."
+                                        value={assignedCandidatesSearch}
+                                        onChange={e => { setAssignedCandidatesSearch(e.target.value); setCandidatesPage(1); }}
+                                        className="max-w-xs"
+                                    />
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="outline" className="gap-2">
+                                                <Filter className="w-4 h-4" />
+                                                {TEST_STATE_OPTIONS.find(opt => opt.value === candidatesState)?.label}
+                                                <ChevronDown className="w-4 h-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="start">
+                                            <DropdownMenuLabel>Filtrer par état</DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {TEST_STATE_OPTIONS.map(opt => (
+                                                <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesState(opt.value); setCandidatesPage(1); }}>
+                                                    {opt.label}
+                                                    {candidatesState === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
+                                                </DropdownMenuItem>
+                                            ))}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="outline" className="gap-2">
+                                                <SortAsc className="w-4 h-4" />
+                                                {SORT_OPTIONS.find(opt => opt.value === candidatesSort)?.label}
+                                                <ChevronDown className="w-4 h-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="start">
+                                            <DropdownMenuLabel>Trier par</DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {SORT_OPTIONS.map(opt => (
+                                                <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesSort(opt.value); setCandidatesPage(1); }}>
+                                                    {opt.label}
+                                                    {candidatesSort === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
+                                                </DropdownMenuItem>
+                                            ))}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                            </div>
+                            <div className="bg-white rounded-lg shadow border">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead className="font-bold px-4 py-3">Candidat</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">Email</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">Date d'invitation</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">Date de début</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">Date de fin</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">Score</TableHead>
+                                            <TableHead className="font-bold px-4 py-3">État</TableHead>
+                                            <TableHead className="font-bold px-4 py-3 text-right">Actions</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {candidatesLoading ? (
+                                            <TableRow>
+                                                <TableCell colSpan={8} className="text-center py-8">Chargement...</TableCell>
+                                            </TableRow>
+                                        ) : candidates.length === 0 ? (
+                                            <TableRow>
+                                                <TableCell colSpan={8} className="text-center py-8">Aucun candidat trouvé</TableCell>
+                                            </TableRow>
+                                        ) : (
+                                            candidates.map(candidate => (
+                                                <TableRow key={candidate._id}>
+                                                    <TableCell className="px-4 py-3">
+                                                        {candidate.candidate?.firstName} {candidate.candidate?.lastName}
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3">{candidate.candidate?.email}</TableCell>
+                                                    <TableCell className="px-4 py-3">
+                                                        {candidate.createdAt ? new Date(candidate.createdAt).toLocaleDateString() : "-"}
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3">
+                                                        {candidate.startDate ? new Date(candidate.startDate).toLocaleDateString() : "-"}
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3">
+                                                        {candidate.endDate ? new Date(candidate.endDate).toLocaleDateString() : "-"}
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3">
+                                                        {candidate.score !== undefined && candidate.maxScore !== undefined ? (
+                                                            <>
+                                                                {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
+                                                                <span className="text-xs text-gray-500"> ({candidate.score} sur {candidate.maxScore})</span>
+                                                            </>
+                                                        ) : "-"}
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3">
+                                                        <span className={`px-2 py-1 rounded text-xs font-semibold ${TEST_STATE_COLORS[candidate.state]}`}>
+                                                            {TEST_STATE_LABELS[candidate.state]}
+                                                        </span>
+                                                    </TableCell>
+                                                    <TableCell className="px-4 py-3 text-right">
+                                                        {candidate.state !== "finish" && (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => handleOpenReinvite(candidate._id)}
+                                                                title="Renvoyer l'invitation"
+                                                            >
+                                                                <Send className="w-4 h-4" />
+                                                            </Button>
+                                                        )}
+                                                        {candidate.state === "finish" && (
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => handleOpenView(candidate)}
+                                                                title="Visualiser le détail du test"
+                                                            >
+                                                                <Eye className="w-4 h-4" />
+                                                            </Button>
+                                                        )}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                            {candidatesPagination && (
+                                <div className="flex justify-center items-center mt-6 gap-2">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setCandidatesPage(candidatesPage - 1)}
+                                        disabled={candidatesPage <= 1}
+                                    >
+                                        Précédent
+                                    </Button>
+                                    <span className="text-sm">
+                                        Page {candidatesPagination.currentPage} / {candidatesPagination.totalPages}
+                                    </span>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setCandidatesPage(candidatesPage + 1)}
+                                        disabled={!candidatesPagination.hasNextPage}
+                                    >
+                                        Suivant
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </Card>
+
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <CardTitle>Questions associées</CardTitle>
+                            <div className="flex gap-2">
+                                <Button onClick={() => setOpenAddQuestionDialog(true)}>
+                                    + Ajouter une question
+                                </Button>
+                                <Button variant="outline" onClick={() => setOpenGenerateDialog(true)}>
+                                    Générer des questions
+                                </Button>
+                            </div>
+                        </CardHeader>
+                        <div className="p-6">
+                            {test.questions && test.questions.length > 0 && questions.length > 0 ? (
+                                <div className="overflow-x-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead>
+                                            <tr>
+                                                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Énoncé</th>
+                                                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Type</th>
+                                                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Score max</th>
+                                                <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Temps imparti (s)</th>
+                                                <th className="px-4 py-2 text-right text-xs font-bold text-gray-700">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-200">
+                                            {test.questions.map((q: any, idx: number) => {
+                                                const question = questions.find(qq => qq._id === q.questionId);
+                                                return question ? (
+                                                    <tr key={question._id}>
+                                                        <td className="px-4 py-2 font-medium">{question.instruction || '-'}</td>
+                                                        <td className="px-4 py-2">{question.questionType || '-'}</td>
+                                                        <td className="px-4 py-2">{question.maxScore ?? '-'}</td>
+                                                        <td className="px-4 py-2">{question.time ?? '-'}</td>
+                                                        <td className="px-4 py-2 text-right">
+                                                            <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEditQuestion(question)}>
+                                                                <Pencil className="w-4 h-4" />
+                                                            </Button>
+                                                            <Button variant="ghost" size="icon" aria-label="Supprimer" onClick={() => handleDeleteQuestion(question._id)}>
+                                                                <Trash2 className="w-4 h-4" />
+                                                            </Button>
+                                                        </td>
+                                                    </tr>
+                                                ) : null;
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            ) : (
+                                <p className="text-sm text-gray-500">Aucune question associée à ce test.</p>
+                            )}
+                        </div>
+                    </Card>
+                </div>
+            </SidebarInset>
+
+            {/* Popin modification question */}
+            <Dialog open={openQuestionDialog} onOpenChange={setOpenQuestionDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Modifier une question</DialogTitle>
+                    </DialogHeader>
+                    <form className="space-y-4" onSubmit={handleEditQuestion}>
+                        <div>
+                            <label className="block mb-1 font-medium">Type de question</label>
+                            <select
+                                className="w-full border rounded px-3 py-2"
+                                value={questionForm.questionType}
+                                onChange={e => {
+                                    const newType = e.target.value;
+                                    setQuestionForm(f => ({
+                                        ...f,
+                                        questionType: newType,
+                                        textType: newType === "MCQ" ? "text" : f.textType
+                                    }));
+                                }}
+                            >
+                                <option value="MCQ">QCM</option>
+                                <option value="free question">Question libre</option>
+                                <option value="exercice">Exercice</option>
+                            </select>
+                        </div>
+                        {(questionForm.questionType === "free question" || questionForm.questionType === "exercice") && (
+                            <div>
+                                <label className="block mb-1 font-medium">Type d'entrée</label>
+                                <select
+                                    className="w-full border rounded px-3 py-2"
+                                    value={questionForm.textType}
+                                    onChange={e => setQuestionForm(f => ({ ...f, textType: e.target.value }))}
+                                >
+                                    <option value="text">Texte</option>
+                                    <option value="code">Code</option>
+                                </select>
+                            </div>
+                        )}
+                        <div>
+                            <label className="block mb-1 font-medium">Énoncé</label>
+                            <input
+                                className="w-full border rounded px-3 py-2"
+                                value={questionForm.instruction}
+                                onChange={e => setQuestionForm(f => ({ ...f, instruction: e.target.value }))}
+                                required
+                            />
+                        </div>
+                        <div className="flex gap-2">
+                            <div className="flex-1">
+                                <label className="block mb-1 font-medium">Score max</label>
+                                <input
+                                    type="number"
+                                    className="w-full border rounded px-3 py-2"
+                                    value={questionForm.maxScore}
+                                    onChange={e => setQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
+                                    min={1}
+                                    required
+                                />
+                            </div>
+                            <div className="flex-1">
+                                <label className="block mb-1 font-medium">Temps (secondes)</label>
+                                <input
+                                    type="number"
+                                    className="w-full border rounded px-3 py-2"
+                                    value={questionForm.time}
+                                    onChange={e => setQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
+                                    min={1}
+                                    required
+                                />
+                            </div>
+                        </div>
+                        {questionForm.questionType === "MCQ" && (
+                            <div>
+                                <label className="block mb-1 font-medium">Choix possibles</label>
+                                {questionForm.possibleResponses.map((resp, idx) => (
+                                    <div key={idx} className="flex gap-2 mb-2 items-center">
+                                        <input
+                                            className="flex-1 border rounded px-2 py-1"
+                                            placeholder={`Choix ${idx + 1}`}
+                                            value={resp.possibleResponse}
+                                            onChange={e => setQuestionForm(f => {
+                                                const arr = [...f.possibleResponses];
+                                                arr[idx].possibleResponse = e.target.value;
+                                                return { ...f, possibleResponses: arr };
+                                            })}
+                                            required
+                                        />
+                                        <input
+                                            type="checkbox"
+                                            checked={resp.valid}
+                                            onChange={e => setQuestionForm(f => {
+                                                const arr = [...f.possibleResponses];
+                                                arr[idx].valid = e.target.checked;
+                                                return { ...f, possibleResponses: arr };
+                                            })}
+                                        />
+                                        <span className="text-xs">Bonne réponse</span>
+                                        <Button type="button" size="sm" variant="outline" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
+                                    </div>
+                                ))}
+                                <Button type="button" size="sm" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
+                            </div>
+                        )}
+                        <DialogFooter>
+                            <Button type="submit">Enregistrer</Button>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">Annuler</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin ajout question */}
+            <Dialog open={openAddQuestionDialog} onOpenChange={setOpenAddQuestionDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Ajouter une question</DialogTitle>
+                    </DialogHeader>
+                    <form className="space-y-4" onSubmit={handleAddQuestion}>
+                        <div>
+                            <label className="block mb-1 font-medium">Type de question</label>
+                            <select
+                                className="w-full border rounded px-3 py-2"
+                                value={addQuestionForm.questionType}
+                                onChange={e => {
+                                    const newType = e.target.value;
+                                    setAddQuestionForm(f => ({
+                                        ...f,
+                                        questionType: newType,
+                                        textType: newType === "MCQ" ? "text" : f.textType
+                                    }));
+                                }}
+                            >
+                                <option value="MCQ">QCM</option>
+                                <option value="free question">Question libre</option>
+                                <option value="exercice">Exercice</option>
+                            </select>
+                        </div>
+                        {(addQuestionForm.questionType === "free question" || addQuestionForm.questionType === "exercice") && (
+                            <div>
+                                <label className="block mb-1 font-medium">Type d'entrée</label>
+                                <select
+                                    className="w-full border rounded px-3 py-2"
+                                    value={addQuestionForm.textType}
+                                    onChange={e => setAddQuestionForm(f => ({ ...f, textType: e.target.value }))}
+                                >
+                                    <option value="text">Texte</option>
+                                    <option value="code">Code</option>
+                                </select>
+                            </div>
+                        )}
+                        <div>
+                            <label className="block mb-1 font-medium">Énoncé</label>
+                            <input
+                                className="w-full border rounded px-3 py-2"
+                                value={addQuestionForm.instruction}
+                                onChange={e => setAddQuestionForm(f => ({ ...f, instruction: e.target.value }))}
+                                required
+                            />
+                        </div>
+                        <div className="flex gap-2">
+                            <div className="flex-1">
+                                <label className="block mb-1 font-medium">Score max</label>
+                                <input
+                                    type="number"
+                                    className="w-full border rounded px-3 py-2"
+                                    value={addQuestionForm.maxScore}
+                                    onChange={e => setAddQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
+                                    min={1}
+                                    required
+                                />
+                            </div>
+                            <div className="flex-1">
+                                <label className="block mb-1 font-medium">Temps (secondes)</label>
+                                <input
+                                    type="number"
+                                    className="w-full border rounded px-3 py-2"
+                                    value={addQuestionForm.time}
+                                    onChange={e => setAddQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
+                                    min={1}
+                                    required
+                                />
+                            </div>
+                        </div>
+                        {addQuestionForm.questionType === "MCQ" && (
+                            <div>
+                                <label className="block mb-1 font-medium">Choix possibles</label>
+                                {addQuestionForm.possibleResponses.map((resp, idx) => (
+                                    <div key={idx} className="flex gap-2 mb-2 items-center">
+                                        <input
+                                            className="flex-1 border rounded px-2 py-1"
+                                            placeholder={`Choix ${idx + 1}`}
+                                            value={resp.possibleResponse}
+                                            onChange={e => setAddQuestionForm(f => {
+                                                const arr = [...f.possibleResponses];
+                                                arr[idx].possibleResponse = e.target.value;
+                                                return { ...f, possibleResponses: arr };
+                                            })}
+                                            required
+                                        />
+                                        <input
+                                            type="checkbox"
+                                            checked={resp.valid}
+                                            onChange={e => setAddQuestionForm(f => {
+                                                const arr = [...f.possibleResponses];
+                                                arr[idx].valid = e.target.checked;
+                                                return { ...f, possibleResponses: arr };
+                                            })}
+                                        />
+                                        <span className="text-xs">Bonne réponse</span>
+                                        <Button type="button" size="sm" variant="outline" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
+                                    </div>
+                                ))}
+                                <Button type="button" size="sm" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
+                            </div>
+                        )}
+                        <DialogFooter>
+                            <Button type="submit">Ajouter</Button>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">Annuler</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin génération de questions */}
+            <Dialog open={openGenerateDialog} onOpenChange={setOpenGenerateDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Générer des questions</DialogTitle>
+                    </DialogHeader>
+                    <form className="space-y-4" onSubmit={handleGenerateQuestions}>
+                        <div>
+                            <label className="block mb-1 font-medium">Nombre de questions à générer</label>
+                            <input
+                                type="number"
+                                className="w-full border rounded px-3 py-2"
+                                min={1}
+                                value={generateForm.numberOfQuestions}
+                                onChange={e => setGenerateForm(f => ({ ...f, numberOfQuestions: Number(e.target.value) }))}
+                                required
+                            />
+                        </div>
+                        <div>
+                            <label className="block mb-1 font-medium">Catégorie</label>
+                            <select
+                                className="w-full border rounded px-3 py-2"
+                                value={generateForm.category}
+                                onChange={e => setGenerateForm(f => ({ ...f, category: e.target.value }))}
+                            >
+                                <option value="ALL">Toutes les catégories</option>
+                                {test.categories && test.categories.map(cat => (
+                                    <option key={cat.categoryId} value={cat.categoryId}>
+                                        {categories.find(c => c._id === cat.categoryId)?.name || cat.categoryId}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit">Générer</Button>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">Annuler</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin d'invitation de candidat */}
+            <Dialog open={openInviteDialog} onOpenChange={setOpenInviteDialog}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Inviter un candidat</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleInviteCandidate} className="space-y-4">
+                        {!isAddingNew ? (
+                            <>
+                                <div>
+                                    <label className="block mb-1 font-medium">Rechercher un candidat</label>
+                                    <div className="relative">
+                                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
+                                        <Input
+                                            placeholder="Rechercher par nom ou email..."
+                                            value={inviteSearch}
+                                            onChange={e => setInviteSearch(e.target.value)}
+                                            className="pl-8"
+                                        />
+                                    </div>
+                                    {candidatesList.length > 0 && (
+                                        <div className="mt-2 max-h-48 overflow-y-auto border rounded">
+                                            {candidatesList.map(candidate => (
+                                                <div
+                                                    key={candidate._id}
+                                                    className={`p-2 cursor-pointer hover:bg-gray-50 ${selectedCandidate?._id === candidate._id ? "bg-gray-100" : ""
+                                                        }`}
+                                                    onClick={() => setSelectedCandidate(candidate)}
+                                                >
+                                                    <div className="font-medium">{candidate.firstName} {candidate.lastName}</div>
+                                                    <div className="text-sm text-gray-500">{candidate.email}</div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {candidatesListPagination && candidatesListPagination.totalPages > 1 && (
+                                        <div className="flex justify-center items-center mt-4 gap-2">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setCandidatesListPage(p => p - 1)}
+                                                disabled={candidatesListPage <= 1}
+                                            >
+                                                Précédent
+                                            </Button>
+                                            <span className="text-sm">
+                                                Page {candidatesListPagination.currentPage} / {candidatesListPagination.totalPages}
+                                            </span>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setCandidatesListPage(p => p + 1)}
+                                                disabled={!candidatesListPagination.hasNextPage}
+                                            >
+                                                Suivant
+                                            </Button>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="text-center">
+                                    <span className="text-sm text-gray-500">ou</span>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => setIsAddingNew(true)}
+                                >
+                                    <UserPlus className="w-4 h-4 mr-2" />
+                                    Ajouter un nouveau candidat
+                                </Button>
+                            </>
+                        ) : (
+                            <>
+                                <div>
+                                    <label className="block mb-1 font-medium">Prénom</label>
+                                    <Input
+                                        value={newCandidate.firstName}
+                                        onChange={e => setNewCandidate(f => ({ ...f, firstName: e.target.value }))}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block mb-1 font-medium">Nom</label>
+                                    <Input
+                                        value={newCandidate.lastName}
+                                        onChange={e => setNewCandidate(f => ({ ...f, lastName: e.target.value }))}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block mb-1 font-medium">Email</label>
+                                    <Input
+                                        type="email"
+                                        value={newCandidate.email}
+                                        onChange={e => setNewCandidate(f => ({ ...f, email: e.target.value }))}
+                                        required
+                                    />
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full"
+                                    onClick={() => setIsAddingNew(false)}
+                                >
+                                    Retour à la recherche
+                                </Button>
+                            </>
+                        )}
+                        <DialogFooter>
+                            <Button type="submit" disabled={!isAddingNew && !selectedCandidate}>
+                                Inviter
+                            </Button>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">Annuler</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin de confirmation de réinvitation */}
+            <Dialog open={openReinviteDialog} onOpenChange={setOpenReinviteDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirmer la réinvitation</DialogTitle>
+                    </DialogHeader>
+                    <div className="py-4">
+                        <p>Voulez-vous renvoyer un lien d'invitation au candidat ?</p>
+                    </div>
+                    <DialogFooter>
+                        <Button onClick={handleReinvite}>
+                            Renvoyer l'invitation
+                        </Button>
+                        <DialogClose asChild>
+                            <Button variant="outline">Annuler</Button>
+                        </DialogClose>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin de visualisation du détail du test */}
+            <Dialog open={openViewDialog} onOpenChange={setOpenViewDialog}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Détail du test</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+                        {selectedResult?.responses && selectedResult.responses.length > 0 ? (
+                            selectedResult.responses.map((resp, idx) => {
+                                const question = questions.find(q => q._id === resp.questionId);
+                                let correctionColor = "text-gray-700";
+                                if (typeof resp.score === "number" && question?.maxScore !== undefined) {
+                                    if (resp.score === 0) correctionColor = "text-red-600";
+                                    else if (resp.score === question.maxScore) correctionColor = "text-green-600";
+                                    else correctionColor = "text-orange-500";
+                                }
+                                return (
+                                    <div key={resp.questionId} className="border-b pb-4 mb-4">
+                                        <div className="font-semibold mb-1">Question {idx + 1}</div>
+                                        <div className="mb-1"><span className="font-medium">Énoncé :</span> <span className="text-gray-700">{question?.instruction || <span className="italic text-gray-400">Non disponible</span>}</span></div>
+                                        <div className="mb-1"><span className="font-medium">Réponse du candidat :</span> <span className="text-gray-700">{resp.response || <span className="italic text-gray-400">Aucune réponse</span>}</span></div>
+                                        <div className="mb-1"><span className="font-medium">Score obtenu :</span> <span className="text-gray-700">{typeof resp.score === "number" && question?.maxScore !== undefined ? `${resp.score} / ${question.maxScore}` : "-"}</span></div>
+                                        <div className="mb-2"><span className="font-medium">Correction :</span> <span className={correctionColor}>{resp.comment || <span className="italic text-gray-400">Aucune correction</span>}</span></div>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => handleOpenManualCorrection(resp, question)}
+                                        >
+                                            <Pencil className="w-4 h-4 mr-2" />
+                                            Corriger manuellement
+                                        </Button>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <div className="text-gray-500">Aucune réponse enregistrée pour ce test.</div>
+                        )}
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Fermer</Button>
+                        </DialogClose>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Popin de correction manuelle */}
+            <Dialog open={openManualCorrectionDialog} onOpenChange={setOpenManualCorrectionDialog}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Correction manuelle</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleManualCorrection} className="space-y-4">
+                        <div>
+                            <label className="block mb-1 font-medium">Score</label>
+                            <input
+                                type="number"
+                                className="w-full border rounded px-3 py-2"
+                                min={0}
+                                max={selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
+                                value={correctionForm.score}
+                                onChange={e => setCorrectionForm(f => ({ ...f, score: Number(e.target.value) }))}
+                                required
+                            />
+                            <p className="text-sm text-gray-500 mt-1">
+                                Score maximum : {selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
+                            </p>
+                        </div>
+                        <div>
+                            <label className="block mb-1 font-medium">Commentaire</label>
+                            <textarea
+                                className="w-full border rounded px-3 py-2"
+                                rows={4}
+                                value={correctionForm.comment}
+                                onChange={e => setCorrectionForm(f => ({ ...f, comment: e.target.value }))}
+                            />
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit">Enregistrer la correction</Button>
+                            <DialogClose asChild>
+                                <Button type="button" variant="outline">Annuler</Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </SidebarProvider>
+    );
+} 

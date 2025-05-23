@@ -105,8 +105,11 @@ export async function checkUserAdmin(accessToken: string | null): Promise<boolea
     }
 
     const data = await response.json();
-    const isAdmin = hasRole(data, ROLES.ADMIN);
-    const hasAdminPermission = hasPermission(data, PERMISSIONS.ADMIN_ACCESS);
+    console.log("data", data);
+    const isAdmin = await hasRole(data, ROLES.ADMIN);
+    const hasAdminPermission = await hasPermission(data, PERMISSIONS.ADMIN_ACCESS);
+    console.log("isAdmin", isAdmin);
+    console.log("hasAdminPermission", hasAdminPermission);
     return isAdmin && hasAdminPermission;
   } catch (error) {
     console.error('Error checking user admin:', error);

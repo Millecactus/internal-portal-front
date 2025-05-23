@@ -159,9 +159,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     <Breadcrumb>
                         <BreadcrumbList>
                             <BreadcrumbItem>
-                                <BreadcrumbLink href="/events">Événements</BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbItem>
                                 <BreadcrumbLink href="#">{event.name}</BreadcrumbLink>
                             </BreadcrumbItem>
                         </BreadcrumbList>

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, X, Check } from "lucide-react"
+import { Plus, Pencil, Trash2, X } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import {
     SidebarInset,
@@ -54,7 +54,7 @@ import {
 } from "@/components/ui/popover"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Pagination, PaginationData } from "@/components/ui/pagination"
-import { Search, Filter, ArrowUpDown } from "lucide-react"
+import { Search, ArrowUpDown } from "lucide-react"
 
 interface User {
     _id: string
@@ -91,7 +91,6 @@ export default function AdminGroupsPage() {
     const [isEditOpen, setIsEditOpen] = React.useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
     const [selectedGroup, setSelectedGroup] = React.useState<Group | null>(null)
-    const [selectedUsers, setSelectedUsers] = React.useState<User[]>([])
     const [pagination, setPagination] = React.useState<PaginationData>({
         currentPage: 1,
         totalPages: 1,

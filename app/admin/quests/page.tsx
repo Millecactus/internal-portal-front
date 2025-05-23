@@ -65,6 +65,12 @@ interface User {
     avatar?: string
 }
 
+interface Group {
+    _id: string
+    name: string
+    description?: string
+}
+
 interface Badge {
     _id: string
     name: string
@@ -82,6 +88,8 @@ interface Quest {
     badgeReward?: string
     status: 'draft' | 'open' | 'closed'
     lootboxHour?: number
+    assignedUsers?: string[]
+    assignedGroups?: string[]
 }
 
 interface QuestResponse {
@@ -98,12 +106,14 @@ export default function AdminQuestsPage() {
     const [quests, setQuests] = React.useState<Quest[]>([])
     const [badges, setBadges] = React.useState<Badge[]>([])
     const [users, setUsers] = React.useState<User[]>([])
+    const [groups, setGroups] = React.useState<Group[]>([])
     const [isOpen, setIsOpen] = React.useState(false)
     const [isEditOpen, setIsEditOpen] = React.useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
     const [isCompleteOpen, setIsCompleteOpen] = React.useState(false)
     const [selectedQuest, setSelectedQuest] = React.useState<Quest | null>(null)
     const [selectedUsers, setSelectedUsers] = React.useState<User[]>([])
+    const [selectedGroups, setSelectedGroups] = React.useState<Group[]>([])
     const [pagination, setPagination] = React.useState<PaginationData>({
         currentPage: 1,
         totalPages: 1,
@@ -131,6 +141,8 @@ export default function AdminQuestsPage() {
     const [openBadgeSearch, setOpenBadgeSearch] = React.useState(false)
     const [editBadgeSearch, setEditBadgeSearch] = React.useState(false)
     const [openUserSearch, setOpenUserSearch] = React.useState(false)
+    const [openGroupSearch, setOpenGroupSearch] = React.useState(false)
+    const [editGroupSearch, setEditGroupSearch] = React.useState(false)
 
     React.useEffect(() => {
         const fetchQuests = async () => {
@@ -173,9 +185,20 @@ export default function AdminQuestsPage() {
             }
         }
 
+        const fetchGroups = async () => {
+            try {
+                const response = await fetchAPI('/levelling-admin/autocomplete-groups')
+                const data = await response.json()
+                setGroups(data)
+            } catch (error) {
+                console.error('Erreur lors de la récupération des groupes:', error)
+            }
+        }
+
         fetchQuests()
         fetchBadges()
         fetchUsers()
+        fetchGroups()
     }, [pagination.currentPage, pagination.itemsPerPage, filters])
 
     React.useEffect(() => {
@@ -197,7 +220,11 @@ export default function AdminQuestsPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(newQuest),
+                body: JSON.stringify({
+                    ...newQuest,
+                    assignedUsers: selectedUsers.map(user => user._id),
+                    assignedGroups: selectedGroups.map(group => group._id)
+                }),
             })
             if (response.ok) {
                 const data = await response.json()
@@ -212,6 +239,8 @@ export default function AdminQuestsPage() {
                     endDate: new Date().toISOString().split('T')[0],
                     badgeReward: undefined
                 })
+                setSelectedUsers([])
+                setSelectedGroups([])
             }
         } catch (error) {
             console.error('Erreur lors de la création de la quête:', error)
@@ -228,13 +257,19 @@ export default function AdminQuestsPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(selectedQuest),
+                body: JSON.stringify({
+                    ...selectedQuest,
+                    assignedUsers: selectedUsers.map(user => user._id),
+                    assignedGroups: selectedGroups.map(group => group._id)
+                }),
             })
             if (response.ok) {
                 const data = await response.json()
                 setQuests(quests.map(quest => quest._id === data._id ? data : quest))
                 setIsEditOpen(false)
                 setSelectedQuest(null)
+                setSelectedUsers([])
+                setSelectedGroups([])
             }
         } catch (error) {
             console.error('Erreur lors de la modification de la quête:', error)
@@ -297,6 +332,90 @@ export default function AdminQuestsPage() {
     const handleFilterChange = (key: keyof typeof filters, value: string) => {
         setFilters(prev => ({ ...prev, [key]: value }))
         setPagination(prev => ({ ...prev, currentPage: 1 }))
+    }
+
+    const handleAssignUsers = async (questId: string, userIds: string[]) => {
+        try {
+            const response = await fetchAPI(`/levelling-admin/quests/${questId}/assign-users`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userIds }),
+            })
+            if (response.ok) {
+                setQuests(quests.map(quest =>
+                    quest._id === questId
+                        ? { ...quest, assignedUsers: [...(quest.assignedUsers || []), ...userIds] }
+                        : quest
+                ))
+            }
+        } catch (error) {
+            console.error('Erreur lors de l\'assignation des utilisateurs:', error)
+        }
+    }
+
+    const handleAssignGroups = async (questId: string, groupIds: string[]) => {
+        try {
+            const response = await fetchAPI(`/levelling-admin/quests/${questId}/assign-groups`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ groupIds }),
+            })
+            if (response.ok) {
+                setQuests(quests.map(quest =>
+                    quest._id === questId
+                        ? { ...quest, assignedGroups: [...(quest.assignedGroups || []), ...groupIds] }
+                        : quest
+                ))
+            }
+        } catch (error) {
+            console.error('Erreur lors de l\'assignation des groupes:', error)
+        }
+    }
+
+    const handleUnassignUsers = async (questId: string, userIds: string[]) => {
+        try {
+            const response = await fetchAPI(`/levelling-admin/quests/${questId}/assign-users`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ userIds }),
+            })
+            if (response.ok) {
+                setQuests(quests.map(quest =>
+                    quest._id === questId
+                        ? { ...quest, assignedUsers: (quest.assignedUsers || []).filter(id => !userIds.includes(id)) }
+                        : quest
+                ))
+            }
+        } catch (error) {
+            console.error('Erreur lors de la désassignation des utilisateurs:', error)
+        }
+    }
+
+    const handleUnassignGroups = async (questId: string, groupIds: string[]) => {
+        try {
+            const response = await fetchAPI(`/levelling-admin/quests/${questId}/assign-groups`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ groupIds }),
+            })
+            if (response.ok) {
+                setQuests(quests.map(quest =>
+                    quest._id === questId
+                        ? { ...quest, assignedGroups: (quest.assignedGroups || []).filter(id => !groupIds.includes(id)) }
+                        : quest
+                ))
+            }
+        } catch (error) {
+            console.error('Erreur lors de la désassignation des groupes:', error)
+        }
     }
 
     return (
@@ -465,6 +584,120 @@ export default function AdminQuestsPage() {
                                                 onChange={(e) => setNewQuest({ ...newQuest, endDate: e.target.value })}
                                             />
                                         </div>
+                                        <div className="space-y-2">
+                                            <Label>Utilisateurs assignés</Label>
+                                            <div className="flex flex-wrap gap-2 mb-2">
+                                                {selectedUsers.map((user) => (
+                                                    <div key={user._id} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                        <Avatar className="h-4 w-4">
+                                                            <AvatarImage src={user.avatar} />
+                                                            <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                        </Avatar>
+                                                        <span className="text-sm">{user.firstname + " " + user.lastname || user.email || 'Utilisateur'}</span>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-4 w-4 ml-1"
+                                                            onClick={() => setSelectedUsers(selectedUsers.filter(u => u._id !== user._id))}
+                                                        >
+                                                            <X className="h-3 w-3" />
+                                                        </Button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <Popover open={openUserSearch} onOpenChange={setOpenUserSearch}>
+                                                <PopoverTrigger asChild>
+                                                    <Button variant="outline" className="w-full justify-start">
+                                                        <Plus className="mr-2 h-4 w-4" />
+                                                        Ajouter un utilisateur
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-[400px] p-0">
+                                                    <Command>
+                                                        <CommandInput placeholder="Rechercher un utilisateur..." />
+                                                        <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
+                                                        <CommandGroup>
+                                                            {users
+                                                                .filter(user => !selectedUsers.some(selected => selected._id === user._id))
+                                                                .map((user) => (
+                                                                    <CommandItem
+                                                                        key={user._id}
+                                                                        onSelect={() => {
+                                                                            setSelectedUsers([...selectedUsers, user])
+                                                                            setOpenUserSearch(false)
+                                                                        }}
+                                                                    >
+                                                                        <div className="flex items-center gap-2">
+                                                                            <Avatar className="h-6 w-6">
+                                                                                <AvatarImage src={user.avatar} />
+                                                                                <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                            </Avatar>
+                                                                            <div className="flex flex-col">
+                                                                                <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
+                                                                                <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </CommandItem>
+                                                                ))}
+                                                        </CommandGroup>
+                                                    </Command>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label>Groupes assignés</Label>
+                                            <div className="flex flex-wrap gap-2 mb-2">
+                                                {selectedGroups.map((group) => (
+                                                    <div key={group._id} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                        <span className="text-sm">{group.name}</span>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            className="h-4 w-4 ml-1"
+                                                            onClick={() => setSelectedGroups(selectedGroups.filter(g => g._id !== group._id))}
+                                                        >
+                                                            <X className="h-3 w-3" />
+                                                        </Button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <Popover open={openGroupSearch} onOpenChange={setOpenGroupSearch}>
+                                                <PopoverTrigger asChild>
+                                                    <Button variant="outline" className="w-full justify-start">
+                                                        <Plus className="mr-2 h-4 w-4" />
+                                                        Ajouter un groupe
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-[400px] p-0">
+                                                    <Command>
+                                                        <CommandInput placeholder="Rechercher un groupe..." />
+                                                        <CommandEmpty>Aucun groupe trouvé.</CommandEmpty>
+                                                        <CommandGroup>
+                                                            {groups
+                                                                .filter(group => !selectedGroups.some(selected => selected._id === group._id))
+                                                                .map((group) => (
+                                                                    <CommandItem
+                                                                        key={group._id}
+                                                                        onSelect={() => {
+                                                                            setSelectedGroups([...selectedGroups, group])
+                                                                            setOpenGroupSearch(false)
+                                                                        }}
+                                                                    >
+                                                                        <div className="flex items-center gap-2">
+                                                                            <div className="flex flex-col">
+                                                                                <span>{group.name}</span>
+                                                                                {group.description && (
+                                                                                    <span className="text-xs text-muted-foreground">{group.description}</span>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                    </CommandItem>
+                                                                ))}
+                                                        </CommandGroup>
+                                                    </Command>
+                                                </PopoverContent>
+                                            </Popover>
+                                        </div>
                                         <div className="flex justify-end gap-2">
                                             <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                                                 Annuler
@@ -539,6 +772,7 @@ export default function AdminQuestsPage() {
                                         <TableHead>Statut</TableHead>
                                         <TableHead>Date de début</TableHead>
                                         <TableHead>Date de fin</TableHead>
+                                        <TableHead>Assignations</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -559,13 +793,53 @@ export default function AdminQuestsPage() {
                                             </TableCell>
                                             <TableCell>{quest.startDate ? new Date(quest.startDate).toLocaleDateString() : '-'}</TableCell>
                                             <TableCell>{quest.endDate ? new Date(quest.endDate).toLocaleDateString() : '-'}</TableCell>
+                                            <TableCell>
+                                                {(!quest.assignedUsers?.length && !quest.assignedGroups?.length) ? (
+                                                    <span className="text-muted-foreground">Tous</span>
+                                                ) : (
+                                                    <div className="flex flex-col gap-1">
+                                                        {quest.assignedUsers && quest.assignedUsers.length > 0 && (
+                                                            <div className="flex flex-wrap gap-1">
+                                                                {quest.assignedUsers.map(userId => {
+                                                                    const user = users.find(u => u._id === userId)
+                                                                    return user ? (
+                                                                        <div key={userId} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                                            <Avatar className="h-4 w-4">
+                                                                                <AvatarImage src={user.avatar} />
+                                                                                <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                            </Avatar>
+                                                                            <span className="text-xs">{user.firstname + " " + user.lastname || user.email || 'Utilisateur'}</span>
+                                                                        </div>
+                                                                    ) : null
+                                                                })}
+                                                            </div>
+                                                        )}
+                                                        {quest.assignedGroups && quest.assignedGroups.length > 0 && (
+                                                            <div className="flex flex-wrap gap-1">
+                                                                {quest.assignedGroups.map(groupId => {
+                                                                    const group = groups.find(g => g._id === groupId)
+                                                                    return group ? (
+                                                                        <div key={groupId} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                                            <span className="text-xs">{group.name}</span>
+                                                                        </div>
+                                                                    ) : null
+                                                                })}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </TableCell>
                                             <TableCell className="text-right">
                                                 <div className="flex justify-end gap-2">
                                                     <Dialog open={isEditOpen && selectedQuest?._id === quest._id} onOpenChange={(open) => {
                                                         if (open) {
                                                             setSelectedQuest(quest)
+                                                            setSelectedUsers(users.filter(user => quest.assignedUsers?.includes(user._id)))
+                                                            setSelectedGroups(groups.filter(group => quest.assignedGroups?.includes(group._id)))
                                                         } else {
                                                             setSelectedQuest(null)
+                                                            setSelectedUsers([])
+                                                            setSelectedGroups([])
                                                         }
                                                         setIsEditOpen(open)
                                                     }}>
@@ -710,6 +984,120 @@ export default function AdminQuestsPage() {
                                                                         onChange={(e) => setSelectedQuest(selectedQuest ? { ...selectedQuest, endDate: e.target.value } : null)}
                                                                     />
                                                                 </div>
+                                                                <div className="space-y-2">
+                                                                    <Label>Utilisateurs assignés</Label>
+                                                                    <div className="flex flex-wrap gap-2 mb-2">
+                                                                        {selectedUsers.map((user) => (
+                                                                            <div key={user._id} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                                                <Avatar className="h-4 w-4">
+                                                                                    <AvatarImage src={user.avatar} />
+                                                                                    <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                                </Avatar>
+                                                                                <span className="text-sm">{user.firstname + " " + user.lastname || user.email || 'Utilisateur'}</span>
+                                                                                <Button
+                                                                                    variant="ghost"
+                                                                                    size="icon"
+                                                                                    className="h-4 w-4 ml-1"
+                                                                                    onClick={() => setSelectedUsers(selectedUsers.filter(u => u._id !== user._id))}
+                                                                                >
+                                                                                    <X className="h-3 w-3" />
+                                                                                </Button>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                    <Popover open={openUserSearch} onOpenChange={setOpenUserSearch}>
+                                                                        <PopoverTrigger asChild>
+                                                                            <Button variant="outline" className="w-full justify-start">
+                                                                                <Plus className="mr-2 h-4 w-4" />
+                                                                                Ajouter un utilisateur
+                                                                            </Button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent className="w-[400px] p-0">
+                                                                            <Command>
+                                                                                <CommandInput placeholder="Rechercher un utilisateur..." />
+                                                                                <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
+                                                                                <CommandGroup>
+                                                                                    {users
+                                                                                        .filter(user => !selectedUsers.some(selected => selected._id === user._id))
+                                                                                        .map((user) => (
+                                                                                            <CommandItem
+                                                                                                key={user._id}
+                                                                                                onSelect={() => {
+                                                                                                    setSelectedUsers([...selectedUsers, user])
+                                                                                                    setOpenUserSearch(false)
+                                                                                                }}
+                                                                                            >
+                                                                                                <div className="flex items-center gap-2">
+                                                                                                    <Avatar className="h-6 w-6">
+                                                                                                        <AvatarImage src={user.avatar} />
+                                                                                                        <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                                                    </Avatar>
+                                                                                                    <div className="flex flex-col">
+                                                                                                        <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
+                                                                                                        <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </CommandItem>
+                                                                                        ))}
+                                                                                </CommandGroup>
+                                                                            </Command>
+                                                                        </PopoverContent>
+                                                                    </Popover>
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    <Label>Groupes assignés</Label>
+                                                                    <div className="flex flex-wrap gap-2 mb-2">
+                                                                        {selectedGroups.map((group) => (
+                                                                            <div key={group._id} className="flex items-center gap-1 px-2 py-1 bg-secondary rounded-md">
+                                                                                <span className="text-sm">{group.name}</span>
+                                                                                <Button
+                                                                                    variant="ghost"
+                                                                                    size="icon"
+                                                                                    className="h-4 w-4 ml-1"
+                                                                                    onClick={() => setSelectedGroups(selectedGroups.filter(g => g._id !== group._id))}
+                                                                                >
+                                                                                    <X className="h-3 w-3" />
+                                                                                </Button>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                    <Popover open={openGroupSearch} onOpenChange={setOpenGroupSearch}>
+                                                                        <PopoverTrigger asChild>
+                                                                            <Button variant="outline" className="w-full justify-start">
+                                                                                <Plus className="mr-2 h-4 w-4" />
+                                                                                Ajouter un groupe
+                                                                            </Button>
+                                                                        </PopoverTrigger>
+                                                                        <PopoverContent className="w-[400px] p-0">
+                                                                            <Command>
+                                                                                <CommandInput placeholder="Rechercher un groupe..." />
+                                                                                <CommandEmpty>Aucun groupe trouvé.</CommandEmpty>
+                                                                                <CommandGroup>
+                                                                                    {groups
+                                                                                        .filter(group => !selectedGroups.some(selected => selected._id === group._id))
+                                                                                        .map((group) => (
+                                                                                            <CommandItem
+                                                                                                key={group._id}
+                                                                                                onSelect={() => {
+                                                                                                    setSelectedGroups([...selectedGroups, group])
+                                                                                                    setOpenGroupSearch(false)
+                                                                                                }}
+                                                                                            >
+                                                                                                <div className="flex items-center gap-2">
+                                                                                                    <div className="flex flex-col">
+                                                                                                        <span>{group.name}</span>
+                                                                                                        {group.description && (
+                                                                                                            <span className="text-xs text-muted-foreground">{group.description}</span>
+                                                                                                        )}
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </CommandItem>
+                                                                                        ))}
+                                                                                </CommandGroup>
+                                                                            </Command>
+                                                                        </PopoverContent>
+                                                                    </Popover>
+                                                                </div>
                                                                 <div className="flex justify-end gap-2">
                                                                     <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
                                                                         Annuler
@@ -755,7 +1143,6 @@ export default function AdminQuestsPage() {
                                                         if (open) {
                                                             setSelectedQuest(quest)
                                                         } else {
-                                                            setSelectedQuest(null)
                                                             setSelectedUsers([])
                                                         }
                                                         setIsCompleteOpen(open)
