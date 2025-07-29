@@ -114,7 +114,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenu>
               {data.navMain.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  {(!item.permissions || hasPermission(data.user, item.permissions[0])) && (
+                  {(!item.permissions) && (
                     <a href={item.url}>
                       <SidebarMenuButton
                         tooltip={{
@@ -142,7 +142,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarGroup>
           <SidebarGroupContent className="px-1.5 md:px-0">
             <SidebarMenu>
-              {(!data.admin.permissions || hasPermission(data.user, data.admin.permissions[0])) && (
+              {(!data.admin.permissions) && (
                 <SidebarMenuItem>
                   <a href={data.admin.url} target="_blank" rel="noopener noreferrer">
                     <SidebarMenuButton

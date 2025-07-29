@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import {
     SidebarInset,
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { fetchAPI } from "@/lib/api-request-utils"
-import { ExternalLink, Mail, Phone, MapPin, Calendar, Building2, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2 } from "lucide-react"
+import { ExternalLink, Mail, Phone, MapPin, Calendar, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -98,7 +98,7 @@ export default function ContactPage({ params }: ContactPageProps) {
     const [editedCandidate, setEditedCandidate] = React.useState<Contact['candidate'] | null>(null)
     const [isAddNoteOpen, setIsAddNoteOpen] = React.useState(false)
     const [newNote, setNewNote] = React.useState('')
-    const [isEditNoteOpen, setIsEditNoteOpen] = React.useState(false)
+    const [isEditNoteOpen, setIsEditNoteOpen] = React.useState<boolean>(false)
     const [selectedNote, setSelectedNote] = React.useState<Contact['notes'][0] | null>(null)
     const [editedNoteContent, setEditedNoteContent] = React.useState('')
 

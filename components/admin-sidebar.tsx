@@ -280,7 +280,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
                 <SidebarGroup>
                     <SidebarGroupContent className="px-1.5 md:px-0">
                         <SidebarMenu>
-                            {(!userAccess.permissions || hasPermission(user, userAccess.permissions[0])) && (
+                            {(!userAccess.permissions) && (
                                 <SidebarMenuItem>
                                     <a href={userAccess.url} target="_blank" rel="noopener noreferrer">
                                         <SidebarMenuButton

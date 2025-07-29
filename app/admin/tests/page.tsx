@@ -185,12 +185,10 @@ export default function TestsPage() {
 
     useEffect(() => {
         fetchTests({ page: 1, search, status, sort });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, status, sort]);
 
     useEffect(() => {
         fetchTests({ page, search, status, sort });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     useEffect(() => {
