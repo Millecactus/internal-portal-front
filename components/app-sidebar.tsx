@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Command, Bolt, CircleParking, Star, Users } from "lucide-react"
-import { PERMISSIONS, hasPermission } from "@/lib/roles-utils"
+import { PERMISSIONS, ROLES, hasPermission, hasRole } from "@/lib/roles-utils"
 import { NavUser } from "@/components/nav-user"
 import {
   Sidebar,
@@ -69,7 +69,8 @@ const data = {
     url: "/admin",
     icon: Command,
     isActive: false,
-    permissions: [PERMISSIONS.ADMIN_ACCESS],
+    requiredRole: ROLES.ADMIN,
+    requiredPermission: PERMISSIONS.ADMIN_ACCESS,
   },
   mails: [
   ],
@@ -80,6 +81,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const [activeItem, setActiveItem] = React.useState(() => {
     return data.navMain.find(item => pathname.startsWith(item.url)) || data.navMain[0]
   })
+  const [canAccessAdmin, setCanAccessAdmin] = React.useState(false)
+  const [isCheckingAdmin, setIsCheckingAdmin] = React.useState(true)
 
   React.useEffect(() => {
     const currentItem = data.navMain.find(item => pathname.startsWith(item.url))
@@ -87,6 +90,29 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       setActiveItem(currentItem)
     }
   }, [pathname])
+
+  React.useEffect(() => {
+    const checkAdminAccess = async () => {
+      setIsCheckingAdmin(true)
+      try {
+        const currentUser = getUser()
+        if (currentUser) {
+          const hasAdminRole = await hasRole(currentUser, data.admin.requiredRole)
+          const hasAdminPermission = await hasPermission(currentUser, data.admin.requiredPermission)
+          setCanAccessAdmin(hasAdminRole && hasAdminPermission)
+        } else {
+          setCanAccessAdmin(false)
+        }
+      } catch (error) {
+        console.error('Error checking admin access:', error)
+        setCanAccessAdmin(false)
+      } finally {
+        setIsCheckingAdmin(false)
+      }
+    }
+
+    checkAdminAccess()
+  }, [])
 
   return (
     <Sidebar
@@ -142,9 +168,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <SidebarGroup>
           <SidebarGroupContent className="px-1.5 md:px-0">
             <SidebarMenu>
-              {(!data.admin.permissions) && (
+              {canAccessAdmin && !isCheckingAdmin && (
                 <SidebarMenuItem>
-                  <a href={data.admin.url} target="_blank" rel="noopener noreferrer">
+                  <a href={data.admin.url}>
                     <SidebarMenuButton
                       tooltip={{
                         children: data.admin.title,

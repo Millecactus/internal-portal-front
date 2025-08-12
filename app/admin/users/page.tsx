@@ -8,8 +8,8 @@ import { ROLES } from "@/lib/roles-utils"
 
 export default function UsersPage() {
     return (
-        <AuthGuard 
-            requireAuth={true} 
+        <AuthGuard
+            requireAuth={true}
             requiredRoles={[ROLES.ADMIN]}
         >
             <div className="p-6">
@@ -19,7 +19,7 @@ export default function UsersPage() {
                         Accès requis : Rôle Admin
                     </p>
                 </div>
-                
+
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
