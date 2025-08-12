@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { fetchAPI } from '@/lib/api-request-utils';
-
+import { fetchAPI, saveTokens } from '@/lib/api-request-utils';
 
 const AuthCallback = () => {
     useEffect(() => {
@@ -25,20 +24,14 @@ const AuthCallback = () => {
                         window.location.href = `/register`;
                     }
                     else {
-
                         (async () => {
                             try {
                                 const data = await response.json();
                                 const accessToken = data.accessToken;
                                 const refreshToken = data.refreshToken;
 
-                                // Stockage dans sessionStorage
-                                sessionStorage.setItem('accessToken', accessToken);
-                                sessionStorage.setItem('refreshToken', refreshToken);
-
-                                // Stockage dans les cookies
-                                document.cookie = `accessToken=${accessToken}; path=/;`;
-                                document.cookie = `refreshToken=${refreshToken}; path=/;`;
+                                // Utiliser la fonction centralisée pour sauvegarder les tokens
+                                saveTokens(accessToken, refreshToken);
 
                                 const profileResponse = await fetchAPI('/users/profile');
 
@@ -75,12 +68,10 @@ const AuthCallback = () => {
                             }
                         })();
                     }
-
                 })
                 .catch((error) => {
                     console.error('Authentication failed', error);
                     window.location.href = `/register`;
-
                 });
         }
     }, []);

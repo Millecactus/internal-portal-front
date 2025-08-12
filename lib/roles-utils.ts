@@ -1,3 +1,5 @@
+import MD5 from 'crypto-js/md5';
+
 /**
  * Dictionnaire des rôles disponibles dans l'application
  * Utilisé pour la gestion des autorisations et l'affichage
@@ -21,12 +23,9 @@ interface User {
     permissions: string[];  // Tableau de permissions hashées (MD5)
 }
 
-async function simpleHash(str: string, salt: string): Promise<string> {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(str + salt);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+// Fonction pour créer un hash MD5 (compatible avec le backend)
+function simpleHash(str: string, salt: string): string {
+    return MD5(str + salt).toString();
 }
 
 /**
@@ -36,11 +35,12 @@ async function simpleHash(str: string, salt: string): Promise<string> {
  * @returns boolean indiquant si l'utilisateur possède la permission
  */
 export async function hasPermission(user: User, permission: string): Promise<boolean> {
-    return true;
     if (!Array.isArray(user.permissions)) return false;
-    const hashedPermission = await simpleHash(permission, user.firstname);
+    const hashedPermission = simpleHash(permission, user.firstname);
+    console.log("Checking permission:", permission);
+    console.log("Hashed permission:", hashedPermission);
+    console.log("User permissions:", user.permissions);
     return user.permissions.includes(hashedPermission);
-    //return true;
 }
 
 /**
@@ -50,13 +50,9 @@ export async function hasPermission(user: User, permission: string): Promise<boo
  * @returns boolean indiquant si l'utilisateur possède le rôle requis
  */
 export async function hasRole(user: User, requiredRole: Role): Promise<boolean> {
-    return true;
     if (!Array.isArray(user.roles)) return false;
-    const hashedRole = await simpleHash(requiredRole, user.firstname);
-    console.log("hashedRole", hashedRole);
-    console.log("user.roles", user.roles);
+    const hashedRole = simpleHash(requiredRole, user.firstname);
     return user.roles.includes(hashedRole);
-
 }
 
 /**

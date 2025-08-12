@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/sidebar"
 import { fetchAPI } from "@/lib/api-request-utils"
 import { CircleParking } from 'lucide-react'; // Importation de l'icône de calendrier
+import { AuthGuard } from "@/components/auth-guard"
+import { DebugTokens } from "@/components/debug-tokens"
 
 import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
@@ -177,164 +179,167 @@ export default function Page() {
   const level = userData?.level;
   const xpForNextLevel = userData?.xpForNextLevel;
   return (
-    <SidebarProvider defaultOpen={false}>
-      <AppSidebar />
-      <SidebarInset>
-        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-2 h-4" />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
-          {profileData && (
-            <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
-              <Image
-                src="/avatar.png"
-                alt="Photo de profil"
-                width={64}
-                height={64}
-                className="w-16 h-16 rounded-full flex-shrink-0"
-              />
-              <div>
-                <h3 className="text-lg font-medium">Bienvenue !</h3>
-                <p className="text-sm font-bold">
-                  <span className="text-lg">
-                    {profileData.firstname} {profileData.lastname}
-                  </span>
-                </p>
-                <p className="text-sm font-bold">
-                  <span className="text-lg">{profileData.email}</span>
-                </p>
-              </div>
-            </div>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <Star className="h-10 w-10 text-yellow-500" />
-              <div className="flex-1">
-                <p className="text-lg font-bold">Niveau {level}</p>
-                <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-                  <div
-                    className="bg-primary h-2.5 rounded-full"
-                    style={{
-                      width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100
-                        }%`,
-                    }}
-                  ></div>
+    <AuthGuard requireAuth={true}>
+      <SidebarProvider defaultOpen={false}>
+        <AppSidebar />
+        <SidebarInset>
+          <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem className="hidden md:block">
+                  <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+            {profileData && (
+              <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
+                <Image
+                  src="/avatar.png"
+                  alt="Photo de profil"
+                  width={64}
+                  height={64}
+                  className="w-16 h-16 rounded-full flex-shrink-0"
+                />
+                <div>
+                  <h3 className="text-lg font-medium">Bienvenue !</h3>
+                  <p className="text-sm font-bold">
+                    <span className="text-lg">
+                      {profileData.firstname} {profileData.lastname}
+                    </span>
+                  </p>
+                  <p className="text-sm font-bold">
+                    <span className="text-lg">{profileData.email}</span>
+                  </p>
                 </div>
-                <p className="text-sm mt-1">
-                  Progrès vers le niveau suivant : {totalXP}/
-                  {xpForNextLevel ? totalXP + xpForNextLevel : "N/A"} XP
-                </p>
               </div>
-            </div>
-            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <CheckCircle className="h-10 w-10 text-green-500" />
-              <div>
-                <h3 className="text-sm font-medium">Quêtes complétées</h3>
-                <p className="text-lg font-bold">{completedQuestsCount}</p>
-              </div>
-            </div>
-            <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
-              <Award className="h-10 w-10 text-blue-500" />
-              <div>
-                <h3 className="text-sm font-medium">Badges</h3>
-                <p className="text-lg font-bold">{badgesCount}</p>
-              </div>
-            </div>
-            <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
-              <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
-              <ul className="list-disc pl-5">
-                {peopleAtOfficeToday.length > 0 ? (
-                  peopleAtOfficeToday.map((person, index) => (
-                    <li key={index} className="text-sm font-bold">
-                      {person}
-                    </li>
-                  ))
-                ) : (
-                  <li className="text-sm font-bold">Personne 😱</li>
-                )}
-              </ul>
-              <div className="mt-2 flex justify-start">
-                <a
-                  href="/presence"
-                  className="rounded bg-primary px-4 py-2 text-white hover:bg-secondary flex items-center gap-2"
-                >
-                  <CircleParking />
-                  Planning de présence
-                </a>
-              </div>
-            </div>
-            <div className="p-4 bg-white rounded-lg shadow flex justify-center items-center">
-              <div className="flex flex-col items-center">
-                <h3 className="text-sm font-medium mb-2">
-                  Rejoindre notre serveur Discord
-                </h3>
-                <iframe
-                  src="https://discord.com/widget?id=785522078152392705&theme=dark"
-                  width="350"
-                  height="500"
-                  frameBorder="0"
-                  sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
-                ></iframe>
-              </div>
-            </div>
-            <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
-              <h3 className="text-sm font-medium">Prochains évènements</h3>
-              <div className="space-y-2">
-                {events.map((event) => (
-                  <Link
-                    href={`/events/${event._id}`}
-                    key={event._id}
-                    className="block hover:bg-gray-50 transition-colors"
-                  >
-                    <div className="p-2 bg-gray-100 rounded-lg flex items-center gap-4">
-                      <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white">
-                        <Image
-                          src={event.imageUrl || "/event.png"}
-                          alt={event.name}
-                          fill
-                          className="object-contain"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-md font-bold truncate">{event.name}</h4>
-                        <p className="text-sm text-gray-600">{new Date(event.date).toLocaleDateString('fr-FR', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}</p>
-                        {event.location && (
-                          <p className="text-sm text-gray-600 truncate">{event.location}</p>
-                        )}
-                        {event.maxParticipants && (
-                          <p className="text-sm text-gray-600">
-                            {event.registeredUsers.length} / {event.maxParticipants} participants
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-                {events.length === 0 && (
-                  <div className="p-2 bg-gray-100 rounded-lg">
-                    <p className="text-sm text-gray-600">Aucun événement à venir</p>
+            )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+                <Star className="h-10 w-10 text-yellow-500" />
+                <div className="flex-1">
+                  <p className="text-lg font-bold">Niveau {level}</p>
+                  <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                    <div
+                      className="bg-primary h-2.5 rounded-full"
+                      style={{
+                        width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100
+                          }%`,
+                      }}
+                    ></div>
                   </div>
-                )}
+                  <p className="text-sm mt-1">
+                    Progrès vers le niveau suivant : {totalXP}/
+                    {xpForNextLevel ? totalXP + xpForNextLevel : "N/A"} XP
+                  </p>
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+                <CheckCircle className="h-10 w-10 text-green-500" />
+                <div>
+                  <h3 className="text-sm font-medium">Quêtes complétées</h3>
+                  <p className="text-lg font-bold">{completedQuestsCount}</p>
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+                <Award className="h-10 w-10 text-blue-500" />
+                <div>
+                  <h3 className="text-sm font-medium">Badges</h3>
+                  <p className="text-lg font-bold">{badgesCount}</p>
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
+                <ul className="list-disc pl-5">
+                  {peopleAtOfficeToday.length > 0 ? (
+                    peopleAtOfficeToday.map((person, index) => (
+                      <li key={index} className="text-sm font-bold">
+                        {person}
+                      </li>
+                    ))
+                  ) : (
+                    <li className="text-sm font-bold">Personne 😱</li>
+                  )}
+                </ul>
+                <div className="mt-2 flex justify-start">
+                  <a
+                    href="/presence"
+                    className="rounded bg-primary px-4 py-2 text-white hover:bg-secondary flex items-center gap-2"
+                  >
+                    <CircleParking />
+                    Planning de présence
+                  </a>
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-lg shadow flex justify-center items-center">
+                <div className="flex flex-col items-center">
+                  <h3 className="text-sm font-medium mb-2">
+                    Rejoindre notre serveur Discord
+                  </h3>
+                  <iframe
+                    src="https://discord.com/widget?id=785522078152392705&theme=dark"
+                    width="350"
+                    height="500"
+                    frameBorder="0"
+                    sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                  ></iframe>
+                </div>
+              </div>
+              <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                <h3 className="text-sm font-medium">Prochains évènements</h3>
+                <div className="space-y-2">
+                  {events.map((event) => (
+                    <Link
+                      href={`/events/${event._id}`}
+                      key={event._id}
+                      className="block hover:bg-gray-50 transition-colors"
+                    >
+                      <div className="p-2 bg-gray-100 rounded-lg flex items-center gap-4">
+                        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white">
+                          <Image
+                            src={event.imageUrl || "/event.png"}
+                            alt={event.name}
+                            fill
+                            className="object-contain"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-md font-bold truncate">{event.name}</h4>
+                          <p className="text-sm text-gray-600">{new Date(event.date).toLocaleDateString('fr-FR', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}</p>
+                          {event.location && (
+                            <p className="text-sm text-gray-600 truncate">{event.location}</p>
+                          )}
+                          {event.maxParticipants && (
+                            <p className="text-sm text-gray-600">
+                              {event.registeredUsers.length} / {event.maxParticipants} participants
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                  {events.length === 0 && (
+                    <div className="p-2 bg-gray-100 rounded-lg">
+                      <p className="text-sm text-gray-600">Aucun événement à venir</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+      <DebugTokens />
+    </AuthGuard>
   );
 
 }

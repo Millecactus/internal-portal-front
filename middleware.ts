@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { checkUserAuthentication, checkUserAdmin } from '@/lib/api-request-utils';
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
 
   // Ignorer les fichiers statiques, les ressources Next.js, les API, /login et /login/azure-callback
   if (
@@ -26,6 +26,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/login?redirectUrl=${currentPath}`, request.url));
   }
 
+  // Vérifier l'authentification avec gestion du refresh token côté client
   const isAuthenticated = await checkUserAuthentication(accessToken);
   if (!isAuthenticated) {
     console.log('User is not authenticated, redirecting to /login');

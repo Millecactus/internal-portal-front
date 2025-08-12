@@ -1,20 +1,14 @@
 'use client'
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { clearTokens } from '@/lib/api-request-utils';
 
 export default function LogoutPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Effacer toutes les données de sessionStorage
-    sessionStorage.clear();
-
-    // Effacer tous les cookies
-    document.cookie.split(";").forEach((cookie) => {
-      const eqPos = cookie.indexOf("=");
-      const name = eqPos > -1 ? cookie.substr(0, eqPos) : cookie;
-      document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
-    });
+    // Utiliser la fonction centralisée pour nettoyer les tokens
+    clearTokens();
 
     // Rediriger vers la page de connexion
     router.push('/login');
