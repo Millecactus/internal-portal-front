@@ -2,7 +2,7 @@
 import * as React from "react"
 import { usePathname } from "next/navigation"
 import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText } from "lucide-react"
-import { PERMISSIONS, hasPermission } from "@/lib/roles-utils"
+import { PERMISSIONS, hasPermission, getPermissionFromUrl } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
 import {
@@ -20,6 +20,24 @@ import {
 import { NavUser } from "@/components/nav-user"
 import { getUser } from "@/lib/utils"
 
+// Interfaces pour le typage
+interface NavigationItem {
+    title: string;
+    url: string;
+    icon: React.ComponentType<any>;
+    permissions?: string[];
+}
+
+interface NavigationGroup {
+    title: string;
+    url?: string;
+    icon: React.ComponentType<any>;
+    permissions?: string[];
+    items?: NavigationItem[];
+}
+
+type NavigationElement = NavigationItem | NavigationGroup;
+
 const user = getUser() || {
     firstname: "You",
     lastname: "",
@@ -27,12 +45,12 @@ const user = getUser() || {
     avatar: "/avatar.png",
 }
 
-const navigationGroups = [
+const navigationGroups: NavigationGroup[] = [
     {
         title: "Admin dashboard",
         url: "/admin",
         icon: Command,
-        permissions: undefined,
+        permissions: [PERMISSIONS.ADMIN_ACCESS],
     },
     {
         title: "Sourcing",
@@ -42,31 +60,31 @@ const navigationGroups = [
                 title: "Pipeline Candidatures",
                 url: "/admin/job-applications",
                 icon: Users,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_JOBAPPLICATIONS_ACCESS],
             },
             {
                 title: "Gestion des offres d'emploi",
                 url: "/admin/jobs",
                 icon: Briefcase,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_JOBS_ACCESS],
             },
             {
                 title: "Gestion des candidats",
                 url: "/admin/candidates",
                 icon: Users,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_CANDIDATES_ACCESS],
             },
             {
                 title: "Gestion des cooptations",
                 url: "/admin/cooptations",
                 icon: Users,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_COOPTATIONS_ACCESS],
             },
             {
                 title: "Tests techniques",
                 url: "/admin/tests",
                 icon: FileText,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_TESTS_ACCESS],
             }
         ]
     },
@@ -78,7 +96,7 @@ const navigationGroups = [
                 title: "Gestion des contacts",
                 url: "/admin/contacts",
                 icon: Users,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_CONTACTS_ACCESS],
             }
         ]
     },
@@ -90,7 +108,7 @@ const navigationGroups = [
                 title: "Gestion des absences",
                 url: "/admin/leaves",
                 icon: Calendar,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_LEAVES_ACCESS],
             }
         ]
     },
@@ -102,19 +120,19 @@ const navigationGroups = [
                 title: "Gestion des utilisateurs",
                 url: "/admin/users",
                 icon: Users,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_USERS_ACCESS],
             },
             {
                 title: "Gestion des groupes",
                 url: "/admin/groups",
                 icon: UsersRound,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_GROUPS_ACCESS],
             },
             {
                 title: "Gestion des rôles",
                 url: "/admin/roles",
                 icon: UserCog,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_ROLES_ACCESS],
             }
         ]
     },
@@ -126,19 +144,19 @@ const navigationGroups = [
                 title: "Gestion des événements",
                 url: "/admin/events",
                 icon: CalendarDays,
-                permissions: undefined,
+                permissions: [PERMISSIONS.ADMIN_EVENTS_ACCESS],
             },
             {
                 title: "Gestion des quêtes",
                 url: "/admin/quests",
                 icon: BookOpen,
-                permissions: [PERMISSIONS.ADMIN_QUESTMANAGEMENT],
+                permissions: [PERMISSIONS.ADMIN_QUEST_ACCESS],
             },
             {
                 title: "Gestion des badges",
                 url: "/admin/badges",
                 icon: BookOpen,
-                permissions: [PERMISSIONS.ADMIN_QUESTMANAGEMENT],
+                permissions: [PERMISSIONS.ADMIN_BADGES_ACCESS],
             }
         ]
     }
@@ -153,10 +171,11 @@ const userAccess = {
 
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname()
-    const [activeItem, setActiveItem] = React.useState(() => {
-        return navigationGroups.flatMap(group =>
-            group.items ? group.items : [{ ...group }]
-        ).find(item => {
+    const [activeItem, setActiveItem] = React.useState<NavigationElement>(() => {
+        const allItems = navigationGroups.flatMap(group =>
+            group.items ? group.items : [{ ...group, url: group.url || '/admin' }]
+        )
+        return allItems.find(item => {
             if (item.url === "/admin" && pathname === "/admin") {
                 return true;
             }
@@ -174,14 +193,53 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
         return state
     })
 
+    // État pour les permissions vérifiées
+    const [userPermissions, setUserPermissions] = React.useState<Record<string, boolean>>({})
+    const [isCheckingPermissions, setIsCheckingPermissions] = React.useState(true)
+
+    // Vérifier les permissions de l'utilisateur
+    React.useEffect(() => {
+        const checkUserPermissions = async () => {
+            setIsCheckingPermissions(true)
+            const permissions: Record<string, boolean> = {}
+
+            try {
+                // Vérifier toutes les permissions nécessaires
+                const allItems = navigationGroups.flatMap(group =>
+                    group.items ? group.items : [{ ...group, url: group.url || '/admin' }]
+                )
+
+                for (const item of allItems) {
+                    if (item.permissions) {
+                        const hasAccess = await Promise.all(
+                            item.permissions.map((permission: string) => hasPermission(user, permission))
+                        )
+                        permissions[item.url] = hasAccess.some((has: boolean) => has)
+                    } else {
+                        permissions[item.url] = true // Pas de permission requise
+                    }
+                }
+
+                setUserPermissions(permissions)
+            } catch (error) {
+                console.error('Error checking permissions:', error)
+            } finally {
+                setIsCheckingPermissions(false)
+            }
+        }
+
+        checkUserPermissions()
+    }, [user])
+
     const toggleGroup = (title: string) => {
         setOpenGroups(prev => ({ ...prev, [title]: !prev[title] }))
     }
 
     React.useEffect(() => {
-        const currentItem = navigationGroups.flatMap(group =>
-            group.items ? group.items : [{ ...group }]
-        ).find(item => {
+        const allItems = navigationGroups.flatMap(group =>
+            group.items ? group.items : [{ ...group, url: group.url || '/admin' }]
+        )
+        const currentItem = allItems.find(item => {
             if (item.url === "/admin" && pathname === "/admin") {
                 return true;
             }
@@ -192,8 +250,9 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
         }
     }, [pathname])
 
-    const renderMenuItem = (item: any, isGroupItem = false) => {
-        if (item.permissions && !hasPermission(user, item.permissions[0])) {
+    const renderMenuItem = (item: NavigationElement, isGroupItem = false) => {
+        // Vérifier si l'utilisateur a accès à cet élément
+        if (item.permissions && !userPermissions[item.url || '']) {
             return null;
         }
 
@@ -219,6 +278,27 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
         )
     }
 
+    // Filtrer les groupes qui ont au moins un élément accessible
+    const filteredGroups = navigationGroups.filter(group => {
+        if (!group.items) {
+            // Groupe sans sous-éléments
+            return !group.permissions || userPermissions[group.url || '']
+        } else {
+            // Groupe avec sous-éléments - vérifier si au moins un élément est accessible
+            return group.items.some(item => !item.permissions || userPermissions[item.url])
+        }
+    })
+
+    if (isCheckingPermissions) {
+        return (
+            <Sidebar collapsible="offcanvas" {...props} className="overflow-x-hidden">
+                <div className="flex items-center justify-center h-full">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                </div>
+            </Sidebar>
+        )
+    }
+
     return (
         <Sidebar
             collapsible="offcanvas"
@@ -240,7 +320,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent className="overflow-x-hidden w-full max-w-full">
-                {navigationGroups.map((group) => (
+                {filteredGroups.map((group) => (
                     <SidebarGroup key={group.title} className="w-full max-w-full">
                         <SidebarGroupContent className="px-1.5 md:px-0 w-full max-w-full">
                             <SidebarMenu>

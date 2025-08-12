@@ -3,6 +3,8 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AuthGuard } from "@/components/auth-guard"
+import { PERMISSIONS } from "@/lib/roles-utils"
 import {
     SidebarInset,
     SidebarProvider,
@@ -237,10 +239,48 @@ export default function ContactPage({ params }: ContactPageProps) {
 
     if (!contact) {
         return (
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_CONTACTS_ACCESS]}>
+                <SidebarProvider defaultOpen={true}>
+                    <AdminSidebar />
+                    <SidebarInset>
+                        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                            <SidebarTrigger className="-ml-1" />
+                            <Separator orientation="vertical" className="mr-2 h-4" />
+                            <Breadcrumb>
+                                <BreadcrumbList>
+                                    <BreadcrumbItem className="hidden md:block">
+                                        <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
+                                    </BreadcrumbItem>
+                                    <BreadcrumbSeparator />
+                                    <BreadcrumbItem className="hidden md:block">
+                                        <BreadcrumbLink href="/admin/contacts">Gestion des contacts</BreadcrumbLink>
+                                    </BreadcrumbItem>
+                                    <BreadcrumbSeparator />
+                                    <BreadcrumbItem className="hidden md:block">
+                                        <BreadcrumbLink href={`/admin/contacts/${contactId}`}>Détail du contact</BreadcrumbLink>
+                                    </BreadcrumbItem>
+                                </BreadcrumbList>
+                            </Breadcrumb>
+                        </header>
+                        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Chargement...</CardTitle>
+                                </CardHeader>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </SidebarProvider>
+            </AuthGuard>
+        )
+    }
+
+    return (
+        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_CONTACTS_ACCESS]}>
             <SidebarProvider defaultOpen={true}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                    <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 border-b bg-background p-4">
                         <SidebarTrigger className="-ml-1" />
                         <Separator orientation="vertical" className="mr-2 h-4" />
                         <Breadcrumb>
@@ -254,240 +294,35 @@ export default function ContactPage({ params }: ContactPageProps) {
                                 </BreadcrumbItem>
                                 <BreadcrumbSeparator />
                                 <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href={`/admin/contacts/${contactId}`}>Détail du contact</BreadcrumbLink>
+                                    <BreadcrumbLink href={`/admin/contacts/${contactId}`}>
+                                        {contact.firstname} {contact.lastname}
+                                    </BreadcrumbLink>
                                 </BreadcrumbItem>
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Chargement...</CardTitle>
-                            </CardHeader>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
-        )
-    }
 
-    return (
-        <SidebarProvider defaultOpen={true}>
-            <AdminSidebar />
-            <SidebarInset>
-                <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="/admin/contacts">Gestion des contacts</BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href={`/admin/contacts/${contactId}`}>
-                                    {contact.firstname} {contact.lastname}
-                                </BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
-
-                <div className="flex flex-1 gap-4 p-4 bg-gray-50 min-h-[calc(100vh-65px)] overflow-y-auto">
-                    {/* Colonne de gauche - Informations du contact */}
-                    <div className="w-1/4 space-y-4">
-                        <Card>
-                            <CardHeader className="pb-2">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-4">
-                                        <UserCircle2 className="h-12 w-12 text-gray-400" />
-                                        <div>
-                                            <CardTitle className="text-xl">
-                                                {contact.firstname} {contact.lastname}
-                                            </CardTitle>
-                                        </div>
-                                    </div>
-                                    <Dialog open={isEditOpen} onOpenChange={(open) => {
-                                        if (open) {
-                                            setEditedContact(contact)
-                                        } else {
-                                            setEditedContact(null)
-                                        }
-                                        setIsEditOpen(open)
-                                    }}>
-                                        <DialogTrigger asChild>
-                                            <Button variant="ghost" size="icon">
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent className="max-h-[90vh] overflow-y-auto">
-                                            <DialogHeader>
-                                                <DialogTitle>Modifier le contact</DialogTitle>
-                                                <DialogDescription>
-                                                    Modifiez les informations du contact.
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <form onSubmit={handleEdit} className="space-y-4">
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-firstname">Prénom</Label>
-                                                    <Input
-                                                        id="edit-firstname"
-                                                        value={editedContact?.firstname || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            firstname: e.target.value
-                                                        } : null)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-lastname">Nom</Label>
-                                                    <Input
-                                                        id="edit-lastname"
-                                                        value={editedContact?.lastname || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            lastname: e.target.value
-                                                        } : null)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-email">Email</Label>
-                                                    <Input
-                                                        id="edit-email"
-                                                        type="email"
-                                                        value={editedContact?.email || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            email: e.target.value
-                                                        } : null)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-phone">Téléphone</Label>
-                                                    <Input
-                                                        id="edit-phone"
-                                                        value={editedContact?.phone || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            phone: e.target.value
-                                                        } : null)}
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-linkedin">LinkedIn</Label>
-                                                    <Input
-                                                        id="edit-linkedin"
-                                                        value={editedContact?.linkedin || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            linkedin: e.target.value
-                                                        } : null)}
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="edit-city">Ville</Label>
-                                                    <Input
-                                                        id="edit-city"
-                                                        value={editedContact?.city || ''}
-                                                        onChange={(e) => setEditedContact(editedContact ? {
-                                                            ...editedContact,
-                                                            city: e.target.value
-                                                        } : null)}
-                                                    />
-                                                </div>
-                                                <div className="flex justify-end gap-2">
-                                                    <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
-                                                        Annuler
-                                                    </Button>
-                                                    <Button type="submit">
-                                                        Enregistrer
-                                                    </Button>
-                                                </div>
-                                            </form>
-                                        </DialogContent>
-                                    </Dialog>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4 pt-2">
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium text-gray-500">Email</p>
-                                        <div className="flex items-center gap-2">
-                                            <Mail className="h-4 w-4 text-gray-500" />
-                                            <a href={`mailto:${contact.email}`} className="text-blue-600 hover:underline">
-                                                {contact.email}
-                                            </a>
-                                        </div>
-                                    </div>
-                                    {contact.phone && (
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Téléphone</p>
-                                            <div className="flex items-center gap-2">
-                                                <Phone className="h-4 w-4 text-gray-500" />
-                                                <a href={`tel:${contact.phone}`} className="text-blue-600 hover:underline">
-                                                    {contact.phone}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {contact.city && (
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Ville</p>
-                                            <div className="flex items-center gap-2">
-                                                <MapPin className="h-4 w-4 text-gray-500" />
-                                                <span>{contact.city}</span>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {contact.linkedin && (
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Profil LinkedIn</p>
-                                            <div className="flex items-center gap-2">
-                                                <ExternalLink className="h-4 w-4 text-gray-500" />
-                                                <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                                                    Voir le profil
-                                                </a>
-                                            </div>
-                                        </div>
-                                    )}
-                                    <Separator className="my-2" />
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium text-gray-500">Date de création</p>
-                                        <div className="flex items-center gap-2 text-sm">
-                                            <Calendar className="h-4 w-4 text-gray-500" />
-                                            <span>{new Date(contact.createdAt).toLocaleDateString()}</span>
-                                        </div>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium text-gray-500">Dernière modification</p>
-                                        <div className="flex items-center gap-2 text-sm">
-                                            <Calendar className="h-4 w-4 text-gray-500" />
-                                            <span>{new Date(contact.updatedAt).toLocaleDateString()}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {contact.candidate && (
+                    <div className="flex flex-1 gap-4 p-4 bg-gray-50 min-h-[calc(100vh-65px)] overflow-y-auto">
+                        {/* Colonne de gauche - Informations du contact */}
+                        <div className="w-1/4 space-y-4">
                             <Card>
-                                <CardHeader>
+                                <CardHeader className="pb-2">
                                     <div className="flex items-center justify-between">
-                                        <CardTitle>Informations candidat</CardTitle>
-                                        <Dialog open={isEditCandidateOpen} onOpenChange={(open) => {
+                                        <div className="flex items-center gap-4">
+                                            <UserCircle2 className="h-12 w-12 text-gray-400" />
+                                            <div>
+                                                <CardTitle className="text-xl">
+                                                    {contact.firstname} {contact.lastname}
+                                                </CardTitle>
+                                            </div>
+                                        </div>
+                                        <Dialog open={isEditOpen} onOpenChange={(open) => {
                                             if (open) {
-                                                setEditedCandidate(contact.candidate)
+                                                setEditedContact(contact)
                                             } else {
-                                                setEditedCandidate(null)
+                                                setEditedContact(null)
                                             }
-                                            setIsEditCandidateOpen(open)
+                                            setIsEditOpen(open)
                                         }}>
                                             <DialogTrigger asChild>
                                                 <Button variant="ghost" size="icon">
@@ -496,59 +331,84 @@ export default function ContactPage({ params }: ContactPageProps) {
                                             </DialogTrigger>
                                             <DialogContent className="max-h-[90vh] overflow-y-auto">
                                                 <DialogHeader>
-                                                    <DialogTitle>Modifier les informations du candidat</DialogTitle>
+                                                    <DialogTitle>Modifier le contact</DialogTitle>
                                                     <DialogDescription>
-                                                        Modifiez les informations du candidat.
+                                                        Modifiez les informations du contact.
                                                     </DialogDescription>
                                                 </DialogHeader>
-                                                <form onSubmit={handleEditCandidate} className="space-y-4">
+                                                <form onSubmit={handleEdit} className="space-y-4">
                                                     <div className="space-y-2">
-                                                        <Label htmlFor="edit-experienceLevel">Niveau d'expérience</Label>
-                                                        <Select
-                                                            value={editedCandidate?.experienceLevel || ExperienceLevel.JUNIOR}
-                                                            onValueChange={(value) => setEditedCandidate(editedCandidate ? {
-                                                                ...editedCandidate,
-                                                                experienceLevel: value as ExperienceLevel
-                                                            } : null)}
-                                                        >
-                                                            <SelectTrigger>
-                                                                <SelectValue placeholder="Sélectionner un niveau d'expérience" />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
-                                                                <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
-                                                                <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="edit-yearsOfExperience">Années d'expérience</Label>
+                                                        <Label htmlFor="edit-firstname">Prénom</Label>
                                                         <Input
-                                                            id="edit-yearsOfExperience"
-                                                            type="number"
-                                                            value={editedCandidate?.yearsOfExperience || 0}
-                                                            onChange={(e) => setEditedCandidate(editedCandidate ? {
-                                                                ...editedCandidate,
-                                                                yearsOfExperience: parseInt(e.target.value)
+                                                            id="edit-firstname"
+                                                            value={editedContact?.firstname || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                firstname: e.target.value
                                                             } : null)}
                                                             required
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <Label htmlFor="edit-skills">Compétences</Label>
-                                                        <Textarea
-                                                            id="edit-skills"
-                                                            value={editedCandidate?.skills.join('\n') || ''}
-                                                            onChange={(e) => setEditedCandidate(editedCandidate ? {
-                                                                ...editedCandidate,
-                                                                skills: e.target.value.split('\n').filter(skill => skill.trim())
+                                                        <Label htmlFor="edit-lastname">Nom</Label>
+                                                        <Input
+                                                            id="edit-lastname"
+                                                            value={editedContact?.lastname || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                lastname: e.target.value
                                                             } : null)}
-                                                            placeholder="Une compétence par ligne"
                                                             required
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="edit-email">Email</Label>
+                                                        <Input
+                                                            id="edit-email"
+                                                            type="email"
+                                                            value={editedContact?.email || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                email: e.target.value
+                                                            } : null)}
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="edit-phone">Téléphone</Label>
+                                                        <Input
+                                                            id="edit-phone"
+                                                            value={editedContact?.phone || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                phone: e.target.value
+                                                            } : null)}
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="edit-linkedin">LinkedIn</Label>
+                                                        <Input
+                                                            id="edit-linkedin"
+                                                            value={editedContact?.linkedin || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                linkedin: e.target.value
+                                                            } : null)}
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="edit-city">Ville</Label>
+                                                        <Input
+                                                            id="edit-city"
+                                                            value={editedContact?.city || ''}
+                                                            onChange={(e) => setEditedContact(editedContact ? {
+                                                                ...editedContact,
+                                                                city: e.target.value
+                                                            } : null)}
                                                         />
                                                     </div>
                                                     <div className="flex justify-end gap-2">
-                                                        <Button type="button" variant="outline" onClick={() => setIsEditCandidateOpen(false)}>
+                                                        <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
                                                             Annuler
                                                         </Button>
                                                         <Button type="submit">
@@ -561,273 +421,419 @@ export default function ContactPage({ params }: ContactPageProps) {
                                     </div>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="space-y-4">
+                                    <div className="space-y-4 pt-2">
                                         <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Niveau d'expérience</p>
+                                            <p className="text-sm font-medium text-gray-500">Email</p>
                                             <div className="flex items-center gap-2">
-                                                <Briefcase className="h-4 w-4 text-gray-500" />
-                                                <span>
-                                                    {contact.candidate.experienceLevel === 'JUNIOR' ? 'Junior' :
-                                                        contact.candidate.experienceLevel === 'CONFIRMED' ? 'Confirmé' : 'Senior'}
-                                                </span>
+                                                <Mail className="h-4 w-4 text-gray-500" />
+                                                <a href={`mailto:${contact.email}`} className="text-blue-600 hover:underline">
+                                                    {contact.email}
+                                                </a>
                                             </div>
                                         </div>
-
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Années d'expérience</p>
-                                            <div className="flex items-center gap-2">
-                                                <Calendar className="h-4 w-4 text-gray-500" />
-                                                <span>{contact.candidate.yearsOfExperience} ans</span>
+                                        {contact.phone && (
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Téléphone</p>
+                                                <div className="flex items-center gap-2">
+                                                    <Phone className="h-4 w-4 text-gray-500" />
+                                                    <a href={`tel:${contact.phone}`} className="text-blue-600 hover:underline">
+                                                        {contact.phone}
+                                                    </a>
+                                                </div>
                                             </div>
-                                        </div>
-
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Compétences</p>
-                                            <div className="flex flex-wrap gap-2">
-                                                {contact.candidate.skills.map((skill, index) => (
-                                                    <span
-                                                        key={index}
-                                                        className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700"
-                                                    >
-                                                        {skill}
-                                                    </span>
-                                                ))}
+                                        )}
+                                        {contact.city && (
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Ville</p>
+                                                <div className="flex items-center gap-2">
+                                                    <MapPin className="h-4 w-4 text-gray-500" />
+                                                    <span>{contact.city}</span>
+                                                </div>
                                             </div>
-                                        </div>
-
+                                        )}
+                                        {contact.linkedin && (
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Profil LinkedIn</p>
+                                                <div className="flex items-center gap-2">
+                                                    <ExternalLink className="h-4 w-4 text-gray-500" />
+                                                    <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                                        Voir le profil
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        )}
                                         <Separator className="my-2" />
-
                                         <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Date d'inscription</p>
+                                            <p className="text-sm font-medium text-gray-500">Date de création</p>
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Calendar className="h-4 w-4 text-gray-500" />
-                                                <span>{new Date(contact.candidate.createdAt).toLocaleDateString()}</span>
+                                                <span>{new Date(contact.createdAt).toLocaleDateString()}</span>
+                                            </div>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <p className="text-sm font-medium text-gray-500">Dernière modification</p>
+                                            <div className="flex items-center gap-2 text-sm">
+                                                <Calendar className="h-4 w-4 text-gray-500" />
+                                                <span>{new Date(contact.updatedAt).toLocaleDateString()}</span>
                                             </div>
                                         </div>
                                     </div>
                                 </CardContent>
                             </Card>
-                        )}
-                    </div>
 
-                    {/* Colonne du milieu - Communications */}
-                    <div className="flex-1">
-                        <Card className="h-full">
-                            <CardHeader>
-                                <div className="flex items-center justify-between">
-                                    <CardTitle>Communications</CardTitle>
-                                    <div className="flex gap-2">
-                                        <Dialog open={isAddNoteOpen} onOpenChange={setIsAddNoteOpen}>
-                                            <DialogTrigger asChild>
-                                                <Button variant="outline" size="sm">
-                                                    <MessageSquare className="mr-2 h-4 w-4" />
-                                                    Ajouter une note
-                                                </Button>
-                                            </DialogTrigger>
-                                            <DialogContent>
-                                                <DialogHeader>
-                                                    <DialogTitle>Ajouter une note</DialogTitle>
-                                                    <DialogDescription>
-                                                        Ajoutez une note à ce contact.
-                                                    </DialogDescription>
-                                                </DialogHeader>
-                                                <form onSubmit={handleAddNote} className="space-y-4">
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="note-content">Contenu de la note</Label>
-                                                        <Textarea
-                                                            id="note-content"
-                                                            value={newNote}
-                                                            onChange={(e) => setNewNote(e.target.value)}
-                                                            placeholder="Écrivez votre note ici..."
-                                                            className="min-h-[100px]"
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="flex justify-end gap-2">
-                                                        <Button type="button" variant="outline" onClick={() => setIsAddNoteOpen(false)}>
-                                                            Annuler
-                                                        </Button>
-                                                        <Button type="submit">
-                                                            Ajouter
-                                                        </Button>
-                                                    </div>
-                                                </form>
-                                            </DialogContent>
-                                        </Dialog>
-                                        <Button variant="outline" size="sm">
-                                            <Mail className="mr-2 h-4 w-4" />
-                                            Envoyer un email
-                                        </Button>
-                                    </div>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <Tabs defaultValue="all">
-                                    <div className="flex justify-end mb-4">
-                                        <TabsList>
-                                            <TabsTrigger value="all">Tout</TabsTrigger>
-                                            <TabsTrigger value="notes">Notes</TabsTrigger>
-                                            <TabsTrigger value="emails">Emails</TabsTrigger>
-                                        </TabsList>
-                                    </div>
-                                    <TabsContent value="all" className="py-4">
-                                        {contact.notes.length === 0 ? (
-                                            <div className="text-sm text-gray-500 text-center py-8">
-                                                Aucune communication pour le moment
+                            {contact.candidate && (
+                                <Card>
+                                    <CardHeader>
+                                        <div className="flex items-center justify-between">
+                                            <CardTitle>Informations candidat</CardTitle>
+                                            <Dialog open={isEditCandidateOpen} onOpenChange={(open) => {
+                                                if (open) {
+                                                    setEditedCandidate(contact.candidate)
+                                                } else {
+                                                    setEditedCandidate(null)
+                                                }
+                                                setIsEditCandidateOpen(open)
+                                            }}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon">
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent className="max-h-[90vh] overflow-y-auto">
+                                                    <DialogHeader>
+                                                        <DialogTitle>Modifier les informations du candidat</DialogTitle>
+                                                        <DialogDescription>
+                                                            Modifiez les informations du candidat.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <form onSubmit={handleEditCandidate} className="space-y-4">
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="edit-experienceLevel">Niveau d'expérience</Label>
+                                                            <Select
+                                                                value={editedCandidate?.experienceLevel || ExperienceLevel.JUNIOR}
+                                                                onValueChange={(value) => setEditedCandidate(editedCandidate ? {
+                                                                    ...editedCandidate,
+                                                                    experienceLevel: value as ExperienceLevel
+                                                                } : null)}
+                                                            >
+                                                                <SelectTrigger>
+                                                                    <SelectValue placeholder="Sélectionner un niveau d'expérience" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
+                                                                    <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
+                                                                    <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="edit-yearsOfExperience">Années d'expérience</Label>
+                                                            <Input
+                                                                id="edit-yearsOfExperience"
+                                                                type="number"
+                                                                value={editedCandidate?.yearsOfExperience || 0}
+                                                                onChange={(e) => setEditedCandidate(editedCandidate ? {
+                                                                    ...editedCandidate,
+                                                                    yearsOfExperience: parseInt(e.target.value)
+                                                                } : null)}
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="edit-skills">Compétences</Label>
+                                                            <Textarea
+                                                                id="edit-skills"
+                                                                value={editedCandidate?.skills.join('\n') || ''}
+                                                                onChange={(e) => setEditedCandidate(editedCandidate ? {
+                                                                    ...editedCandidate,
+                                                                    skills: e.target.value.split('\n').filter(skill => skill.trim())
+                                                                } : null)}
+                                                                placeholder="Une compétence par ligne"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button type="button" variant="outline" onClick={() => setIsEditCandidateOpen(false)}>
+                                                                Annuler
+                                                            </Button>
+                                                            <Button type="submit">
+                                                                Enregistrer
+                                                            </Button>
+                                                        </div>
+                                                    </form>
+                                                </DialogContent>
+                                            </Dialog>
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-4">
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Niveau d'expérience</p>
+                                                <div className="flex items-center gap-2">
+                                                    <Briefcase className="h-4 w-4 text-gray-500" />
+                                                    <span>
+                                                        {contact.candidate.experienceLevel === 'JUNIOR' ? 'Junior' :
+                                                            contact.candidate.experienceLevel === 'CONFIRMED' ? 'Confirmé' : 'Senior'}
+                                                    </span>
+                                                </div>
                                             </div>
-                                        ) : (
-                                            <div className="space-y-4">
-                                                {contact.notes.map((note) => (
-                                                    <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
-                                                        <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center justify-between gap-2 mb-2">
-                                                                <div>
+
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Années d'expérience</p>
+                                                <div className="flex items-center gap-2">
+                                                    <Calendar className="h-4 w-4 text-gray-500" />
+                                                    <span>{contact.candidate.yearsOfExperience} ans</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Compétences</p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {contact.candidate.skills.map((skill, index) => (
+                                                        <span
+                                                            key={index}
+                                                            className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700"
+                                                        >
+                                                            {skill}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <Separator className="my-2" />
+
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-gray-500">Date d'inscription</p>
+                                                <div className="flex items-center gap-2 text-sm">
+                                                    <Calendar className="h-4 w-4 text-gray-500" />
+                                                    <span>{new Date(contact.candidate.createdAt).toLocaleDateString()}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </div>
+
+                        {/* Colonne du milieu - Communications */}
+                        <div className="flex-1">
+                            <Card className="h-full">
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <CardTitle>Communications</CardTitle>
+                                        <div className="flex gap-2">
+                                            <Dialog open={isAddNoteOpen} onOpenChange={setIsAddNoteOpen}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="sm">
+                                                        <MessageSquare className="mr-2 h-4 w-4" />
+                                                        Ajouter une note
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Ajouter une note</DialogTitle>
+                                                        <DialogDescription>
+                                                            Ajoutez une note à ce contact.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <form onSubmit={handleAddNote} className="space-y-4">
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="note-content">Contenu de la note</Label>
+                                                            <Textarea
+                                                                id="note-content"
+                                                                value={newNote}
+                                                                onChange={(e) => setNewNote(e.target.value)}
+                                                                placeholder="Écrivez votre note ici..."
+                                                                className="min-h-[100px]"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button type="button" variant="outline" onClick={() => setIsAddNoteOpen(false)}>
+                                                                Annuler
+                                                            </Button>
+                                                            <Button type="submit">
+                                                                Ajouter
+                                                            </Button>
+                                                        </div>
+                                                    </form>
+                                                </DialogContent>
+                                            </Dialog>
+                                            <Button variant="outline" size="sm">
+                                                <Mail className="mr-2 h-4 w-4" />
+                                                Envoyer un email
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <Tabs defaultValue="all">
+                                        <div className="flex justify-end mb-4">
+                                            <TabsList>
+                                                <TabsTrigger value="all">Tout</TabsTrigger>
+                                                <TabsTrigger value="notes">Notes</TabsTrigger>
+                                                <TabsTrigger value="emails">Emails</TabsTrigger>
+                                            </TabsList>
+                                        </div>
+                                        <TabsContent value="all" className="py-4">
+                                            {contact.notes.length === 0 ? (
+                                                <div className="text-sm text-gray-500 text-center py-8">
+                                                    Aucune communication pour le moment
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-4">
+                                                    {contact.notes.map((note) => (
+                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
+                                                            <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
+                                                            <div className="flex-1">
+                                                                <div className="flex items-center justify-between gap-2 mb-2">
+                                                                    <div>
+                                                                        <span className="font-medium text-sm">
+                                                                            {note.createdBy.firstname} {note.createdBy.lastname}
+                                                                        </span>
+                                                                        <span className="text-xs text-gray-500 ml-2">•</span>
+                                                                        <span className="text-xs text-gray-500 ml-2">
+                                                                            {new Date(note.createdAt).toLocaleString('fr-FR', {
+                                                                                dateStyle: 'long',
+                                                                                timeStyle: 'short'
+                                                                            })}
+                                                                        </span>
+                                                                    </div>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            onClick={() => {
+                                                                                setSelectedNote(note)
+                                                                                setEditedNoteContent(note.content)
+                                                                                setIsEditNoteOpen(true)
+                                                                            }}
+                                                                        >
+                                                                            <Pencil className="h-4 w-4" />
+                                                                        </Button>
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            className="text-red-600 hover:text-red-700"
+                                                                            onClick={() => handleDeleteNote(note._id)}
+                                                                        >
+                                                                            <Trash2 className="h-4 w-4" />
+                                                                        </Button>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="text-sm whitespace-pre-wrap">{note.content}</div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </TabsContent>
+                                        <TabsContent value="notes" className="py-4">
+                                            {contact.notes.length === 0 ? (
+                                                <div className="text-sm text-gray-500 text-center py-8">
+                                                    Aucune note pour le moment
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-4">
+                                                    {contact.notes.map((note) => (
+                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
+                                                            <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
+                                                            <div className="flex-1">
+                                                                <div className="flex items-center gap-2 mb-2">
                                                                     <span className="font-medium text-sm">
                                                                         {note.createdBy.firstname} {note.createdBy.lastname}
                                                                     </span>
-                                                                    <span className="text-xs text-gray-500 ml-2">•</span>
-                                                                    <span className="text-xs text-gray-500 ml-2">
+                                                                    <span className="text-xs text-gray-500">•</span>
+                                                                    <span className="text-xs text-gray-500">
                                                                         {new Date(note.createdAt).toLocaleString('fr-FR', {
                                                                             dateStyle: 'long',
                                                                             timeStyle: 'short'
                                                                         })}
                                                                     </span>
                                                                 </div>
-                                                                <div className="flex items-center gap-2">
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        onClick={() => {
-                                                                            setSelectedNote(note)
-                                                                            setEditedNoteContent(note.content)
-                                                                            setIsEditNoteOpen(true)
-                                                                        }}
-                                                                    >
-                                                                        <Pencil className="h-4 w-4" />
-                                                                    </Button>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        className="text-red-600 hover:text-red-700"
-                                                                        onClick={() => handleDeleteNote(note._id)}
-                                                                    >
-                                                                        <Trash2 className="h-4 w-4" />
-                                                                    </Button>
-                                                                </div>
+                                                                <div className="text-sm whitespace-pre-wrap">{note.content}</div>
                                                             </div>
-                                                            <div className="text-sm whitespace-pre-wrap">{note.content}</div>
                                                         </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </TabsContent>
-                                    <TabsContent value="notes" className="py-4">
-                                        {contact.notes.length === 0 ? (
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </TabsContent>
+                                        <TabsContent value="emails" className="py-4">
                                             <div className="text-sm text-gray-500 text-center py-8">
-                                                Aucune note pour le moment
+                                                Aucun email pour le moment
                                             </div>
-                                        ) : (
-                                            <div className="space-y-4">
-                                                {contact.notes.map((note) => (
-                                                    <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
-                                                        <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center gap-2 mb-2">
-                                                                <span className="font-medium text-sm">
-                                                                    {note.createdBy.firstname} {note.createdBy.lastname}
-                                                                </span>
-                                                                <span className="text-xs text-gray-500">•</span>
-                                                                <span className="text-xs text-gray-500">
-                                                                    {new Date(note.createdAt).toLocaleString('fr-FR', {
-                                                                        dateStyle: 'long',
-                                                                        timeStyle: 'short'
-                                                                    })}
-                                                                </span>
-                                                            </div>
-                                                            <div className="text-sm whitespace-pre-wrap">{note.content}</div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </TabsContent>
-                                    <TabsContent value="emails" className="py-4">
-                                        <div className="text-sm text-gray-500 text-center py-8">
-                                            Aucun email pour le moment
-                                        </div>
-                                    </TabsContent>
-                                </Tabs>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    {/* Colonne de droite - Objets associés */}
-                    <div className="w-1/4 space-y-4">
-                        {contact.candidate?.applications && contact.candidate.applications.length > 0 && (
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Candidatures ({contact.candidate.applications.length})</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="space-y-4">
-                                        {contact.candidate.applications.map((application) => (
-                                            <div key={application._id} className="flex flex-col space-y-2 p-4 rounded-lg border bg-white shadow-sm">
-                                                <div className="flex items-start justify-between gap-4">
-                                                    <div className="flex-1">
-                                                        <div className="font-medium">
-                                                            {application.jobId.title}
-                                                        </div>
-                                                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                                                            <span>{application.jobId.contractType}</span>
-                                                            <span>•</span>
-                                                            <span>{application.jobId.workMode}</span>
-                                                        </div>
-                                                    </div>
-                                                    <a
-                                                        href={`/admin/jobs/${application.jobId._id}/candidates`}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="shrink-0"
-                                                    >
-                                                        <Button variant="outline" size="sm">
-                                                            Voir l'offre
-                                                        </Button>
-                                                    </a>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${application.jobId.status === 'PUBLISHED'
-                                                        ? 'bg-green-100 text-green-800'
-                                                        : application.jobId.status === 'CLOSED'
-                                                            ? 'bg-red-100 text-red-800'
-                                                            : 'bg-yellow-100 text-yellow-800'
-                                                        }`}>
-                                                        {application.jobId.status === 'PUBLISHED' ? 'Publié' :
-                                                            application.jobId.status === 'CLOSED' ? 'Fermé' : 'Brouillon'}
-                                                    </span>
-                                                    <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800">
-                                                        {application.status === 'IN_PROGRESS' ? 'En cours' :
-                                                            application.status === 'ACCEPTED' ? 'Accepté' :
-                                                                application.status === 'REJECTED' ? 'Refusé' : 'Nouveau'}
-                                                    </span>
-                                                </div>
-                                                <div className="text-xs text-gray-500">
-                                                    Candidature du {new Date(application.createdAt).toLocaleDateString('fr-FR', {
-                                                        day: 'numeric',
-                                                        month: 'long',
-                                                        year: 'numeric'
-                                                    })}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
+                                        </TabsContent>
+                                    </Tabs>
                                 </CardContent>
                             </Card>
-                        )}
+                        </div>
+
+                        {/* Colonne de droite - Objets associés */}
+                        <div className="w-1/4 space-y-4">
+                            {contact.candidate?.applications && contact.candidate.applications.length > 0 && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Candidatures ({contact.candidate.applications.length})</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-4">
+                                            {contact.candidate.applications.map((application) => (
+                                                <div key={application._id} className="flex flex-col space-y-2 p-4 rounded-lg border bg-white shadow-sm">
+                                                    <div className="flex items-start justify-between gap-4">
+                                                        <div className="flex-1">
+                                                            <div className="font-medium">
+                                                                {application.jobId.title}
+                                                            </div>
+                                                            <div className="flex items-center gap-2 text-sm text-gray-500">
+                                                                <span>{application.jobId.contractType}</span>
+                                                                <span>•</span>
+                                                                <span>{application.jobId.workMode}</span>
+                                                            </div>
+                                                        </div>
+                                                        <a
+                                                            href={`/admin/jobs/${application.jobId._id}/candidates`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="shrink-0"
+                                                        >
+                                                            <Button variant="outline" size="sm">
+                                                                Voir l'offre
+                                                            </Button>
+                                                        </a>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${application.jobId.status === 'PUBLISHED'
+                                                            ? 'bg-green-100 text-green-800'
+                                                            : application.jobId.status === 'CLOSED'
+                                                                ? 'bg-red-100 text-red-800'
+                                                                : 'bg-yellow-100 text-yellow-800'
+                                                            }`}>
+                                                            {application.jobId.status === 'PUBLISHED' ? 'Publié' :
+                                                                application.jobId.status === 'CLOSED' ? 'Fermé' : 'Brouillon'}
+                                                        </span>
+                                                        <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800">
+                                                            {application.status === 'IN_PROGRESS' ? 'En cours' :
+                                                                application.status === 'ACCEPTED' ? 'Accepté' :
+                                                                    application.status === 'REJECTED' ? 'Refusé' : 'Nouveau'}
+                                                        </span>
+                                                    </div>
+                                                    <div className="text-xs text-gray-500">
+                                                        Candidature du {new Date(application.createdAt).toLocaleDateString('fr-FR', {
+                                                            day: 'numeric',
+                                                            month: 'long',
+                                                            year: 'numeric'
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            )}
+                        </div>
                     </div>
-                </div>
-            </SidebarInset>
-        </SidebarProvider>
+                </SidebarInset>
+            </SidebarProvider>
+        </AuthGuard>
     )
 } 

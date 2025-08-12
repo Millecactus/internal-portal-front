@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { hasRole, hasPermission, hasAnyRole, ROLES, PERMISSIONS, Role } from '@/lib/roles-utils';
@@ -20,16 +20,59 @@ export function AuthGuard({
 }: AuthGuardProps) {
     const { isAuthenticated, isLoading, user } = useAuth();
     const router = useRouter();
-    const [hasRedirected, setHasRedirected] = useState(false);
-    const [isCheckingPermissions, setIsCheckingPermissions] = useState(false);
+    const [authState, setAuthState] = useState<'loading' | 'checking' | 'granted' | 'denied'>('loading');
+    const hasCheckedRef = useRef(false);
+    const hasRedirectedRef = useRef(false);
 
     useEffect(() => {
-        const checkPermissions = async () => {
-            if ((requiredRoles.length > 0 || requiredPermissions.length > 0) && user) {
+        console.log('AuthGuard useEffect triggered:', {
+            isLoading,
+            isAuthenticated,
+            hasCheckedRef: hasCheckedRef.current,
+            hasRedirectedRef: hasRedirectedRef.current,
+            authState,
+            requiredPermissions
+        });
+
+        // Éviter les vérifications multiples
+        if (hasCheckedRef.current || hasRedirectedRef.current) {
+            console.log('AuthGuard: Already checked or redirected, skipping');
+            return;
+        }
+
+        const performAuthCheck = async () => {
+            // Si en cours de chargement, attendre
+            if (isLoading) {
+                console.log('AuthGuard: Still loading, waiting...');
+                return;
+            }
+
+            // Vérifier l'authentification
+            if (requireAuth && !isAuthenticated) {
+                console.log('User not authenticated, redirecting to login');
+                hasCheckedRef.current = true;
+                hasRedirectedRef.current = true;
+                setAuthState('denied');
+                const currentPath = encodeURIComponent(window.location.pathname);
+                window.location.href = `/login?redirectUrl=${currentPath}`;
+                return;
+            }
+
+            // Si pas de vérifications de permissions nécessaires
+            if (requiredRoles.length === 0 && requiredPermissions.length === 0) {
+                console.log('No permissions required, granting access');
+                hasCheckedRef.current = true;
+                setAuthState('granted');
+                return;
+            }
+
+            // Vérifier les permissions si l'utilisateur est authentifié
+            if (isAuthenticated && user) {
                 console.log('Checking permissions for user:', user);
                 console.log('Required roles:', requiredRoles);
                 console.log('Required permissions:', requiredPermissions);
-                setIsCheckingPermissions(true);
+
+                setAuthState('checking');
 
                 try {
                     let hasRequiredRole = true;
@@ -50,44 +93,36 @@ export function AuthGuard({
                         console.log('Has required permission:', hasRequiredPermission);
                     }
 
-                    const hasAccess = hasRequiredRole && hasRequiredPermission;
-                    console.log('Final access result:', hasAccess);
+                    const finalAccess = hasRequiredRole && hasRequiredPermission;
+                    console.log('Final access result:', finalAccess);
 
-                    if (!hasAccess) {
-                        console.log('User does not have required permissions, redirecting to dashboard');
-                        setHasRedirected(true);
-                        router.push('/dashboard');
-                        return;
-                    } else {
+                    if (finalAccess) {
                         console.log('User has required permissions, allowing access');
+                        setAuthState('granted');
+                    } else {
+                        console.log('User does not have required permissions, redirecting to dashboard');
+                        hasRedirectedRef.current = true;
+                        setAuthState('denied');
+                        window.location.href = '/dashboard';
                     }
                 } catch (error) {
                     console.error('Error checking permissions:', error);
-                    setHasRedirected(true);
-                    router.push('/dashboard');
-                    return;
+                    hasRedirectedRef.current = true;
+                    setAuthState('denied');
+                    window.location.href = '/dashboard';
                 } finally {
-                    setIsCheckingPermissions(false);
+                    hasCheckedRef.current = true;
                 }
             }
         };
 
-        if (!isLoading && !hasRedirected) {
-            if (requireAuth && !isAuthenticated) {
-                console.log('User not authenticated, redirecting to login');
-                setHasRedirected(true);
-                const currentPath = encodeURIComponent(window.location.pathname);
-                router.push(`/login?redirectUrl=${currentPath}`);
-                return;
-            }
+        performAuthCheck();
+    }, [isAuthenticated, isLoading, user, requireAuth, requiredRoles, requiredPermissions]);
 
-            if ((requiredRoles.length > 0 || requiredPermissions.length > 0) && user) {
-                checkPermissions();
-            }
-        }
-    }, [isAuthenticated, isLoading, user, requireAuth, requiredRoles, requiredPermissions, router, hasRedirected]);
+    console.log('AuthGuard render state:', authState);
 
-    if (isLoading || isCheckingPermissions) {
+    // Afficher le loader pendant le chargement ou la vérification des permissions
+    if (isLoading || authState === 'loading' || authState === 'checking') {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
@@ -95,9 +130,16 @@ export function AuthGuard({
         );
     }
 
-    if (requireAuth && !isAuthenticated) {
-        return null; // Ne rien afficher pendant la redirection
+    // Ne rien afficher si l'accès est refusé
+    if (authState === 'denied') {
+        return null;
     }
 
-    return <>{children}</>;
+    // Afficher les enfants si l'accès est accordé
+    if (authState === 'granted') {
+        return <>{children}</>;
+    }
+
+    // Par défaut, ne rien afficher
+    return null;
 } 

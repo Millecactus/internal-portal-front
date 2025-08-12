@@ -4,6 +4,8 @@ import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Search, ArrowUpDown, Eye, Check, X } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AuthGuard } from "@/components/auth-guard"
+import { PERMISSIONS } from "@/lib/roles-utils"
 import {
     SidebarInset,
     SidebarProvider,
@@ -234,160 +236,162 @@ export default function AdminJobApplicationsPage() {
 
     return (
         <SidebarProvider defaultOpen={true}>
-            <AdminSidebar />
-            <SidebarInset>
-                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                            </BreadcrumbItem>
-                            <BreadcrumbSeparator />
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="/admin/job-applications">Gestion des candidatures</BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Pipeline des candidatures</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex flex-col gap-4 mb-4">
-                                <div className="flex items-center gap-4">
-                                    <div className="relative flex-1">
-                                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                        <Input
-                                            placeholder="Rechercher une candidature..."
-                                            className="pl-8"
-                                            value={filters.search}
-                                            onChange={handleSearchChange}
-                                        />
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_JOBAPPLICATIONS_ACCESS]}>
+                <AdminSidebar />
+                <SidebarInset>
+                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator orientation="vertical" className="mr-2 h-4" />
+                        <Breadcrumb>
+                            <BreadcrumbList>
+                                <BreadcrumbItem className="hidden md:block">
+                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
+                                </BreadcrumbItem>
+                                <BreadcrumbSeparator />
+                                <BreadcrumbItem className="hidden md:block">
+                                    <BreadcrumbLink href="/admin/job-applications">Gestion des candidatures</BreadcrumbLink>
+                                </BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    </header>
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Pipeline des candidatures</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex flex-col gap-4 mb-4">
+                                    <div className="flex items-center gap-4">
+                                        <div className="relative flex-1">
+                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                            <Input
+                                                placeholder="Rechercher une candidature..."
+                                                className="pl-8"
+                                                value={filters.search}
+                                                onChange={handleSearchChange}
+                                            />
+                                        </div>
+                                        <Select
+                                            value={filters.status}
+                                            onValueChange={handleStatusChange}
+                                        >
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Statut" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">Tous les statuts</SelectItem>
+                                                <SelectItem value={JobApplicationStatus.IN_PROGRESS}>En cours</SelectItem>
+                                                <SelectItem value={JobApplicationStatus.ACCEPTED}>Acceptée</SelectItem>
+                                                <SelectItem value={JobApplicationStatus.REJECTED}>Rejetée</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <Select
+                                            value={`${filters.sortBy}-${filters.sortOrder}`}
+                                            onValueChange={handleSortByChange}
+                                        >
+                                            <SelectTrigger className="w-[180px]">
+                                                <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                <SelectValue placeholder="Trier par" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                                <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                                <SelectItem value="createdAt-desc">Date de candidature (récent)</SelectItem>
+                                                <SelectItem value="createdAt-asc">Date de candidature (ancien)</SelectItem>
+                                            </SelectContent>
+                                        </Select>
                                     </div>
-                                    <Select
-                                        value={filters.status}
-                                        onValueChange={handleStatusChange}
-                                    >
-                                        <SelectTrigger className="w-[180px]">
-                                            <SelectValue placeholder="Statut" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Tous les statuts</SelectItem>
-                                            <SelectItem value={JobApplicationStatus.IN_PROGRESS}>En cours</SelectItem>
-                                            <SelectItem value={JobApplicationStatus.ACCEPTED}>Acceptée</SelectItem>
-                                            <SelectItem value={JobApplicationStatus.REJECTED}>Rejetée</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <Select
-                                        value={`${filters.sortBy}-${filters.sortOrder}`}
-                                        onValueChange={handleSortByChange}
-                                    >
-                                        <SelectTrigger className="w-[180px]">
-                                            <ArrowUpDown className="mr-2 h-4 w-4" />
-                                            <SelectValue placeholder="Trier par" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
-                                            <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
-                                            <SelectItem value="createdAt-desc">Date de candidature (récent)</SelectItem>
-                                            <SelectItem value="createdAt-asc">Date de candidature (ancien)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
                                 </div>
-                            </div>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Candidat</TableHead>
-                                        <TableHead>Offre</TableHead>
-                                        <TableHead>Type de contrat</TableHead>
-                                        <TableHead>Lieu</TableHead>
-                                        <TableHead>Mode de travail</TableHead>
-                                        <TableHead>Niveau d'expérience</TableHead>
-                                        <TableHead>Étape</TableHead>
-                                        <TableHead>Statut</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {applications.map((application) => (
-                                        <TableRow key={application._id}>
-                                            <TableCell>
-                                                <div className="font-medium">
-                                                    {application.candidate.contact.firstname} {application.candidate.contact.lastname}
-                                                </div>
-                                                <div className="text-sm text-muted-foreground">
-                                                    {application.candidate.contact.email}
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>{application.jobId.title}</TableCell>
-                                            <TableCell>{application.jobId.contractType}</TableCell>
-                                            <TableCell>{application.jobId.location}</TableCell>
-                                            <TableCell>{application.jobId.workMode}</TableCell>
-                                            <TableCell>{application.jobId.experienceLevel}</TableCell>
-                                            <TableCell>
-                                                <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800">
-                                                    {getStepLabel(application.step)}
-                                                </span>
-                                            </TableCell>
-                                            <TableCell>
-                                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${application.status === JobApplicationStatus.ACCEPTED
-                                                    ? 'bg-green-100 text-green-800'
-                                                    : application.status === JobApplicationStatus.REJECTED
-                                                        ? 'bg-red-100 text-red-800'
-                                                        : 'bg-yellow-100 text-yellow-800'
-                                                    }`}>
-                                                    {getStatusLabel(application.status)}
-                                                </span>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        onClick={() => window.location.href = `/admin/job-applications/${application._id}`}
-                                                    >
-                                                        <Eye className="h-4 w-4" />
-                                                    </Button>
-                                                    {application.status === JobApplicationStatus.IN_PROGRESS && (
-                                                        <>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="text-green-600 hover:text-green-700"
-                                                                onClick={() => handleStatusUpdate(application._id, JobApplicationStatus.ACCEPTED)}
-                                                            >
-                                                                <Check className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                className="text-red-600 hover:text-red-700"
-                                                                onClick={() => handleStatusUpdate(application._id, JobApplicationStatus.REJECTED)}
-                                                            >
-                                                                <X className="h-4 w-4" />
-                                                            </Button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </TableCell>
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Candidat</TableHead>
+                                            <TableHead>Offre</TableHead>
+                                            <TableHead>Type de contrat</TableHead>
+                                            <TableHead>Lieu</TableHead>
+                                            <TableHead>Mode de travail</TableHead>
+                                            <TableHead>Niveau d'expérience</TableHead>
+                                            <TableHead>Étape</TableHead>
+                                            <TableHead>Statut</TableHead>
+                                            <TableHead className="text-right">Actions</TableHead>
                                         </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                            <Pagination
-                                pagination={pagination}
-                                onPageChange={handlePageChange}
-                                onItemsPerPageChange={handleItemsPerPageChange}
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
-            </SidebarInset>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {applications.map((application) => (
+                                            <TableRow key={application._id}>
+                                                <TableCell>
+                                                    <div className="font-medium">
+                                                        {application.candidate.contact.firstname} {application.candidate.contact.lastname}
+                                                    </div>
+                                                    <div className="text-sm text-muted-foreground">
+                                                        {application.candidate.contact.email}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>{application.jobId.title}</TableCell>
+                                                <TableCell>{application.jobId.contractType}</TableCell>
+                                                <TableCell>{application.jobId.location}</TableCell>
+                                                <TableCell>{application.jobId.workMode}</TableCell>
+                                                <TableCell>{application.jobId.experienceLevel}</TableCell>
+                                                <TableCell>
+                                                    <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800">
+                                                        {getStepLabel(application.step)}
+                                                    </span>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${application.status === JobApplicationStatus.ACCEPTED
+                                                        ? 'bg-green-100 text-green-800'
+                                                        : application.status === JobApplicationStatus.REJECTED
+                                                            ? 'bg-red-100 text-red-800'
+                                                            : 'bg-yellow-100 text-yellow-800'
+                                                        }`}>
+                                                        {getStatusLabel(application.status)}
+                                                    </span>
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={() => window.location.href = `/admin/job-applications/${application._id}`}
+                                                        >
+                                                            <Eye className="h-4 w-4" />
+                                                        </Button>
+                                                        {application.status === JobApplicationStatus.IN_PROGRESS && (
+                                                            <>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="text-green-600 hover:text-green-700"
+                                                                    onClick={() => handleStatusUpdate(application._id, JobApplicationStatus.ACCEPTED)}
+                                                                >
+                                                                    <Check className="h-4 w-4" />
+                                                                </Button>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="text-red-600 hover:text-red-700"
+                                                                    onClick={() => handleStatusUpdate(application._id, JobApplicationStatus.REJECTED)}
+                                                                >
+                                                                    <X className="h-4 w-4" />
+                                                                </Button>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                                <Pagination
+                                    pagination={pagination}
+                                    onPageChange={handlePageChange}
+                                    onItemsPerPageChange={handleItemsPerPageChange}
+                                />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </SidebarInset>
+            </AuthGuard>
         </SidebarProvider>
     )
 }

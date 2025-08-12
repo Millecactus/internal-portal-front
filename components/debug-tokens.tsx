@@ -10,6 +10,12 @@ export function DebugTokens() {
     const [userData, setUserData] = useState<any | null>(null);
     const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
+    const [isDevelopment, setIsDevelopment] = useState(false);
+
+    useEffect(() => {
+        // Vérifier si on est en mode développement
+        setIsDevelopment(process.env.NODE_ENV === 'development');
+    }, []);
 
     const refreshUserData = async () => {
         setIsRefreshing(true);
@@ -66,7 +72,8 @@ export function DebugTokens() {
         return () => clearInterval(interval);
     }, []);
 
-    if (process.env.NODE_ENV !== 'development') {
+    // Ne pas afficher le composant si on n'est pas en développement
+    if (!isDevelopment) {
         return null;
     }
 
@@ -120,4 +127,4 @@ export function DebugTokens() {
             </div>
         </div>
     );
-} 
+}
