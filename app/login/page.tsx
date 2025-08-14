@@ -56,9 +56,5 @@ export default function Page() {
     }
   }, [router]);
 
-  return (
-    <div className="flex h-screen w-full items-center justify-center px-4">
-      <LoginForm />
-    </div>
-  );
+  return <LoginForm />;
 }

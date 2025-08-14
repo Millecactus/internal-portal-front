@@ -1,6 +1,7 @@
 'use client'
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 export function LoginForm() {
   const handleLoginRedirect = () => {
@@ -13,11 +14,36 @@ export function LoginForm() {
   };
 
   return (
-    <div className="mx-auto max-w-sm text-center">
-      <Image src="/01.png" layout="responsive" width={500} height={100} alt="Logo" className="mx-auto mb-[50px]" />
-      <Button className="w-full" onClick={handleLoginRedirect}>
-        Continue with Microsoft
-      </Button>
+    <div className="fixed inset-0 flex flex-col items-center justify-center" style={{ background: '#f8fafb' }}>
+      <Image src="/01.png" alt="Logo Programisto" width={240} height={80} className="mb-8" />
+      <Card className="flex w-full max-w-3xl h-[338px] p-0 shadow-lg">
+        <div className="flex-1 flex flex-col justify-center p-12">
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold">Espace collaborateur</h2>
+            <p className="text-muted-foreground text-justify">Connectez-vous à votre espace personnel en utilisant votre compte Microsoft</p>
+            <Button
+              onClick={handleLoginRedirect}
+              className="w-full text-white flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.4 24H0V12.6h11.4V24zM24 24H12.6V12.6H24V24zM11.4 11.4H0V0h11.4v11.4zM24 11.4H12.6V0H24v11.4z" />
+              </svg>
+              Continuer avec Microsoft
+            </Button>
+          </div>
+        </div>
+        <div className="hidden md:flex flex-1 items-center justify-center bg-gray-100 rounded-r-lg">
+          <div className="w-40 h-40 bg-gray-200 rounded-full overflow-hidden flex items-center justify-center transition-transform duration-500 ease-in-out hover:scale-x-[-1]">
+            <Image
+              src="/54.png"
+              alt="Illustration"
+              width={160}
+              height={160}
+              className="w-full h-full object-cover ml-[-45px] mt-[48px]"
+            />
+          </div>
+        </div>
+      </Card>
     </div>
   )
 }
