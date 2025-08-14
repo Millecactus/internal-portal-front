@@ -15,6 +15,15 @@ import {
 import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     DropdownMenu,
     DropdownMenuTrigger,
@@ -82,11 +91,22 @@ interface TestResult {
     maxScore?: number;
 }
 
+interface Contact {
+    _id: string;
+    firstname: string;
+    lastname: string;
+    email: string;
+    phone: string;
+    linkedin: string;
+    city: string;
+}
+
 interface Candidate {
     _id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
+    contact: Contact;
+    experienceLevel: string;
+    yearsOfExperience: number;
+    skills: string[];
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -179,9 +199,17 @@ export default function TestDetailsPage() {
     const [candidatesListSort, setCandidatesListSort] = useState("lastName_asc");
     const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null);
     const [newCandidate, setNewCandidate] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
+        contact: {
+            firstname: "",
+            lastname: "",
+            email: "",
+            phone: "",
+            linkedin: "",
+            city: ""
+        },
+        experienceLevel: "JUNIOR" as "JUNIOR" | "CONFIRMED" | "SENIOR",
+        yearsOfExperience: 0,
+        skills: [] as string[]
     });
     const [isAddingNew, setIsAddingNew] = useState(false);
     const [inviteSearch, setInviteSearch] = useState("");
@@ -371,13 +399,13 @@ export default function TestDetailsPage() {
 
             if (isAddingNew) {
                 // Créer un nouveau candidat et l'inviter au test
-                const res = await fetchAPI("/exams-candidate", {
+                const res = await fetchAPI("/candidate-admin", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ ...newCandidate, testId }),
+                    body: JSON.stringify(newCandidate),
                 });
                 const data = await res.json();
-                candidateId = data.candidate._id;
+                candidateId = data._id;
             }
 
             if (candidateId) {
@@ -390,7 +418,19 @@ export default function TestDetailsPage() {
                 setOpenInviteDialog(false);
                 setInviteSearch("");
                 setSelectedCandidate(null);
-                setNewCandidate({ firstName: "", lastName: "", email: "" });
+                setNewCandidate({
+                    contact: {
+                        firstname: "",
+                        lastname: "",
+                        email: "",
+                        phone: "",
+                        linkedin: "",
+                        city: ""
+                    },
+                    experienceLevel: "JUNIOR" as "JUNIOR" | "CONFIRMED" | "SENIOR",
+                    yearsOfExperience: 0,
+                    skills: []
+                });
                 setIsAddingNew(false);
                 fetchCandidates(); // Rafraîchir la liste des candidats
             }
@@ -1086,8 +1126,8 @@ export default function TestDetailsPage() {
                                                             }`}
                                                         onClick={() => setSelectedCandidate(candidate)}
                                                     >
-                                                        <div className="font-medium">{candidate.firstName} {candidate.lastName}</div>
-                                                        <div className="text-sm text-gray-500">{candidate.email}</div>
+                                                        <div className="font-medium">{candidate.contact.firstname} {candidate.contact.lastname}</div>
+                                                        <div className="text-sm text-gray-500">{candidate.contact.email}</div>
                                                     </div>
                                                 ))}
                                             </div>
@@ -1131,28 +1171,118 @@ export default function TestDetailsPage() {
                                 </>
                             ) : (
                                 <>
-                                    <div>
-                                        <label className="block mb-1 font-medium">Prénom</label>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="firstname">Prénom</Label>
                                         <Input
-                                            value={newCandidate.firstName}
-                                            onChange={e => setNewCandidate(f => ({ ...f, firstName: e.target.value }))}
+                                            id="firstname"
+                                            value={newCandidate.contact.firstname}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, firstname: e.target.value }
+                                            })}
                                             required
                                         />
                                     </div>
-                                    <div>
-                                        <label className="block mb-1 font-medium">Nom</label>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="lastname">Nom</Label>
                                         <Input
-                                            value={newCandidate.lastName}
-                                            onChange={e => setNewCandidate(f => ({ ...f, lastName: e.target.value }))}
+                                            id="lastname"
+                                            value={newCandidate.contact.lastname}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, lastname: e.target.value }
+                                            })}
                                             required
                                         />
                                     </div>
-                                    <div>
-                                        <label className="block mb-1 font-medium">Email</label>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="email">Email</Label>
                                         <Input
+                                            id="email"
                                             type="email"
-                                            value={newCandidate.email}
-                                            onChange={e => setNewCandidate(f => ({ ...f, email: e.target.value }))}
+                                            value={newCandidate.contact.email}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, email: e.target.value }
+                                            })}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="phone">Téléphone</Label>
+                                        <Input
+                                            id="phone"
+                                            value={newCandidate.contact.phone}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, phone: e.target.value }
+                                            })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="linkedin">LinkedIn</Label>
+                                        <Input
+                                            id="linkedin"
+                                            value={newCandidate.contact.linkedin}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, linkedin: e.target.value }
+                                            })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="city">Ville</Label>
+                                        <Input
+                                            id="city"
+                                            value={newCandidate.contact.city}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                contact: { ...newCandidate.contact, city: e.target.value }
+                                            })}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="experienceLevel">Niveau d'expérience</Label>
+                                        <Select
+                                            value={newCandidate.experienceLevel}
+                                            onValueChange={(value) => setNewCandidate({
+                                                ...newCandidate,
+                                                experienceLevel: value as "JUNIOR" | "CONFIRMED" | "SENIOR"
+                                            })}
+                                        >
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Sélectionner un niveau d'expérience" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="JUNIOR">Junior</SelectItem>
+                                                <SelectItem value="CONFIRMED">Confirmé</SelectItem>
+                                                <SelectItem value="SENIOR">Senior</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="yearsOfExperience">Années d'expérience</Label>
+                                        <Input
+                                            id="yearsOfExperience"
+                                            type="number"
+                                            value={newCandidate.yearsOfExperience}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                yearsOfExperience: parseInt(e.target.value)
+                                            })}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="skills">Compétences</Label>
+                                        <Textarea
+                                            id="skills"
+                                            value={newCandidate.skills.join('\n')}
+                                            onChange={(e) => setNewCandidate({
+                                                ...newCandidate,
+                                                skills: e.target.value.split('\n').filter(skill => skill.trim())
+                                            })}
+                                            placeholder="Une compétence par ligne"
                                             required
                                         />
                                     </div>
