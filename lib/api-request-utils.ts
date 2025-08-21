@@ -252,10 +252,8 @@ export async function checkUserAuthentication(accessToken: string | null): Promi
 }
 
 export async function checkUserAdmin(accessToken: string | null): Promise<boolean> {
-  console.log("Checking user admin");
   // Si pas d'access token, essayer de rafraîchir avec le refresh token
   if (!accessToken) {
-    console.log("No access token found, attempting to refresh...");
     const newToken = await refreshAccessToken();
     if (newToken) {
       // Retenter la vérification avec le nouveau token
@@ -289,26 +287,26 @@ export async function checkUserAdmin(accessToken: string | null): Promise<boolea
 
           if (retryResponse.ok) {
             const retryData = await retryResponse.json();
-            console.log("retryData", retryData);
-            const isAdmin = await hasRole(retryData, ROLES.ADMIN);
+            /*const isAdmin = await hasRole(retryData, ROLES.ADMIN);
             const hasAdminPermission = await hasPermission(retryData, PERMISSIONS.ADMIN_ACCESS);
-            console.log("isAdmin", isAdmin);
-            console.log("hasAdminPermission", hasAdminPermission);
-            return isAdmin && hasAdminPermission;
+            return isAdmin && hasAdminPermission;*/
+
+            const hasAdminPermission = await hasPermission(retryData, PERMISSIONS.ADMIN_ACCESS);
+            return hasAdminPermission;
           }
         }
       }
-      console.log("Response not ok");
       return false;
     }
 
     const data = await response.json();
-    console.log("data", data);
-    const isAdmin = await hasRole(data, ROLES.ADMIN);
+
+    /*const isAdmin = await hasRole(data, ROLES.ADMIN);
     const hasAdminPermission = await hasPermission(data, PERMISSIONS.ADMIN_ACCESS);
-    console.log("isAdmin", isAdmin);
-    console.log("hasAdminPermission", hasAdminPermission);
-    return isAdmin && hasAdminPermission;
+    return isAdmin && hasAdminPermission;*/
+
+    const hasAdminPermission = await hasPermission(data, PERMISSIONS.ADMIN_ACCESS);
+    return hasAdminPermission;
   } catch (error) {
     console.error('Error checking user admin:', error);
     return false;

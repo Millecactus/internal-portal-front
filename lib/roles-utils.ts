@@ -49,9 +49,6 @@ function simpleHash(str: string, salt: string): string {
 export async function hasPermission(user: User, permission: string): Promise<boolean> {
     if (!Array.isArray(user.permissions)) return false;
     const hashedPermission = simpleHash(permission, user.firstname);
-    console.log("Checking permission:", permission);
-    console.log("Hashed permission:", hashedPermission);
-    console.log("User permissions:", user.permissions);
     return user.permissions.includes(hashedPermission);
 }
 
@@ -64,9 +61,6 @@ export async function hasPermission(user: User, permission: string): Promise<boo
 export async function hasRole(user: User, requiredRole: Role): Promise<boolean> {
     if (!Array.isArray(user.roles)) return false;
     const hashedRole = simpleHash(requiredRole, user.firstname);
-    console.log("Checking role:", requiredRole);
-    console.log("Hashed role:", hashedRole);
-    console.log("User roles:", user.roles);
     return user.roles.includes(hashedRole);
 }
 
