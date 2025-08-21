@@ -12,7 +12,7 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
-import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye } from "lucide-react";
+import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -185,6 +185,7 @@ export default function TestDetailsPage() {
         numberOfQuestions: 1,
         category: 'ALL',
     });
+    const [isGenerating, setIsGenerating] = useState(false);
     const [candidates, setCandidates] = useState<TestResult[]>([]);
     const [candidatesPagination, setCandidatesPagination] = useState<any>(null);
     const [candidatesLoading, setCandidatesLoading] = useState(false);
@@ -319,17 +320,24 @@ export default function TestDetailsPage() {
 
     const handleGenerateQuestions = async (e: React.FormEvent) => {
         e.preventDefault();
-        await fetchAPI(`/exams/test/generateQuestions/${testId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                numberOfQuestions: generateForm.numberOfQuestions,
-                category: generateForm.category,
-            }),
-        });
-        setOpenGenerateDialog(false);
-        setGenerateForm({ numberOfQuestions: 1, category: 'ALL' });
-        fetchQuestions(testId as string);
+        setIsGenerating(true);
+        try {
+            await fetchAPI(`/exams/test/generateQuestions/${testId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    numberOfQuestions: generateForm.numberOfQuestions,
+                    category: generateForm.category,
+                }),
+            });
+            setOpenGenerateDialog(false);
+            setGenerateForm({ numberOfQuestions: 1, category: 'ALL' });
+            fetchQuestions(testId as string);
+        } catch (error) {
+            console.error('Erreur lors de la génération des questions:', error);
+        } finally {
+            setIsGenerating(false);
+        }
     };
 
     const fetchCandidates = async (params: { page?: number; search?: string; state?: string; sort?: string } = {}) => {
@@ -1088,9 +1096,18 @@ export default function TestDetailsPage() {
                                 </select>
                             </div>
                             <DialogFooter>
-                                <Button type="submit">Générer</Button>
+                                <Button type="submit" disabled={isGenerating}>
+                                    {isGenerating ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Génération en cours...
+                                        </>
+                                    ) : (
+                                        "Générer"
+                                    )}
+                                </Button>
                                 <DialogClose asChild>
-                                    <Button type="button" variant="outline">Annuler</Button>
+                                    <Button type="button" variant="outline" disabled={isGenerating}>Annuler</Button>
                                 </DialogClose>
                             </DialogFooter>
                         </form>
