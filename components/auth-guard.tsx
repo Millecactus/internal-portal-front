@@ -19,37 +19,25 @@ export function AuthGuard({
     requiredPermissions = []
 }: AuthGuardProps) {
     const { isAuthenticated, isLoading, user } = useAuth();
-    const router = useRouter();
     const [authState, setAuthState] = useState<'loading' | 'checking' | 'granted' | 'denied'>('loading');
     const hasCheckedRef = useRef(false);
     const hasRedirectedRef = useRef(false);
 
     useEffect(() => {
-        console.log('AuthGuard useEffect triggered:', {
-            isLoading,
-            isAuthenticated,
-            hasCheckedRef: hasCheckedRef.current,
-            hasRedirectedRef: hasRedirectedRef.current,
-            authState,
-            requiredPermissions
-        });
 
         // Éviter les vérifications multiples
         if (hasCheckedRef.current || hasRedirectedRef.current) {
-            console.log('AuthGuard: Already checked or redirected, skipping');
             return;
         }
 
         const performAuthCheck = async () => {
             // Si en cours de chargement, attendre
             if (isLoading) {
-                console.log('AuthGuard: Still loading, waiting...');
                 return;
             }
 
             // Vérifier l'authentification
             if (requireAuth && !isAuthenticated) {
-                console.log('User not authenticated, redirecting to login');
                 hasCheckedRef.current = true;
                 hasRedirectedRef.current = true;
                 setAuthState('denied');
@@ -60,7 +48,6 @@ export function AuthGuard({
 
             // Si pas de vérifications de permissions nécessaires
             if (requiredRoles.length === 0 && requiredPermissions.length === 0) {
-                console.log('No permissions required, granting access');
                 hasCheckedRef.current = true;
                 setAuthState('granted');
                 return;
@@ -68,10 +55,6 @@ export function AuthGuard({
 
             // Vérifier les permissions si l'utilisateur est authentifié
             if (isAuthenticated && user) {
-                console.log('Checking permissions for user:', user);
-                console.log('Required roles:', requiredRoles);
-                console.log('Required permissions:', requiredPermissions);
-
                 setAuthState('checking');
 
                 try {
@@ -90,14 +73,11 @@ export function AuthGuard({
                             requiredPermissions.map(permission => hasPermission(user, permission))
                         );
                         hasRequiredPermission = permissionChecks.some(hasPerm => hasPerm);
-                        console.log('Has required permission:', hasRequiredPermission);
                     }
 
                     const finalAccess = hasRequiredRole && hasRequiredPermission;
-                    console.log('Final access result:', finalAccess);
 
                     if (finalAccess) {
-                        console.log('User has required permissions, allowing access');
                         setAuthState('granted');
                     } else {
                         console.log('User does not have required permissions, redirecting to dashboard');
@@ -118,8 +98,6 @@ export function AuthGuard({
 
         performAuthCheck();
     }, [isAuthenticated, isLoading, user, requireAuth, requiredRoles, requiredPermissions]);
-
-    console.log('AuthGuard render state:', authState);
 
     // Afficher le loader pendant le chargement ou la vérification des permissions
     if (isLoading || authState === 'loading' || authState === 'checking') {

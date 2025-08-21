@@ -26,7 +26,6 @@ export default function AdminPage() {
     return (
         <AuthGuard
             requireAuth={true}
-            requiredRoles={[ROLES.ADMIN]}
             requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}
         >
             <SidebarProvider defaultOpen={true}>

@@ -69,7 +69,6 @@ const data = {
     url: "/admin",
     icon: Command,
     isActive: false,
-    requiredRole: ROLES.ADMIN,
     requiredPermission: PERMISSIONS.ADMIN_ACCESS,
   },
   mails: [
@@ -97,9 +96,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       try {
         const currentUser = getUser()
         if (currentUser) {
-          const hasAdminRole = await hasRole(currentUser, data.admin.requiredRole)
           const hasAdminPermission = await hasPermission(currentUser, data.admin.requiredPermission)
-          setCanAccessAdmin(hasAdminRole && hasAdminPermission)
+          setCanAccessAdmin(hasAdminPermission)
         } else {
           setCanAccessAdmin(false)
         }

@@ -292,6 +292,7 @@ export async function checkUserAdmin(accessToken: string | null): Promise<boolea
             return isAdmin && hasAdminPermission;*/
 
             const hasAdminPermission = await hasPermission(retryData, PERMISSIONS.ADMIN_ACCESS);
+            console.log("hasAdminPermission", hasAdminPermission);
             return hasAdminPermission;
           }
         }
