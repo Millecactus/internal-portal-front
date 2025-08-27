@@ -129,7 +129,9 @@ export default function TestsPage() {
     const [sort, setSort] = useState(SORT_OPTIONS[0].value);
     const [openDialog, setOpenDialog] = useState(false);
     const [openArchiveDialog, setOpenArchiveDialog] = useState(false);
+    const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
     const [testToArchive, setTestToArchive] = useState<Test | null>(null);
+    const [testToDelete, setTestToDelete] = useState<Test | null>(null);
     const [editTest, setEditTest] = useState<Test | null>(null);
     const [form, setForm] = useState({
         title: "",
@@ -303,6 +305,20 @@ export default function TestsPage() {
             fetchTests();
         } catch (err) {
             console.error("Erreur lors de l'archivage du test:", err);
+        }
+    };
+
+    const handleDeleteTest = async () => {
+        if (!testToDelete) return;
+        try {
+            await fetchAPI(`/exams/test/${testToDelete._id}`, {
+                method: "DELETE",
+            });
+            setOpenDeleteDialog(false);
+            setTestToDelete(null);
+            fetchTests();
+        } catch (err) {
+            console.error("Erreur lors de la suppression du test:", err);
         }
     };
 
@@ -607,8 +623,13 @@ export default function TestsPage() {
                                                                     size="icon"
                                                                     aria-label="Supprimer"
                                                                     onClick={() => {
-                                                                        setTestToArchive(test);
-                                                                        setOpenArchiveDialog(true);
+                                                                        if (test.state === "archived") {
+                                                                            setTestToDelete(test);
+                                                                            setOpenDeleteDialog(true);
+                                                                        } else {
+                                                                            setTestToArchive(test);
+                                                                            setOpenArchiveDialog(true);
+                                                                        }
                                                                     }}
                                                                 >
                                                                     <Trash2 className="w-4 h-4" />
@@ -640,6 +661,22 @@ export default function TestsPage() {
                                             </Button>
                                             <Button variant="destructive" onClick={handleArchiveTest}>
                                                 Archiver
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                                <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>Supprimer définitivement le test</DialogTitle>
+                                        </DialogHeader>
+                                        <p>Êtes-vous sûr de vouloir supprimer définitivement ce test ? Cette action est irréversible.</p>
+                                        <DialogFooter>
+                                            <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
+                                                Annuler
+                                            </Button>
+                                            <Button variant="destructive" onClick={handleDeleteTest}>
+                                                Supprimer définitivement
                                             </Button>
                                         </DialogFooter>
                                     </DialogContent>
