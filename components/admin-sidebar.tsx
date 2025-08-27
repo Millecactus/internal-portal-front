@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings } from "lucide-react"
 import { PERMISSIONS, hasPermission, getPermissionFromUrl } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -157,6 +157,18 @@ const navigationGroups: NavigationGroup[] = [
                 url: "/admin/badges",
                 icon: BookOpen,
                 permissions: [PERMISSIONS.ADMIN_BADGES_ACCESS],
+            }
+        ]
+    },
+    {
+        title: "Paramètres",
+        icon: Settings,
+        items: [
+            {
+                title: "Gestion des templates de mail",
+                url: "/admin/email-templates",
+                icon: Mail,
+                permissions: [PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS],
             }
         ]
     }

@@ -24,7 +24,8 @@ export const PERMISSIONS = {
     ADMIN_LEAVES_ACCESS: 'AdminLeaves_Access',
     ADMIN_EVENTS_ACCESS: 'AdminEvents_Access',
     ADMIN_BADGES_ACCESS: 'AdminBadges_Access',
-    ADMIN_QUEST_ACCESS: 'AdminQuests_Access'
+    ADMIN_QUEST_ACCESS: 'AdminQuests_Access',
+    ADMIN_MAIL_TEMPLATES_ACCESS: 'AdminMailTemplates_Access'
 } as const;
 
 export type Role = typeof ROLES[keyof typeof ROLES];

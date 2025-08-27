@@ -56,6 +56,7 @@ interface Test {
     title: string;
     description: string;
     targetJob: string;
+    targetJobName: string;
     seniorityLevel: string;
     questions: any[];
     createdAt?: { $date: { $numberLong: string } } | string;
@@ -96,14 +97,7 @@ const STATUS_OPTIONS = [
     { label: "Archivé", value: "archived" },
 ];
 
-const JOB_OPTIONS = [
-    { label: "Front-end", value: "front-end" },
-    { label: "Back-end", value: "back-end" },
-    { label: "Fullstack", value: "fullstack" },
-    { label: "DevOps", value: "devops" },
-    { label: "Data", value: "data" },
-];
-
+// Les jobs seront maintenant chargés dynamiquement depuis l'API
 const SENIORITY_OPTIONS = [
     { label: "Étudiant", value: "student" },
     { label: "Junior", value: "junior" },
@@ -140,7 +134,7 @@ export default function TestsPage() {
     const [form, setForm] = useState({
         title: "",
         description: "",
-        targetJob: JOB_OPTIONS[0].value,
+        targetJob: "",
         seniorityLevel: SENIORITY_OPTIONS[0].value,
         state: "draft",
     });
@@ -150,6 +144,8 @@ export default function TestsPage() {
     const [selectedCategories, setSelectedCategories] = useState<{ name: string; expertiseLevel: string }[]>([]);
     const [newCategoryName, setNewCategoryName] = useState("");
     const [newCategoryLevel, setNewCategoryLevel] = useState(EXPERTISE_LEVELS[0].value);
+    const [jobsList, setJobsList] = useState<{ _id: string; name: string }[]>([]);
+    const [newJobName, setNewJobName] = useState("");
 
     const fetchTests = async (params: { page?: number; search?: string; status?: string; sort?: string } = {}) => {
         setLoading(true);
@@ -195,9 +191,16 @@ export default function TestsPage() {
 
     useEffect(() => {
         if (openDialog) {
+            // Charger les catégories
             fetchAPI("/exams/categories")
                 .then(res => res.json())
                 .then(data => setCategoriesList(data.array || []));
+
+            // Charger les jobs
+            fetchAPI("/exams/jobs")
+                .then(res => res.json())
+                .then(data => setJobsList(data.array || []));
+
             if (editTest && editTest.categories) {
                 setSelectedCategories(
                     editTest.categories.map((cat: any) => ({
@@ -216,7 +219,7 @@ export default function TestsPage() {
         setForm({
             title: "",
             description: "",
-            targetJob: JOB_OPTIONS[0].value,
+            targetJob: "",
             seniorityLevel: SENIORITY_OPTIONS[0].value,
             state: "draft",
         });
@@ -228,7 +231,7 @@ export default function TestsPage() {
         setForm({
             title: test.title || "",
             description: test.description || "",
-            targetJob: test.targetJob || JOB_OPTIONS[0].value,
+            targetJob: test.targetJob || "",
             seniorityLevel: test.seniorityLevel || SENIORITY_OPTIONS[0].value,
             state: test.state || "draft",
         });
@@ -265,7 +268,7 @@ export default function TestsPage() {
                 });
             }
             setOpenDialog(false);
-            setForm({ title: "", description: "", targetJob: JOB_OPTIONS[0].value, seniorityLevel: SENIORITY_OPTIONS[0].value, state: "draft" });
+            setForm({ title: "", description: "", targetJob: "", seniorityLevel: SENIORITY_OPTIONS[0].value, state: "draft" });
             setEditTest(null);
             fetchTests();
         } catch (err) {
@@ -369,16 +372,46 @@ export default function TestsPage() {
                                             </div>
                                             <div>
                                                 <label className="block mb-1 font-medium">Métier ciblé</label>
-                                                <select
-                                                    className="w-full border rounded px-3 py-2"
-                                                    value={form.targetJob}
-                                                    onChange={e => setForm(f => ({ ...f, targetJob: e.target.value }))}
-                                                    required
-                                                >
-                                                    {JOB_OPTIONS.map(opt => (
-                                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                                    ))}
-                                                </select>
+                                                <div className="flex flex-wrap gap-2 mb-2 items-center">
+                                                    <select
+                                                        className="border rounded px-2 py-1 w-40"
+                                                        value={form.targetJob}
+                                                        onChange={e => setForm(f => ({ ...f, targetJob: e.target.value }))}
+                                                        required
+                                                    >
+                                                        <option value="">-- Sélectionner --</option>
+                                                        {jobsList.map(job => (
+                                                            <option key={job._id} value={job.name}>{job.name}</option>
+                                                        ))}
+                                                    </select>
+                                                    <span className="text-gray-400">ou</span>
+                                                    <input
+                                                        className="border rounded px-2 py-1 w-40"
+                                                        placeholder="Nouveau métier"
+                                                        value={newJobName}
+                                                        onChange={e => setNewJobName(e.target.value)}
+                                                    />
+                                                    <Button type="button" onClick={async () => {
+                                                        if (!newJobName) return;
+                                                        if (jobsList.some(job => job.name === newJobName)) return;
+                                                        // Création côté API
+                                                        try {
+                                                            const res = await fetchAPI("/exams/jobs", {
+                                                                method: "POST",
+                                                                headers: { "Content-Type": "application/json" },
+                                                                body: JSON.stringify({ name: newJobName }),
+                                                            });
+                                                            const data = await res.json();
+                                                            if (data.job) {
+                                                                setJobsList(prev => [...prev, data.job]);
+                                                                setForm(f => ({ ...f, targetJob: newJobName }));
+                                                            }
+                                                        } catch (e) {
+                                                            // Optionnel : afficher une erreur
+                                                        }
+                                                        setNewJobName("");
+                                                    }}>Ajouter</Button>
+                                                </div>
                                             </div>
                                             <div>
                                                 <label className="block mb-1 font-medium">Niveau</label>
@@ -552,7 +585,7 @@ export default function TestsPage() {
                                                     <TableRow key={test._id}>
                                                         <TableCell className="font-medium px-4 py-3">{test.title}</TableCell>
                                                         <TableCell className="px-4 py-3">{test.description}</TableCell>
-                                                        <TableCell className="px-4 py-3">{test.targetJob}</TableCell>
+                                                        <TableCell className="px-4 py-3">{test.targetJobName}</TableCell>
                                                         <TableCell className="px-4 py-3">{test.seniorityLevel}</TableCell>
                                                         <TableCell className="px-4 py-3">{test.questions?.length ?? 0}</TableCell>
                                                         <TableCell className="px-4 py-3">{date}</TableCell>

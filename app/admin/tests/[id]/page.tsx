@@ -60,6 +60,7 @@ interface Test {
     title: string;
     description: string;
     targetJob: string;
+    targetJobName: string;
     seniorityLevel: string;
     questions: any[];
     state: string;
@@ -563,7 +564,7 @@ export default function TestDetailsPage() {
                                             </div>
                                             <div>
                                                 <dt className="text-sm font-medium text-gray-500">Métier ciblé</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">{test.targetJob}</dd>
+                                                <dd className="mt-1 text-sm text-gray-900">{test.targetJobName}</dd>
                                             </div>
                                             <div>
                                                 <dt className="text-sm font-medium text-gray-500">Niveau</dt>
