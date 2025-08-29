@@ -49,6 +49,7 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { Pagination, PaginationData } from "@/components/ui/pagination"
+import Editor from "@monaco-editor/react"
 
 interface Job {
     _id: string
@@ -306,7 +307,7 @@ export default function AdminJobsPage() {
                                             Nouvelle offre
                                         </Button>
                                     </DialogTrigger>
-                                    <DialogContent className="max-h-[90vh] overflow-y-auto">
+                                    <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
                                         <DialogHeader>
                                             <DialogTitle>Créer une nouvelle offre</DialogTitle>
                                             <DialogDescription>
@@ -325,16 +326,52 @@ export default function AdminJobsPage() {
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="description">Description</Label>
-                                                <Textarea
-                                                    id="description"
-                                                    value={newJob.description}
-                                                    onChange={(e) => setNewJob({ ...newJob, description: e.target.value })}
-                                                    className="min-h-[200px] font-mono text-sm"
-                                                    placeholder="Vous pouvez utiliser le format html pour mettre en forme votre texte. "
-                                                    required
-                                                />
+                                                <div className="border rounded-md overflow-hidden">
+                                                    <Editor
+                                                        height="400px"
+                                                        language="html"
+                                                        value={newJob.description}
+                                                        onChange={(value) => setNewJob({ ...newJob, description: value || '' })}
+                                                        options={{
+                                                            minimap: { enabled: false },
+                                                            fontSize: 14,
+                                                            lineNumbers: 'off',
+                                                            roundedSelection: false,
+                                                            scrollBeyondLastLine: false,
+                                                            automaticLayout: true,
+                                                            wordWrap: 'on',
+                                                            theme: 'vs-light',
+                                                            suggestOnTriggerCharacters: true,
+                                                            quickSuggestions: true,
+                                                            acceptSuggestionOnEnter: 'on',
+                                                            tabCompletion: 'on',
+                                                            wordBasedSuggestions: 'currentDocument',
+                                                            parameterHints: {
+                                                                enabled: true
+                                                            },
+                                                            suggest: {
+                                                                showKeywords: true,
+                                                                showSnippets: true,
+                                                                showClasses: true,
+                                                                showFunctions: true,
+                                                                showVariables: true,
+                                                                showConstants: true,
+                                                                showEnums: true,
+                                                                showEnumMembers: true,
+                                                                showColors: true,
+                                                                showFiles: true,
+                                                                showReferences: true,
+                                                                showFolders: true,
+                                                                showTypeParameters: true,
+                                                                showWords: true,
+                                                                showUsers: true,
+                                                                showIssues: true
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
                                                 <p className="text-sm text-muted-foreground">
-                                                    Format html supporté pour la mise en forme
+                                                    Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
                                                 </p>
                                             </div>
                                             <div className="space-y-2">
@@ -564,7 +601,7 @@ export default function AdminJobsPage() {
                                                                     <Pencil className="h-4 w-4" />
                                                                 </Button>
                                                             </DialogTrigger>
-                                                            <DialogContent className="max-h-[90vh] overflow-y-auto">
+                                                            <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
                                                                 <DialogHeader>
                                                                     <DialogTitle>Modifier l'offre</DialogTitle>
                                                                     <DialogDescription>
@@ -583,16 +620,52 @@ export default function AdminJobsPage() {
                                                                     </div>
                                                                     <div className="space-y-2">
                                                                         <Label htmlFor="edit-description">Description</Label>
-                                                                        <Textarea
-                                                                            id="edit-description"
-                                                                            value={selectedJob?.description || ''}
-                                                                            onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, description: e.target.value } : null)}
-                                                                            className="min-h-[200px] font-mono text-sm"
-                                                                            placeholder="Vous pouvez utiliser le format html pour mettre en forme votre texte"
-                                                                            required
-                                                                        />
+                                                                        <div className="border rounded-md overflow-hidden">
+                                                                            <Editor
+                                                                                height="400px"
+                                                                                language="html"
+                                                                                value={selectedJob?.description || ''}
+                                                                                onChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, description: value || '' } : null)}
+                                                                                options={{
+                                                                                    minimap: { enabled: false },
+                                                                                    fontSize: 14,
+                                                                                    lineNumbers: 'off',
+                                                                                    roundedSelection: false,
+                                                                                    scrollBeyondLastLine: false,
+                                                                                    automaticLayout: true,
+                                                                                    wordWrap: 'on',
+                                                                                    theme: 'vs-light',
+                                                                                    suggestOnTriggerCharacters: true,
+                                                                                    quickSuggestions: true,
+                                                                                    acceptSuggestionOnEnter: 'on',
+                                                                                    tabCompletion: 'on',
+                                                                                    wordBasedSuggestions: 'currentDocument',
+                                                                                    parameterHints: {
+                                                                                        enabled: true
+                                                                                    },
+                                                                                    suggest: {
+                                                                                        showKeywords: true,
+                                                                                        showSnippets: true,
+                                                                                        showClasses: true,
+                                                                                        showFunctions: true,
+                                                                                        showVariables: true,
+                                                                                        showConstants: true,
+                                                                                        showEnums: true,
+                                                                                        showEnumMembers: true,
+                                                                                        showColors: true,
+                                                                                        showFiles: true,
+                                                                                        showReferences: true,
+                                                                                        showFolders: true,
+                                                                                        showTypeParameters: true,
+                                                                                        showWords: true,
+                                                                                        showUsers: true,
+                                                                                        showIssues: true
+                                                                                    }
+                                                                                }}
+                                                                            />
+                                                                        </div>
                                                                         <p className="text-sm text-muted-foreground">
-                                                                            Format html supporté pour la mise en forme
+                                                                            Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
                                                                         </p>
                                                                     </div>
                                                                     <div className="space-y-2">

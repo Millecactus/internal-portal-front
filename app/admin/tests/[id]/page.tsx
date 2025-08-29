@@ -12,7 +12,7 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
-import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye, Loader2, ChevronUp, ChevronDown as ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -516,6 +516,77 @@ export default function TestDetailsPage() {
         }
     };
 
+    const handleMoveQuestion = async (questionId: string, direction: 'up' | 'down') => {
+        if (!test) return;
+
+        try {
+            // Trouver l'index de la question à déplacer
+            const currentIndex = test.questions.findIndex(q => q.questionId === questionId);
+
+            if (currentIndex === -1) return;
+
+            // Calculer le nouvel index
+            let newIndex;
+            if (direction === 'up' && currentIndex > 0) {
+                newIndex = currentIndex - 1;
+            } else if (direction === 'down' && currentIndex < test.questions.length - 1) {
+                newIndex = currentIndex + 1;
+            } else {
+                return; // Impossible de déplacer
+            }
+
+            // Créer un nouveau tableau avec les questions réordonnées
+            const reorderedQuestions = [...test.questions];
+            const questionToMove = reorderedQuestions[currentIndex];
+
+            // Supprimer la question de sa position actuelle
+            reorderedQuestions.splice(currentIndex, 1);
+
+            // Insérer la question à sa nouvelle position
+            reorderedQuestions.splice(newIndex, 0, questionToMove);
+
+            // Mettre à jour les propriétés order pour toutes les questions
+            reorderedQuestions.forEach((question, index) => {
+                question.order = index;
+            });
+
+            const res = await fetchAPI(`/exams/test/${testId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    ...test,
+                    questions: reorderedQuestions
+                }),
+            });
+            const data = await res.json();
+
+            // Mettre à jour le test avec le nouvel ordre des questions
+            if (data.test && data.test.questions) {
+                setTest(data.test);
+            }
+
+            // Rafraîchir aussi les questions si elles sont retournées
+            if (data.questions) {
+                setQuestions(data.questions);
+            } else {
+                fetchQuestions(testId as string);
+            }
+        } catch (error) {
+            console.error("Erreur lors du déplacement de la question:", error);
+        }
+    };
+
+    const handleDeleteTestResult = async (resultId: string) => {
+        try {
+            await fetchAPI(`/exams/result/${resultId}`, {
+                method: "DELETE",
+            });
+            fetchCandidates(); // Rafraîchir la liste des candidats
+        } catch (error) {
+            console.error("Erreur lors de la suppression du résultat:", error);
+        }
+    };
+
     if (loading) return <div className="p-6">Chargement...</div>;
     if (error) return <div className="p-6 text-red-600">{error}</div>;
     if (!test) return <div className="p-6">Test non trouvé</div>;
@@ -726,26 +797,37 @@ export default function TestDetailsPage() {
                                                             </span>
                                                         </TableCell>
                                                         <TableCell className="px-4 py-3 text-right">
-                                                            {candidate.state !== "finish" && (
+                                                            <div className="flex justify-end gap-2">
+                                                                {candidate.state !== "finish" && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        onClick={() => handleOpenReinvite(candidate._id)}
+                                                                        title="Renvoyer l'invitation"
+                                                                    >
+                                                                        <Send className="w-4 h-4" />
+                                                                    </Button>
+                                                                )}
+                                                                {candidate.state === "finish" && (
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        onClick={() => handleOpenView(candidate)}
+                                                                        title="Visualiser le détail du test"
+                                                                    >
+                                                                        <Eye className="w-4 h-4" />
+                                                                    </Button>
+                                                                )}
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="icon"
-                                                                    onClick={() => handleOpenReinvite(candidate._id)}
-                                                                    title="Renvoyer l'invitation"
+                                                                    onClick={() => handleDeleteTestResult(candidate._id)}
+                                                                    title="Supprimer le résultat"
+                                                                    className="text-red-600 hover:text-red-700"
                                                                 >
-                                                                    <Send className="w-4 h-4" />
+                                                                    <Trash2 className="w-4 h-4" />
                                                                 </Button>
-                                                            )}
-                                                            {candidate.state === "finish" && (
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    onClick={() => handleOpenView(candidate)}
-                                                                    title="Visualiser le détail du test"
-                                                                >
-                                                                    <Eye className="w-4 h-4" />
-                                                                </Button>
-                                                            )}
+                                                            </div>
                                                         </TableCell>
                                                     </TableRow>
                                                 ))
@@ -801,6 +883,7 @@ export default function TestDetailsPage() {
                                                     <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Type</th>
                                                     <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Score max</th>
                                                     <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Temps imparti (s)</th>
+                                                    <th className="px-4 py-2 text-center text-xs font-bold text-gray-700">Ordre</th>
                                                     <th className="px-4 py-2 text-right text-xs font-bold text-gray-700">Actions</th>
                                                 </tr>
                                             </thead>
@@ -813,6 +896,30 @@ export default function TestDetailsPage() {
                                                             <td className="px-4 py-2">{question.questionType || '-'}</td>
                                                             <td className="px-4 py-2">{question.maxScore ?? '-'}</td>
                                                             <td className="px-4 py-2">{question.time ?? '-'}</td>
+                                                            <td className="px-4 py-2 text-center">
+                                                                <div className="flex flex-col gap-1">
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        aria-label="Monter la question"
+                                                                        onClick={() => handleMoveQuestion(question._id, 'up')}
+                                                                        disabled={idx === 0}
+                                                                        className="h-6 w-6"
+                                                                    >
+                                                                        <ChevronUp className="w-3 h-3" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        aria-label="Descendre la question"
+                                                                        onClick={() => handleMoveQuestion(question._id, 'down')}
+                                                                        disabled={idx === test.questions.length - 1}
+                                                                        className="h-6 w-6"
+                                                                    >
+                                                                        <ChevronDownIcon className="w-3 h-3" />
+                                                                    </Button>
+                                                                </div>
+                                                            </td>
                                                             <td className="px-4 py-2 text-right">
                                                                 <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEditQuestion(question)}>
                                                                     <Pencil className="w-4 h-4" />
