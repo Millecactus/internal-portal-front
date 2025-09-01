@@ -198,50 +198,50 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                             <div className="space-y-4 border-t border-gray-200 pt-6">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="flex items-start gap-3">
-                                        <Clock className="h-6 w-6 text-gray-500 mt-1 flex-shrink-0" />
+                                        <Clock className="h-6 w-6 text-muted-foreground mt-1 flex-shrink-0" />
                                         <div>
                                             <p className="font-medium">{eventDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                                            <p className="text-gray-600">{eventDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
+                                            <p className="text-muted-foreground">{eventDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
                                         </div>
                                     </div>
 
                                     {event.location && (
                                         <div className="flex items-start gap-3">
-                                            <MapPin className="h-6 w-6 text-gray-500 mt-1 flex-shrink-0" />
+                                            <MapPin className="h-6 w-6 text-muted-foreground mt-1 flex-shrink-0" />
                                             <div>
                                                 <p className="font-medium">Lieu</p>
-                                                <p className="text-gray-600">{event.location}</p>
+                                                <p className="text-muted-foreground">{event.location}</p>
                                             </div>
                                         </div>
                                     )}
 
                                     {event.type && (
                                         <div className="flex items-start gap-3">
-                                            <Tag className="h-6 w-6 text-gray-500 mt-1 flex-shrink-0" />
+                                            <Tag className="h-6 w-6 text-muted-foreground mt-1 flex-shrink-0" />
                                             <div>
                                                 <p className="font-medium">Type d&apos;événement</p>
-                                                <p className="text-gray-600">{EVENT_TYPE_TRANSLATIONS[event.type as keyof typeof EVENT_TYPE_TRANSLATIONS]}</p>
+                                                <p className="text-muted-foreground">{EVENT_TYPE_TRANSLATIONS[event.type as keyof typeof EVENT_TYPE_TRANSLATIONS]}</p>
                                             </div>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="space-y-4 border-t border-gray-200 pt-6">
+                            <div className="space-y-4 border-t border-border pt-6">
                                 <h2 className="text-xl font-semibold">Description</h2>
-                                <p className="text-gray-600 whitespace-pre-line">{event.description}</p>
+                                <p className="text-muted-foreground whitespace-pre-line">{event.description}</p>
                             </div>
                         </div>
                     </div>
 
                     <div className="md:w-80 space-y-6">
-                        <div className="p-6 bg-white rounded-lg shadow">
+                        <div className="p-6 bg-card rounded-lg shadow border border-border">
                             <div className="space-y-4">
                                 {event.maxParticipants && (
                                     <div>
                                         <h3 className="font-semibold mb-2">Participants</h3>
                                         <div className="flex flex-col gap-2">
-                                            <div className="flex items-center gap-2 text-gray-600">
+                                            <div className="flex items-center gap-2 text-muted-foreground">
                                                 <Users className="h-5 w-5" />
                                                 <span>{event.registeredUsers.length} / {event.maxParticipants} places</span>
                                             </div>
@@ -269,7 +269,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                                                     )}
 
                                                     {!isUserRegistered && isEventFull && (
-                                                        <p className="text-center text-gray-500 text-sm">
+                                                        <p className="text-center text-muted-foreground text-sm">
                                                             Cet événement est complet
                                                         </p>
                                                     )}
@@ -297,7 +297,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                         </div>
 
                         {event.participants && event.participants.length > 0 && (
-                            <div className="p-6 bg-white rounded-lg shadow">
+                            <div className="p-6 bg-card rounded-lg shadow border border-border">
                                 <h3 className="font-semibold mb-4">Liste des participants</h3>
                                 <div className="space-y-3">
                                     {event.participants.map((participant, index) => (
@@ -307,7 +307,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                                             </Avatar>
                                             <div>
                                                 <p className="font-medium">{participant.firstname} {participant.lastname}</p>
-                                                <p className="text-sm text-gray-500">{participant.email}</p>
+                                                <p className="text-sm text-muted-foreground">{participant.email}</p>
                                             </div>
                                         </div>
                                     ))}

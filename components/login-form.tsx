@@ -2,8 +2,37 @@
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { useTheme } from "@/components/theme-provider"
+import { useState, useEffect } from "react"
 
 export function LoginForm() {
+  const { theme } = useTheme()
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!mounted) return
+
+    // Détecter le thème réel qui s'affiche
+    if (theme === 'system') {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+      setResolvedTheme(mediaQuery.matches ? 'dark' : 'light')
+
+      const handleChange = (e: MediaQueryListEvent) => {
+        setResolvedTheme(e.matches ? 'dark' : 'light')
+      }
+
+      mediaQuery.addEventListener('change', handleChange)
+      return () => mediaQuery.removeEventListener('change', handleChange)
+    } else {
+      setResolvedTheme(theme as 'light' | 'dark')
+    }
+  }, [theme, mounted])
+
   const handleLoginRedirect = () => {
     const urlParams = new URLSearchParams(window.location.search);
     const redirectUrl = urlParams.get('redirectUrl');
@@ -15,7 +44,13 @@ export function LoginForm() {
 
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center bg-background">
-      <Image src="/01.png" alt="Logo Programisto" width={240} height={80} className="mb-8" />
+      <Image
+        src={mounted && resolvedTheme === 'dark' ? "/02.png" : "/01.png"}
+        alt="Logo Programisto"
+        width={240}
+        height={80}
+        className="mb-8"
+      />
       <Card className="flex w-full max-w-3xl h-[338px] p-0 shadow-lg">
         <div className="flex-1 flex flex-col justify-center p-12">
           <div className="space-y-6">
