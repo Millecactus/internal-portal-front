@@ -70,10 +70,10 @@ export function WeekGrid({
   return (
     <div className="overflow-x-auto">
       <div className="min-w-[1200px]">
-        <table className="w-full border-collapse table-fixed">
+        <table className="w-full border-collapse table-fixed border border-border/50 rounded-lg">
           <thead>
             <tr>
-              <th className="p-4 text-left font-medium text-gray-500 w-1/12"></th>
+              <th className="p-4 text-left font-medium text-muted-foreground w-1/12"></th>
               {days.map((day) => (
                 <th
                   key={day.toISOString()}
@@ -84,14 +84,14 @@ export function WeekGrid({
                   onClick={() => onDateSelect(day)}
                 >
                   <div>{format(day, 'EEE', { locale: fr }).charAt(0).toUpperCase() + format(day, 'EEE', { locale: fr }).slice(1)}</div>
-                  <div className={cn("text-sm text-gray-500", formatDate(selectedDate) === formatDate(day) && "text-white")}>{format(day, 'd MMM', { locale: fr })}</div>
+                  <div className={cn("text-sm text-muted-foreground", formatDate(selectedDate) === formatDate(day) && "text-white")}>{format(day, 'd MMM', { locale: fr })}</div>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {['Matin', 'Après-midi'].map((period) => (
-              <tr key={period} className={cn("border-t", period === 'Après-midi' && "bg-gray-100")}>
+              <tr key={period} className={cn("border-t border-border/50", period === 'Après-midi' && "bg-muted")}>
                 <td className="p-4 w-1/12 font-medium flex items-center">
                   {period === 'Matin' ? <span className="inline-block h-6 w-6 mr-2">☀️</span> : <span className="inline-block h-6 w-6 mr-2">🌙</span>}
                   {period}
@@ -100,7 +100,7 @@ export function WeekGrid({
                   const dayKey = day.toISOString();
 
                   return (
-                    <td key={`${dayKey}-${period}`} className="p-4 border-l relative w-1/6 sm:w-1/3">
+                    <td key={`${dayKey}-${period}`} className="p-4 border-l border-border/50 relative w-1/6 sm:w-1/3">
                       <Accordion type="single" collapsible className="w-full" defaultValue="office">
                         {(['office', 'remote', 'client', 'school', 'away'] as PresenceType[]).map((type) => (
                           <AccordionItem key={type} value={type}>
@@ -112,7 +112,7 @@ export function WeekGrid({
                                 {type === 'school' && <GraduationCap className="h-4 w-4" />}
                                 {type === 'away' && <DoorOpen className="h-4 w-4" />}
                                 <span className="ml-2 capitalize">{translateType(type)}</span>
-                                <span className="ml-1 text-xs text-gray-500">({getUserNames(day, type, period).length})</span>
+                                <span className="ml-1 text-xs text-muted-foreground">({getUserNames(day, type, period).length})</span>
                                 {getUserNames(day, type, period).includes(currentUserName) && (
                                   <span className="ml-2 h-2 w-2 bg-yellow-500 rounded-full"></span>
                                 )}
@@ -131,7 +131,7 @@ export function WeekGrid({
                                     </React.Fragment>
                                   ))}
                                 </div>
-                                <div className="absolute inset-0 bg-gray-500 opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                                <div className="absolute inset-0 bg-muted-foreground opacity-0 group-hover:opacity-10 transition-opacity"></div>
                                 <Button
                                   variant="secondary"
                                   size="icon"

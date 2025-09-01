@@ -18,7 +18,7 @@ export function WeekSelector({ weeks, selectedWeekIndex, onWeekChange }: WeekSel
   };
 
   return (
-    <div className="flex items-center justify-between px-4 py-2 bg-black text-white rounded-lg">
+    <div className="flex items-center justify-between px-3 py-1 bg-card text-card-foreground rounded-lg border">
       <Button
         variant="ghost"
         size="icon"

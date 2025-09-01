@@ -113,14 +113,14 @@ export default function Page() {
                         </BreadcrumbList>
                     </Breadcrumb>
                 </header>
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
 
                     <div className="grid grid-cols-1 gap-4">
-                        <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2 w-full">
+                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2 w-full">
                             <Star className="h-10 w-10 text-yellow-500" />
                             <div className="flex-1">
                                 <p className="text-lg font-bold">Niveau {level}</p>
-                                <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                                <div className="w-full bg-muted rounded-full h-2.5 mt-2">
                                     <div
                                         className="bg-primary h-2.5 rounded-full"
                                         style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
@@ -131,7 +131,7 @@ export default function Page() {
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                             <CheckCircle className="h-10 w-10 text-green-500" />
                             <div>
                                 <h3 className="text-sm font-medium">Quêtes complétées</h3>
@@ -139,7 +139,7 @@ export default function Page() {
                             </div>
 
                         </div>
-                        <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                             <Award className="h-10 w-10 text-blue-500" />
                             <div>
                                 <h3 className="text-sm font-medium">Badges</h3>
@@ -149,7 +149,7 @@ export default function Page() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                             <h3 className="text-sm font-medium">Quêtes complétées</h3>
                             <ul className="list-disc pl-5">
                                 {userData?.completedQuests.map((completedQuest, index) => (
@@ -159,11 +159,11 @@ export default function Page() {
                                 ))}
                             </ul>
                         </div>
-                        <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                             <h3 className="text-sm font-medium">Badges obtenus</h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 {userData?.badges.map((badge, index) => (
-                                    <div key={index} className="flex items-center gap-2 p-2 bg-gray-100 rounded-lg">
+                                    <div key={index} className="flex items-center gap-2 p-2 bg-muted rounded-lg">
                                         <Image
                                             src={badge.badge.imageUrl || "/badge.png"}
                                             alt={badge.badge.name}
@@ -182,11 +182,11 @@ export default function Page() {
                         </div>
                     </div>
 
-                    <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                         <h3 className="text-sm font-medium">Quêtes disponibles</h3>
                         <div className="space-y-2">
                             {availableQuests.map((quest, index) => (
-                                <div key={index} className="p-4 bg-gray-100 rounded-lg shadow">
+                                <div key={index} className="p-4 bg-muted rounded-lg shadow">
                                     <h4 className="text-md font-semibold">{quest.name}</h4>
                                     <p className="text-sm">{quest.description}</p>
                                     <p className="text-sm font-bold">XP: {quest.xpReward}</p>

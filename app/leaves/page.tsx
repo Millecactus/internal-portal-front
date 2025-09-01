@@ -269,8 +269,8 @@ export default function LeavesPage() {
                         </BreadcrumbList>
                     </Breadcrumb>
                 </header>
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
-                    <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-4">
+                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
+                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                         <div className="flex justify-between items-center">
                             <h1 className="text-2xl font-bold">Gestion des absences</h1>
                             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

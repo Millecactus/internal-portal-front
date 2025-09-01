@@ -194,9 +194,9 @@ export default function Page() {
               </BreadcrumbList>
             </Breadcrumb>
           </header>
-          <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+          <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
             {profileData && (
-              <div className="p-4 bg-white rounded-lg shadow mb-4 flex items-center gap-4">
+              <div className="p-4 bg-card rounded-lg shadow mb-4 flex items-center gap-4">
                 <Image
                   src="/avatar.png"
                   alt="Photo de profil"
@@ -218,11 +218,11 @@ export default function Page() {
               </div>
             )}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                 <Star className="h-10 w-10 text-yellow-500" />
                 <div className="flex-1">
                   <p className="text-lg font-bold">Niveau {level}</p>
-                  <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                  <div className="w-full bg-muted rounded-full h-2.5 mt-2">
                     <div
                       className="bg-primary h-2.5 rounded-full"
                       style={{
@@ -237,21 +237,21 @@ export default function Page() {
                   </p>
                 </div>
               </div>
-              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                 <CheckCircle className="h-10 w-10 text-green-500" />
                 <div>
                   <h3 className="text-sm font-medium">Quêtes complétées</h3>
                   <p className="text-lg font-bold">{completedQuestsCount}</p>
                 </div>
               </div>
-              <div className="p-4 bg-white rounded-lg shadow flex items-center gap-2">
+              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                 <Award className="h-10 w-10 text-blue-500" />
                 <div>
                   <h3 className="text-sm font-medium">Badges</h3>
                   <p className="text-lg font-bold">{badgesCount}</p>
                 </div>
               </div>
-              <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+              <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                 <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
                 <ul className="list-disc pl-5">
                   {peopleAtOfficeToday.length > 0 ? (
@@ -274,7 +274,7 @@ export default function Page() {
                   </a>
                 </div>
               </div>
-              <div className="p-4 bg-white rounded-lg shadow flex justify-center items-center">
+              <div className="p-4 bg-card rounded-lg shadow flex justify-center items-center">
                 <div className="flex flex-col items-center">
                   <h3 className="text-sm font-medium mb-2">
                     Rejoindre notre serveur Discord
@@ -288,17 +288,17 @@ export default function Page() {
                   ></iframe>
                 </div>
               </div>
-              <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-2">
+              <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                 <h3 className="text-sm font-medium">Prochains évènements</h3>
                 <div className="space-y-2">
                   {events.map((event) => (
                     <Link
                       href={`/events/${event._id}`}
                       key={event._id}
-                      className="block hover:bg-gray-50 transition-colors"
+                      className="block hover:bg-accent transition-colors"
                     >
-                      <div className="p-2 bg-gray-100 rounded-lg flex items-center gap-4">
-                        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-white">
+                      <div className="p-2 bg-muted rounded-lg flex items-center gap-4">
+                        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-card">
                           <Image
                             src={event.imageUrl || "/event.png"}
                             alt={event.name}
@@ -308,7 +308,7 @@ export default function Page() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="text-md font-bold truncate">{event.name}</h4>
-                          <p className="text-sm text-gray-600">{new Date(event.date).toLocaleDateString('fr-FR', {
+                          <p className="text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('fr-FR', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric',
@@ -316,10 +316,10 @@ export default function Page() {
                             minute: '2-digit'
                           })}</p>
                           {event.location && (
-                            <p className="text-sm text-gray-600 truncate">{event.location}</p>
+                            <p className="text-sm text-muted-foreground truncate">{event.location}</p>
                           )}
                           {event.maxParticipants && (
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-muted-foreground">
                               {event.registeredUsers.length} / {event.maxParticipants} participants
                             </p>
                           )}
@@ -328,8 +328,8 @@ export default function Page() {
                     </Link>
                   ))}
                   {events.length === 0 && (
-                    <div className="p-2 bg-gray-100 rounded-lg">
-                      <p className="text-sm text-gray-600">Aucun événement à venir</p>
+                    <div className="p-2 bg-muted rounded-lg">
+                      <p className="text-sm text-muted-foreground">Aucun événement à venir</p>
                     </div>
                   )}
                 </div>
