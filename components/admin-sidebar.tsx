@@ -19,6 +19,7 @@ import {
 
 import { NavUser } from "@/components/nav-user"
 import { getUser } from "@/lib/utils"
+import { ThemeProvider } from "@/components/theme-provider"
 
 // Interfaces pour le typage
 interface NavigationItem {
@@ -182,6 +183,14 @@ const userAccess = {
 }
 
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+    return (
+        <ThemeProvider defaultTheme="system" storageKey="admin-theme">
+            <AdminSidebarContent {...props} />
+        </ThemeProvider>
+    )
+}
+
+function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname()
     const [activeItem, setActiveItem] = React.useState<NavigationElement>(() => {
         const allItems = navigationGroups.flatMap(group =>
@@ -391,6 +400,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
+
                 <NavUser user={user} />
             </SidebarFooter>
         </Sidebar>

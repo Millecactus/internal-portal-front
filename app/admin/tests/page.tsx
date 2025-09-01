@@ -81,7 +81,7 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_COLORS: Record<string, string> = {
     draft: "bg-orange-100 text-orange-700",
     published: "bg-green-100 text-green-700",
-    archived: "bg-gray-100 text-gray-700",
+    archived: "bg-muted text-muted-foreground",
 };
 
 const SORT_OPTIONS = [
@@ -353,7 +353,7 @@ export default function TestsPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <CardTitle>Tests techniques</CardTitle>
@@ -390,7 +390,7 @@ export default function TestsPage() {
                                                 <label className="block mb-1 font-medium">Métier ciblé</label>
                                                 <div className="flex flex-wrap gap-2 mb-2 items-center">
                                                     <select
-                                                        className="border rounded px-2 py-1 w-40"
+                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                         value={form.targetJob}
                                                         onChange={e => setForm(f => ({ ...f, targetJob: e.target.value }))}
                                                         required
@@ -400,9 +400,9 @@ export default function TestsPage() {
                                                             <option key={job._id} value={job.name}>{job.name}</option>
                                                         ))}
                                                     </select>
-                                                    <span className="text-gray-400">ou</span>
+                                                    <span className="text-muted-foreground">ou</span>
                                                     <input
-                                                        className="border rounded px-2 py-1 w-40"
+                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                         placeholder="Nouveau métier"
                                                         value={newJobName}
                                                         onChange={e => setNewJobName(e.target.value)}
@@ -432,7 +432,7 @@ export default function TestsPage() {
                                             <div>
                                                 <label className="block mb-1 font-medium">Niveau</label>
                                                 <select
-                                                    className="w-full border rounded px-3 py-2"
+                                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                     value={form.seniorityLevel}
                                                     onChange={e => setForm(f => ({ ...f, seniorityLevel: e.target.value }))}
                                                     required
@@ -445,7 +445,7 @@ export default function TestsPage() {
                                             <div>
                                                 <label className="block mb-1 font-medium">État</label>
                                                 <select
-                                                    className="w-full border rounded px-3 py-2"
+                                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                     value={form.state || 'draft'}
                                                     onChange={e => setForm(f => ({ ...f, state: e.target.value }))}
                                                     required
@@ -459,7 +459,7 @@ export default function TestsPage() {
                                                 <label className="block mb-1 font-medium">Catégories</label>
                                                 <div className="flex flex-wrap gap-2 mb-2 items-center">
                                                     <select
-                                                        className="border rounded px-2 py-1 w-40"
+                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                         value={newCategoryName}
                                                         onChange={e => setNewCategoryName(e.target.value)}
                                                     >
@@ -468,15 +468,15 @@ export default function TestsPage() {
                                                             <option key={cat._id} value={cat.name}>{cat.name}</option>
                                                         ))}
                                                     </select>
-                                                    <span className="text-gray-400">ou</span>
+                                                    <span className="text-muted-foreground">ou</span>
                                                     <input
-                                                        className="border rounded px-2 py-1 w-40"
+                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                         placeholder="Nouvelle catégorie"
                                                         value={newCategoryName}
                                                         onChange={e => setNewCategoryName(e.target.value)}
                                                     />
                                                     <select
-                                                        className="border rounded px-2 py-1 w-32"
+                                                        className="flex h-9 w-32 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                                         value={newCategoryLevel}
                                                         onChange={e => setNewCategoryLevel(e.target.value)}
                                                     >
@@ -511,9 +511,9 @@ export default function TestsPage() {
                                                 </div>
                                                 <ul className="mb-2">
                                                     {selectedCategories.map((cat, idx) => (
-                                                        <li key={cat.name + cat.expertiseLevel} className="flex items-center gap-2">
+                                                        <li key={`${cat.name}-${cat.expertiseLevel}-${idx}`} className="flex items-center gap-2">
                                                             <span className="font-medium">{cat.name}</span>
-                                                            <span className="text-xs text-gray-500">({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label})</span>
+                                                            <span className="text-xs text-muted-foreground">({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label})</span>
                                                             <Button type="button" size="sm" variant="outline" onClick={() => setSelectedCategories(selectedCategories.filter((_, i) => i !== idx))}>Supprimer</Button>
                                                         </li>
                                                     ))}
@@ -606,7 +606,7 @@ export default function TestsPage() {
                                                         <TableCell className="px-4 py-3">{test.questions?.length ?? 0}</TableCell>
                                                         <TableCell className="px-4 py-3">{date}</TableCell>
                                                         <TableCell className="px-4 py-3">
-                                                            <span className={`px-2 py-1 rounded text-xs font-semibold ${STATUS_COLORS[test.state] || "bg-gray-100 text-gray-700"}`}>
+                                                            <span className={`px-2 py-1 rounded text-xs font-semibold ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
                                                                 {STATUS_LABELS[test.state] || test.state}
                                                             </span>
                                                         </TableCell>

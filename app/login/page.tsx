@@ -1,6 +1,7 @@
 "use client"
 import { LoginForm } from "@/components/login-form"
 import { checkUserAuthentication } from "@/lib/api-request-utils";
+import { ThemeProvider } from "@/components/theme-provider";
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation'; // Utilisation de 'next/navigation' au lieu de 'next/router'
@@ -56,5 +57,9 @@ export default function Page() {
     }
   }, [router]);
 
-  return <LoginForm />;
+  return (
+    <ThemeProvider defaultTheme="system" storageKey="login-theme">
+      <LoginForm />
+    </ThemeProvider>
+  );
 }

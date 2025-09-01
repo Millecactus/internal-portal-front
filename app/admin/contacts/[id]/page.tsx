@@ -262,7 +262,7 @@ export default function ContactPage({ params }: ContactPageProps) {
                                 </BreadcrumbList>
                             </Breadcrumb>
                         </header>
-                        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                        <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Chargement...</CardTitle>
@@ -302,14 +302,14 @@ export default function ContactPage({ params }: ContactPageProps) {
                         </Breadcrumb>
                     </header>
 
-                    <div className="flex flex-1 gap-4 p-4 bg-gray-50 min-h-[calc(100vh-65px)] overflow-y-auto">
+                    <div className="flex flex-1 gap-4 p-4 bg-background min-h-[calc(100vh-65px)] overflow-y-auto">
                         {/* Colonne de gauche - Informations du contact */}
                         <div className="w-1/4 space-y-4">
                             <Card>
                                 <CardHeader className="pb-2">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
-                                            <UserCircle2 className="h-12 w-12 text-gray-400" />
+                                            <UserCircle2 className="h-12 w-12 text-muted-foreground" />
                                             <div>
                                                 <CardTitle className="text-xl">
                                                     {contact.firstname} {contact.lastname}
@@ -423,9 +423,9 @@ export default function ContactPage({ params }: ContactPageProps) {
                                 <CardContent>
                                     <div className="space-y-4 pt-2">
                                         <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Email</p>
+                                            <p className="text-sm font-medium text-muted-foreground">Email</p>
                                             <div className="flex items-center gap-2">
-                                                <Mail className="h-4 w-4 text-gray-500" />
+                                                <Mail className="h-4 w-4 text-muted-foreground" />
                                                 <a href={`mailto:${contact.email}`} className="text-blue-600 hover:underline">
                                                     {contact.email}
                                                 </a>
@@ -433,9 +433,9 @@ export default function ContactPage({ params }: ContactPageProps) {
                                         </div>
                                         {contact.phone && (
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Téléphone</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
                                                 <div className="flex items-center gap-2">
-                                                    <Phone className="h-4 w-4 text-gray-500" />
+                                                    <Phone className="h-4 w-4 text-muted-foreground" />
                                                     <a href={`tel:${contact.phone}`} className="text-blue-600 hover:underline">
                                                         {contact.phone}
                                                     </a>
@@ -444,18 +444,18 @@ export default function ContactPage({ params }: ContactPageProps) {
                                         )}
                                         {contact.city && (
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Ville</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Ville</p>
                                                 <div className="flex items-center gap-2">
-                                                    <MapPin className="h-4 w-4 text-gray-500" />
+                                                    <MapPin className="h-4 w-4 text-muted-foreground" />
                                                     <span>{contact.city}</span>
                                                 </div>
                                             </div>
                                         )}
                                         {contact.linkedin && (
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Profil LinkedIn</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Profil LinkedIn</p>
                                                 <div className="flex items-center gap-2">
-                                                    <ExternalLink className="h-4 w-4 text-gray-500" />
+                                                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
                                                     <a href={contact.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                                                         Voir le profil
                                                     </a>
@@ -464,16 +464,16 @@ export default function ContactPage({ params }: ContactPageProps) {
                                         )}
                                         <Separator className="my-2" />
                                         <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Date de création</p>
+                                            <p className="text-sm font-medium text-muted-foreground">Date de création</p>
                                             <div className="flex items-center gap-2 text-sm">
-                                                <Calendar className="h-4 w-4 text-gray-500" />
+                                                <Calendar className="h-4 w-4 text-muted-foreground" />
                                                 <span>{new Date(contact.createdAt).toLocaleDateString()}</span>
                                             </div>
                                         </div>
                                         <div className="space-y-1">
-                                            <p className="text-sm font-medium text-gray-500">Dernière modification</p>
+                                            <p className="text-sm font-medium text-muted-foreground">Dernière modification</p>
                                             <div className="flex items-center gap-2 text-sm">
-                                                <Calendar className="h-4 w-4 text-gray-500" />
+                                                <Calendar className="h-4 w-4 text-muted-foreground" />
                                                 <span>{new Date(contact.updatedAt).toLocaleDateString()}</span>
                                             </div>
                                         </div>
@@ -568,9 +568,9 @@ export default function ContactPage({ params }: ContactPageProps) {
                                     <CardContent>
                                         <div className="space-y-4">
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Niveau d'expérience</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Niveau d'expérience</p>
                                                 <div className="flex items-center gap-2">
-                                                    <Briefcase className="h-4 w-4 text-gray-500" />
+                                                    <Briefcase className="h-4 w-4 text-muted-foreground" />
                                                     <span>
                                                         {contact.candidate.experienceLevel === 'JUNIOR' ? 'Junior' :
                                                             contact.candidate.experienceLevel === 'CONFIRMED' ? 'Confirmé' : 'Senior'}
@@ -579,20 +579,20 @@ export default function ContactPage({ params }: ContactPageProps) {
                                             </div>
 
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Années d'expérience</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Années d'expérience</p>
                                                 <div className="flex items-center gap-2">
-                                                    <Calendar className="h-4 w-4 text-gray-500" />
+                                                    <Calendar className="h-4 w-4 text-muted-foreground" />
                                                     <span>{contact.candidate.yearsOfExperience} ans</span>
                                                 </div>
                                             </div>
 
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Compétences</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Compétences</p>
                                                 <div className="flex flex-wrap gap-2">
                                                     {contact.candidate.skills.map((skill, index) => (
                                                         <span
                                                             key={index}
-                                                            className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700"
+                                                            className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary"
                                                         >
                                                             {skill}
                                                         </span>
@@ -603,9 +603,9 @@ export default function ContactPage({ params }: ContactPageProps) {
                                             <Separator className="my-2" />
 
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-gray-500">Date d'inscription</p>
+                                                <p className="text-sm font-medium text-muted-foreground">Date d'inscription</p>
                                                 <div className="flex items-center gap-2 text-sm">
-                                                    <Calendar className="h-4 w-4 text-gray-500" />
+                                                    <Calendar className="h-4 w-4 text-muted-foreground" />
                                                     <span>{new Date(contact.candidate.createdAt).toLocaleDateString()}</span>
                                                 </div>
                                             </div>
@@ -677,22 +677,22 @@ export default function ContactPage({ params }: ContactPageProps) {
                                         </div>
                                         <TabsContent value="all" className="py-4">
                                             {contact.notes.length === 0 ? (
-                                                <div className="text-sm text-gray-500 text-center py-8">
+                                                <div className="text-sm text-muted-foreground text-center py-8">
                                                     Aucune communication pour le moment
                                                 </div>
                                             ) : (
                                                 <div className="space-y-4">
                                                     {contact.notes.map((note) => (
-                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
-                                                            <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
+                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-card rounded-lg border border-border">
+                                                            <MessageSquare className="h-5 w-5 text-muted-foreground mt-1" />
                                                             <div className="flex-1">
                                                                 <div className="flex items-center justify-between gap-2 mb-2">
                                                                     <div>
                                                                         <span className="font-medium text-sm">
                                                                             {note.createdBy.firstname} {note.createdBy.lastname}
                                                                         </span>
-                                                                        <span className="text-xs text-gray-500 ml-2">•</span>
-                                                                        <span className="text-xs text-gray-500 ml-2">
+                                                                        <span className="text-xs text-muted-foreground ml-2">•</span>
+                                                                        <span className="text-xs text-muted-foreground ml-2">
                                                                             {new Date(note.createdAt).toLocaleString('fr-FR', {
                                                                                 dateStyle: 'long',
                                                                                 timeStyle: 'short'
@@ -730,21 +730,21 @@ export default function ContactPage({ params }: ContactPageProps) {
                                         </TabsContent>
                                         <TabsContent value="notes" className="py-4">
                                             {contact.notes.length === 0 ? (
-                                                <div className="text-sm text-gray-500 text-center py-8">
+                                                <div className="text-sm text-muted-foreground text-center py-8">
                                                     Aucune note pour le moment
                                                 </div>
                                             ) : (
                                                 <div className="space-y-4">
                                                     {contact.notes.map((note) => (
-                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-white rounded-lg border">
-                                                            <MessageSquare className="h-5 w-5 text-gray-500 mt-1" />
+                                                        <div key={note._id} className="flex items-start gap-4 p-4 bg-card rounded-lg border border-border">
+                                                            <MessageSquare className="h-5 w-5 text-muted-foreground mt-1" />
                                                             <div className="flex-1">
                                                                 <div className="flex items-center gap-2 mb-2">
                                                                     <span className="font-medium text-sm">
                                                                         {note.createdBy.firstname} {note.createdBy.lastname}
                                                                     </span>
-                                                                    <span className="text-xs text-gray-500">•</span>
-                                                                    <span className="text-xs text-gray-500">
+                                                                    <span className="text-xs text-muted-foreground">•</span>
+                                                                    <span className="text-xs text-muted-foreground">
                                                                         {new Date(note.createdAt).toLocaleString('fr-FR', {
                                                                             dateStyle: 'long',
                                                                             timeStyle: 'short'
@@ -759,7 +759,7 @@ export default function ContactPage({ params }: ContactPageProps) {
                                             )}
                                         </TabsContent>
                                         <TabsContent value="emails" className="py-4">
-                                            <div className="text-sm text-gray-500 text-center py-8">
+                                            <div className="text-sm text-muted-foreground text-center py-8">
                                                 Aucun email pour le moment
                                             </div>
                                         </TabsContent>
@@ -778,7 +778,7 @@ export default function ContactPage({ params }: ContactPageProps) {
                                     <CardContent>
                                         <div className="space-y-4">
                                             {contact.candidate.applications.map((application) => (
-                                                <div key={application._id} className="flex flex-col space-y-2 p-4 rounded-lg border bg-white shadow-sm">
+                                                <div key={application._id} className="flex flex-col space-y-2 p-4 rounded-lg border bg-card shadow-sm">
                                                     <div className="flex items-start justify-between gap-4">
                                                         <div className="flex-1">
                                                             <div className="font-medium">

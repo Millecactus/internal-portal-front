@@ -615,7 +615,7 @@ export default function TestDetailsPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <CardTitle>{test.title}</CardTitle>
@@ -644,7 +644,7 @@ export default function TestDetailsPage() {
                                             <div>
                                                 <dt className="text-sm font-medium text-gray-500">État</dt>
                                                 <dd className="mt-1">
-                                                    <span className={`px-2 py-1 text-xs font-semibold rounded ${STATUS_COLORS[test.state] || "bg-gray-100 text-gray-700"}`}>
+                                                    <span className={`px-2 py-1 text-xs font-semibold rounded ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
                                                         {STATUS_LABELS[test.state] || test.state}
                                                     </span>
                                                 </dd>
@@ -672,7 +672,7 @@ export default function TestDetailsPage() {
                                                     return (
                                                         <li key={cat.categoryId} className="flex items-center gap-2 text-sm">
                                                             <span className="font-medium">{category?.name || "Catégorie inconnue"}</span>
-                                                            <span className="text-gray-500">
+                                                            <span className="text-muted-foreground">
                                                                 ({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label || cat.expertiseLevel})
                                                             </span>
                                                         </li>
@@ -680,7 +680,7 @@ export default function TestDetailsPage() {
                                                 })}
                                             </ul>
                                         ) : (
-                                            <p className="text-sm text-gray-500">Aucune catégorie associée</p>
+                                            <p className="text-sm text-muted-foreground">Aucune catégorie associée</p>
                                         )}
                                     </div>
                                 </div>
@@ -744,7 +744,7 @@ export default function TestDetailsPage() {
                                         </DropdownMenu>
                                     </div>
                                 </div>
-                                <div className="bg-white rounded-lg shadow border">
+                                <div className="bg-card rounded-lg shadow border border-border">
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
@@ -787,7 +787,7 @@ export default function TestDetailsPage() {
                                                             {candidate.score !== undefined && candidate.maxScore !== undefined ? (
                                                                 <>
                                                                     {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
-                                                                    <span className="text-xs text-gray-500"> ({candidate.score} sur {candidate.maxScore})</span>
+                                                                    <span className="text-xs text-muted-foreground"> ({candidate.score} sur {candidate.maxScore})</span>
                                                                 </>
                                                             ) : "-"}
                                                         </TableCell>
@@ -876,18 +876,18 @@ export default function TestDetailsPage() {
                             <div className="p-6">
                                 {test.questions && test.questions.length > 0 && questions.length > 0 ? (
                                     <div className="overflow-x-auto">
-                                        <table className="min-w-full divide-y divide-gray-200">
+                                        <table className="min-w-full divide-y divide-border">
                                             <thead>
                                                 <tr>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Énoncé</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Type</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Score max</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-gray-700">Temps imparti (s)</th>
-                                                    <th className="px-4 py-2 text-center text-xs font-bold text-gray-700">Ordre</th>
-                                                    <th className="px-4 py-2 text-right text-xs font-bold text-gray-700">Actions</th>
+                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Énoncé</th>
+                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Type</th>
+                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Score max</th>
+                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Temps imparti (s)</th>
+                                                    <th className="px-4 py-2 text-center text-xs font-bold text-muted-foreground">Ordre</th>
+                                                    <th className="px-4 py-2 text-right text-xs font-bold text-muted-foreground">Actions</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="bg-white divide-y divide-gray-200">
+                                            <tbody className="bg-card divide-y divide-border">
                                                 {test.questions.map((q: any, idx: number) => {
                                                     const question = questions.find(qq => qq._id === q.questionId);
                                                     return question ? (
@@ -952,7 +952,7 @@ export default function TestDetailsPage() {
                             <div>
                                 <label className="block mb-1 font-medium">Type de question</label>
                                 <select
-                                    className="w-full border rounded px-3 py-2"
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                     value={questionForm.questionType}
                                     onChange={e => {
                                         const newType = e.target.value;
@@ -972,7 +972,7 @@ export default function TestDetailsPage() {
                                 <div>
                                     <label className="block mb-1 font-medium">Type d'entrée</label>
                                     <select
-                                        className="w-full border rounded px-3 py-2"
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                         value={questionForm.textType}
                                         onChange={e => setQuestionForm(f => ({ ...f, textType: e.target.value }))}
                                     >
@@ -983,8 +983,7 @@ export default function TestDetailsPage() {
                             )}
                             <div>
                                 <label className="block mb-1 font-medium">Énoncé</label>
-                                <input
-                                    className="w-full border rounded px-3 py-2"
+                                <Input
                                     value={questionForm.instruction}
                                     onChange={e => setQuestionForm(f => ({ ...f, instruction: e.target.value }))}
                                     required
@@ -993,9 +992,8 @@ export default function TestDetailsPage() {
                             <div className="flex gap-2">
                                 <div className="flex-1">
                                     <label className="block mb-1 font-medium">Score max</label>
-                                    <input
+                                    <Input
                                         type="number"
-                                        className="w-full border rounded px-3 py-2"
                                         value={questionForm.maxScore}
                                         onChange={e => setQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
                                         min={1}
@@ -1004,9 +1002,8 @@ export default function TestDetailsPage() {
                                 </div>
                                 <div className="flex-1">
                                     <label className="block mb-1 font-medium">Temps (secondes)</label>
-                                    <input
+                                    <Input
                                         type="number"
-                                        className="w-full border rounded px-3 py-2"
                                         value={questionForm.time}
                                         onChange={e => setQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
                                         min={1}
@@ -1019,8 +1016,8 @@ export default function TestDetailsPage() {
                                     <label className="block mb-1 font-medium">Choix possibles</label>
                                     {questionForm.possibleResponses.map((resp, idx) => (
                                         <div key={idx} className="flex gap-2 mb-2 items-center">
-                                            <input
-                                                className="flex-1 border rounded px-2 py-1"
+                                            <Input
+                                                className="flex-1"
                                                 placeholder={`Choix ${idx + 1}`}
                                                 value={resp.possibleResponse}
                                                 onChange={e => setQuestionForm(f => {
@@ -1066,7 +1063,7 @@ export default function TestDetailsPage() {
                             <div>
                                 <label className="block mb-1 font-medium">Type de question</label>
                                 <select
-                                    className="w-full border rounded px-3 py-2"
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                     value={addQuestionForm.questionType}
                                     onChange={e => {
                                         const newType = e.target.value;
@@ -1086,7 +1083,7 @@ export default function TestDetailsPage() {
                                 <div>
                                     <label className="block mb-1 font-medium">Type d'entrée</label>
                                     <select
-                                        className="w-full border rounded px-3 py-2"
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                         value={addQuestionForm.textType}
                                         onChange={e => setAddQuestionForm(f => ({ ...f, textType: e.target.value }))}
                                     >
@@ -1097,8 +1094,7 @@ export default function TestDetailsPage() {
                             )}
                             <div>
                                 <label className="block mb-1 font-medium">Énoncé</label>
-                                <input
-                                    className="w-full border rounded px-3 py-2"
+                                <Input
                                     value={addQuestionForm.instruction}
                                     onChange={e => setAddQuestionForm(f => ({ ...f, instruction: e.target.value }))}
                                     required
@@ -1107,9 +1103,8 @@ export default function TestDetailsPage() {
                             <div className="flex gap-2">
                                 <div className="flex-1">
                                     <label className="block mb-1 font-medium">Score max</label>
-                                    <input
+                                    <Input
                                         type="number"
-                                        className="w-full border rounded px-3 py-2"
                                         value={addQuestionForm.maxScore}
                                         onChange={e => setAddQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
                                         min={1}
@@ -1118,9 +1113,8 @@ export default function TestDetailsPage() {
                                 </div>
                                 <div className="flex-1">
                                     <label className="block mb-1 font-medium">Temps (secondes)</label>
-                                    <input
+                                    <Input
                                         type="number"
-                                        className="w-full border rounded px-3 py-2"
                                         value={addQuestionForm.time}
                                         onChange={e => setAddQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
                                         min={1}
@@ -1133,8 +1127,8 @@ export default function TestDetailsPage() {
                                     <label className="block mb-1 font-medium">Choix possibles</label>
                                     {addQuestionForm.possibleResponses.map((resp, idx) => (
                                         <div key={idx} className="flex gap-2 mb-2 items-center">
-                                            <input
-                                                className="flex-1 border rounded px-2 py-1"
+                                            <Input
+                                                className="flex-1"
                                                 placeholder={`Choix ${idx + 1}`}
                                                 value={resp.possibleResponse}
                                                 onChange={e => setAddQuestionForm(f => {
@@ -1179,9 +1173,8 @@ export default function TestDetailsPage() {
                         <form className="space-y-4" onSubmit={handleGenerateQuestions}>
                             <div>
                                 <label className="block mb-1 font-medium">Nombre de questions à générer</label>
-                                <input
+                                <Input
                                     type="number"
-                                    className="w-full border rounded px-3 py-2"
                                     min={1}
                                     value={generateForm.numberOfQuestions}
                                     onChange={e => setGenerateForm(f => ({ ...f, numberOfQuestions: Number(e.target.value) }))}
@@ -1191,7 +1184,7 @@ export default function TestDetailsPage() {
                             <div>
                                 <label className="block mb-1 font-medium">Catégorie</label>
                                 <select
-                                    className="w-full border rounded px-3 py-2"
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                     value={generateForm.category}
                                     onChange={e => setGenerateForm(f => ({ ...f, category: e.target.value }))}
                                 >
@@ -1247,7 +1240,7 @@ export default function TestDetailsPage() {
                                                 {candidatesList.map(candidate => (
                                                     <div
                                                         key={candidate._id}
-                                                        className={`p-2 cursor-pointer hover:bg-gray-50 ${selectedCandidate?._id === candidate._id ? "bg-gray-100" : ""
+                                                        className={`p-2 cursor-pointer hover:bg-accent ${selectedCandidate?._id === candidate._id ? "bg-accent" : ""
                                                             }`}
                                                         onClick={() => setSelectedCandidate(candidate)}
                                                     >

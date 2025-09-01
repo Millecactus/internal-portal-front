@@ -46,8 +46,8 @@ export default function AdminPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
-                        <div className="p-4 bg-white rounded-lg shadow flex flex-col gap-4">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                             <div className="flex justify-between items-center">
                                 <h1 className="text-3xl font-bold">Tableau de bord Admin</h1>
                                 <p className="text-muted-foreground">

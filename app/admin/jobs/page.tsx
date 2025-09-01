@@ -296,7 +296,7 @@ export default function AdminJobsPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <CardTitle>Gestion des offres d'emploi</CardTitle>
@@ -326,7 +326,7 @@ export default function AdminJobsPage() {
                                             </div>
                                             <div className="space-y-2">
                                                 <Label htmlFor="description">Description</Label>
-                                                <div className="border rounded-md overflow-hidden">
+                                                <div className="border border-border rounded-md overflow-hidden">
                                                     <Editor
                                                         height="400px"
                                                         language="html"
@@ -620,7 +620,7 @@ export default function AdminJobsPage() {
                                                                     </div>
                                                                     <div className="space-y-2">
                                                                         <Label htmlFor="edit-description">Description</Label>
-                                                                        <div className="border rounded-md overflow-hidden">
+                                                                        <div className="border border-border rounded-md overflow-hidden">
                                                                             <Editor
                                                                                 height="400px"
                                                                                 language="html"

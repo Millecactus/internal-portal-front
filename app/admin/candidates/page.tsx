@@ -264,7 +264,7 @@ export default function AdminCandidatesPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <CardTitle>Gestion des candidats</CardTitle>
@@ -485,13 +485,13 @@ export default function AdminCandidatesPage() {
                                                 <TableCell>
                                                     <div className="flex flex-col">
                                                         <span className="text-sm font-medium">{candidate.experienceLevel}</span>
-                                                        <span className="text-xs text-gray-500">{candidate.yearsOfExperience} ans</span>
+                                                        <span className="text-xs text-muted-foreground">{candidate.yearsOfExperience} ans</span>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex flex-wrap gap-1">
                                                         {candidate.skills.map((skill, index) => (
-                                                            <span key={index} className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">
+                                                            <span key={index} className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                                                 {skill}
                                                             </span>
                                                         ))}

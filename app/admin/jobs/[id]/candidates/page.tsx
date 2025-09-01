@@ -402,7 +402,7 @@ export default function JobCandidatesPage({ params }: JobCandidatesPageProps) {
                                 </BreadcrumbList>
                             </Breadcrumb>
                         </header>
-                        <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                        <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                             <Card>
                                 <CardHeader>
                                     <CardTitle>Chargement...</CardTitle>
@@ -439,7 +439,7 @@ export default function JobCandidatesPage({ params }: JobCandidatesPageProps) {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Candidatures pour l'offre {job.title}</CardTitle>
@@ -525,7 +525,7 @@ export default function JobCandidatesPage({ params }: JobCandidatesPageProps) {
                                                         <TableCell>
                                                             <div className="flex flex-wrap gap-1">
                                                                 {application.candidate.skills.map((skill, index) => (
-                                                                    <span key={index} className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">
+                                                                    <span key={index} className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                                                         {skill}
                                                                     </span>
                                                                 ))}
@@ -546,7 +546,7 @@ export default function JobCandidatesPage({ params }: JobCandidatesPageProps) {
                                                                 className="flex items-center gap-2"
                                                                 onClick={() => handleNotesClick(application.candidate.contact.notes || [], application.candidate.contact._id)}
                                                             >
-                                                                <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">
+                                                                <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                                                     {application.candidate.contact.notes?.length || 0}
                                                                 </span>
                                                                 Notes
@@ -856,7 +856,7 @@ export default function JobCandidatesPage({ params }: JobCandidatesPageProps) {
                                 <>
                                     <div className="space-y-4">
                                         {notesData.data.map((note) => (
-                                            <div key={note._id} className="border rounded-lg p-4">
+                                            <div key={note._id} className="border border-border rounded-lg p-4">
                                                 <div className="flex items-center justify-between mb-2">
                                                     <span className="text-sm font-medium">
                                                         {note.createdBy?.firstname} {note.createdBy?.lastname}

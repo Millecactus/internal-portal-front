@@ -168,7 +168,7 @@ export default function AdminEmailTemplatesPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <CardTitle>Gestion des templates de mail</CardTitle>
@@ -184,7 +184,7 @@ export default function AdminEmailTemplatesPage() {
                                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
                                     <div className="flex-1">
                                         <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                                             <Input
                                                 placeholder="Rechercher un template..."
                                                 value={filters.search}
@@ -252,7 +252,7 @@ export default function AdminEmailTemplatesPage() {
                                             <TableRow key={template._id}>
                                                 <TableCell className="font-medium">
                                                     <div className="flex items-center gap-2">
-                                                        <Mail className="h-4 w-4 text-gray-500" />
+                                                        <Mail className="h-4 w-4 text-muted-foreground" />
                                                         {template.name}
                                                     </div>
                                                 </TableCell>

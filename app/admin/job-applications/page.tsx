@@ -254,7 +254,7 @@ export default function AdminJobApplicationsPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Pipeline des candidatures</CardTitle>

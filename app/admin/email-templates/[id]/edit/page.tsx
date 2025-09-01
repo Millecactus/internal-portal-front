@@ -273,7 +273,7 @@ export default function AdminEmailTemplateEditPage() {
                             </BreadcrumbList>
                         </Breadcrumb>
                     </header>
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-gray-50">
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <div className="flex items-center justify-between">
                             <Button variant="outline" onClick={() => router.push('/admin/email-templates')}>
                                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -379,7 +379,7 @@ export default function AdminEmailTemplateEditPage() {
 
                                     <div className="space-y-2">
                                         <Label htmlFor="body">Contenu de l'email</Label>
-                                        <div className="border rounded-md overflow-hidden">
+                                        <div className="border border-border rounded-md overflow-hidden">
                                             <Editor
                                                 height="800px"
                                                 language="html"
@@ -480,7 +480,7 @@ export default function AdminEmailTemplateEditPage() {
                                         <div>
                                             <Label className="text-sm font-medium text-gray-700">Contenu :</Label>
                                             <div
-                                                className="mt-2 p-4 border rounded-md bg-white text-base"
+                                                className="mt-2 p-4 border border-border rounded-md bg-card text-base"
                                                 dangerouslySetInnerHTML={{
                                                     __html: previewContent
                                                 }}
