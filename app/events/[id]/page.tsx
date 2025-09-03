@@ -130,7 +130,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <SidebarProvider defaultOpen={false}>
                 <AppSidebar />
                 <SidebarInset>
-                    <div className="p-4">Chargement...</div>
+                    <div className="p-4 text-foreground">Chargement...</div>
                 </SidebarInset>
             </SidebarProvider>
         )
@@ -141,7 +141,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <SidebarProvider defaultOpen={false}>
                 <AppSidebar />
                 <SidebarInset>
-                    <div className="p-4">Événement non trouvé</div>
+                    <div className="p-4 text-foreground">Événement non trouvé</div>
                 </SidebarInset>
             </SidebarProvider>
         )
@@ -165,9 +165,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                     </Breadcrumb>
                 </header>
 
-                <div className="flex flex-1 flex-col md:flex-row gap-6 p-6 bg-gray-50">
+                <div className="flex flex-1 flex-col md:flex-row gap-6 p-6 bg-background">
                     <div className="flex-1 space-y-6">
-                        <div className="relative w-full h-96 rounded-lg overflow-hidden shadow-lg bg-gray-100">
+                        <div className="relative w-full h-96 rounded-lg overflow-hidden shadow-lg bg-card border border-border">
                             <Image
                                 src={event.imageUrl || "/event.png"}
                                 alt={event.name}
@@ -177,7 +177,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                             />
                         </div>
 
-                        <div className="p-6 bg-white rounded-lg shadow space-y-6">
+                        <div className="p-6 bg-card rounded-lg shadow border border-border space-y-6">
                             <div className="space-y-4">
                                 <h1 className="text-3xl font-bold">{event.name}</h1>
 
@@ -188,14 +188,14 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                                             <AvatarFallback>{event.organizer.firstname[0]}{event.organizer.lastname[0]}</AvatarFallback>
                                         </Avatar>
                                         <div>
-                                            <p className="text-sm text-gray-500">Organisé par</p>
+                                            <p className="text-sm text-muted-foreground">Organisé par</p>
                                             <p className="font-medium">{event.organizer.firstname} {event.organizer.lastname}</p>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="space-y-4 border-t border-gray-200 pt-6">
+                            <div className="space-y-4 border-t border-border pt-6">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="flex items-start gap-3">
                                         <Clock className="h-6 w-6 text-muted-foreground mt-1 flex-shrink-0" />
