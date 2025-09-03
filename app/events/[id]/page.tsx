@@ -17,6 +17,7 @@ import { fetchAPI } from "@/lib/api-request-utils"
 import { useState, useEffect, use } from 'react'
 import Image from 'next/image'
 import { MapPin, Users, Link as LinkIcon, Clock, Tag } from 'lucide-react'
+import { EventImage } from "@/components/ui/event-image"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
@@ -39,7 +40,8 @@ interface Event {
     maxParticipants?: number
     registeredUsers: string[]
     participants: Participant[]
-    imageUrl?: string
+    imageFileId?: string
+    imageUrl?: string // Fallback pour l'ancien modèle
     organizer?: {
         firstname: string
         lastname: string
@@ -168,12 +170,12 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                 <div className="flex flex-1 flex-col md:flex-row gap-6 p-6 bg-background">
                     <div className="flex-1 space-y-6">
                         <div className="relative w-full h-96 rounded-lg overflow-hidden shadow-lg bg-card border border-border">
-                            <Image
-                                src={event.imageUrl || "/event.png"}
-                                alt={event.name}
+                            <EventImage
+                                imageFileId={event.imageFileId}
+                                imageUrl={event.imageUrl}
+                                eventName={event.name}
                                 fill
                                 className="object-contain"
-                                priority
                             />
                         </div>
 

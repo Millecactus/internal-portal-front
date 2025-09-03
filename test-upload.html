@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Upload Component</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            transition: border-color 0.3s;
+        }
+        .upload-area.dragover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .upload-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .upload-button:hover {
+            background: #0056b3;
+        }
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 4px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #007bff;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test du Composant d'Upload</h1>
+    
+    <div class="test-section">
+        <h2>Test d'Upload Simple</h2>
+        <p>Cette page teste les fonctionnalités d'upload sans passer par React/Next.js.</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <p>📁 Glissez-déposez un fichier ici ou cliquez pour sélectionner</p>
+            <button class="upload-button" onclick="document.getElementById('fileInput').click()">
+                Sélectionner un fichier
+            </button>
+            <input type="file" id="fileInput" style="display: none;" accept="image/*" onchange="handleFileSelect(event)">
+        </div>
+        
+        <div id="fileInfo" class="file-info" style="display: none;">
+            <h3>Fichier sélectionné :</h3>
+            <p><strong>Nom :</strong> <span id="fileName"></span></p>
+            <p><strong>Taille :</strong> <span id="fileSize"></span></p>
+            <p><strong>Type :</strong> <span id="fileType"></span></p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">0% terminé</p>
+            
+            <button class="upload-button" onclick="simulateUpload()">Simuler l'Upload</button>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Instructions de Test</h2>
+        <ol>
+            <li><strong>Drag & Drop :</strong> Glissez un fichier image sur la zone d'upload</li>
+            <li><strong>Sélection manuelle :</strong> Cliquez sur le bouton pour ouvrir le sélecteur</li>
+            <li><strong>Validation :</strong> Vérifiez que seules les images sont acceptées</li>
+            <li><strong>Simulation :</strong> Cliquez sur "Simuler l'Upload" pour voir la barre de progression</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Fonctionnalités Testées</h2>
+        <ul>
+            <li>✅ Sélection de fichiers</li>
+            <li>✅ Validation des types (images uniquement)</li>
+            <li>✅ Affichage des informations du fichier</li>
+            <li>✅ Barre de progression simulée</li>
+            <li>✅ Interface responsive</li>
+        </ul>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        
+        // Gestion du drag & drop
+        const uploadArea = document.getElementById('uploadArea');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        // Gestion de la sélection de fichier
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+        
+        function handleFile(file) {
+            // Validation du type
+            if (!file.type.startsWith('image/')) {
+                alert('Veuillez sélectionner une image (JPG, PNG, GIF, etc.)');
+                return;
+            }
+            
+            selectedFile = file;
+            displayFileInfo(file);
+        }
+        
+        function displayFileInfo(file) {
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileType').textContent = file.type;
+            document.getElementById('fileInfo').style.display = 'block';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function simulateUpload() {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    progressText.textContent = 'Upload terminé ! 🎉';
+                } else {
+                    progressText.textContent = Math.round(progress) + '% terminé';
+                }
+                
+                progressFill.style.width = progress + '%';
+            }, 200);
+        }
+    </script>
+</body>
+</html>

@@ -22,6 +22,7 @@ import { useState, useEffect } from 'react';
 import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
 import Image from 'next/image'; // Importation de l'élément Image de Next.js
 import Link from 'next/link'; // Ajout de l'import de Link
+import { EventImage } from "@/components/ui/event-image"
 
 interface Event {
   _id: string; // Ajout de l'ID
@@ -33,7 +34,8 @@ interface Event {
   link?: string;
   maxParticipants?: number;
   registeredUsers: string[];
-  imageUrl?: string;
+  imageFileId?: string;
+  imageUrl?: string; // Fallback pour l'ancien modèle
 }
 
 interface UserData {
@@ -299,10 +301,12 @@ export default function Page() {
                     >
                       <div className="p-2 bg-muted rounded-lg flex items-center gap-4">
                         <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-card">
-                          <Image
-                            src={event.imageUrl || "/event.png"}
-                            alt={event.name}
-                            fill
+                          <EventImage
+                            imageFileId={event.imageFileId}
+                            imageUrl={event.imageUrl}
+                            eventName={event.name}
+                            width={64}
+                            height={64}
                             className="object-contain"
                           />
                         </div>

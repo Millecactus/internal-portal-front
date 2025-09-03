@@ -41,6 +41,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { FileUpload } from "@/components/ui/file-upload"
+import { EventImage } from "@/components/ui/event-image"
 import {
     Select,
     SelectContent,
@@ -79,7 +81,8 @@ interface Event {
     link?: string
     maxParticipants: number
     registeredUsers: string[]
-    imageUrl?: string
+    imageFileId?: string
+    imageUrl?: string // Fallback pour l'ancien modèle
 }
 
 interface User {
@@ -127,7 +130,7 @@ export default function AdminEventsPage() {
         link: '',
         maxParticipants: 50,
         registeredUsers: [],
-        imageUrl: ''
+        imageFileId: ''
     })
 
     React.useEffect(() => {
@@ -193,7 +196,7 @@ export default function AdminEventsPage() {
                     link: '',
                     maxParticipants: 50,
                     registeredUsers: [],
-                    imageUrl: ''
+                    imageFileId: ''
                 })
             }
         } catch (error) {
@@ -430,12 +433,14 @@ export default function AdminEventsPage() {
                                         </DialogHeader>
                                         <form onSubmit={handleSubmit} className="space-y-4">
                                             <div className="space-y-2">
-                                                <Label htmlFor="imageUrl">URL de l&apos;image</Label>
-                                                <Input
-                                                    id="imageUrl"
-                                                    value={newEvent.imageUrl}
-                                                    onChange={(e) => setNewEvent({ ...newEvent, imageUrl: e.target.value })}
-                                                    placeholder="https://example.com/image.jpg"
+                                                <Label htmlFor="imageFileId">Image de l&apos;événement</Label>
+                                                <FileUpload
+                                                    value={newEvent.imageFileId}
+                                                    onChange={(fileId) => setNewEvent({ ...newEvent, imageFileId: fileId || '' })}
+                                                    accept="image/*"
+                                                    placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
+                                                    entityName="event"
+                                                    tenantId="default"
                                                 />
                                             </div>
                                             <div className="space-y-2">
@@ -581,14 +586,14 @@ export default function AdminEventsPage() {
                                             .map((event) => (
                                                 <TableRow key={event._id}>
                                                     <TableCell>
-                                                        <div className="relative h-10 w-10">
-                                                            <Image
-                                                                src={event.imageUrl || '/event.png'}
-                                                                alt={event.name}
-                                                                fill
-                                                                className="rounded-md object-cover"
-                                                            />
-                                                        </div>
+                                                        <EventImage
+                                                            imageFileId={event.imageFileId}
+                                                            imageUrl={event.imageUrl}
+                                                            eventName={event.name}
+                                                            width={40}
+                                                            height={40}
+                                                            className="rounded-md object-cover"
+                                                        />
                                                     </TableCell>
                                                     <TableCell className="font-medium">{event.name}</TableCell>
                                                     <TableCell>{getTypeLabel(event.type)}</TableCell>
@@ -625,12 +630,14 @@ export default function AdminEventsPage() {
                                                                     </DialogHeader>
                                                                     <form onSubmit={handleEdit} className="space-y-4">
                                                                         <div className="space-y-2">
-                                                                            <Label htmlFor="edit-imageUrl">URL de l&apos;image</Label>
-                                                                            <Input
-                                                                                id="edit-imageUrl"
-                                                                                value={selectedEvent?.imageUrl || ''}
-                                                                                onChange={(e) => setSelectedEvent(selectedEvent ? { ...selectedEvent, imageUrl: e.target.value } : null)}
-                                                                                placeholder="https://example.com/image.jpg"
+                                                                            <Label htmlFor="edit-imageFileId">Image de l&apos;événement</Label>
+                                                                            <FileUpload
+                                                                                value={selectedEvent?.imageFileId}
+                                                                                onChange={(fileId) => setSelectedEvent(selectedEvent ? { ...selectedEvent, imageFileId: fileId || '' } : null)}
+                                                                                accept="image/*"
+                                                                                placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
+                                                                                entityName="event"
+                                                                                tenantId="default"
                                                                             />
                                                                         </div>
                                                                         <div className="space-y-2">
