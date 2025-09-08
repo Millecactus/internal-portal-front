@@ -3,7 +3,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Command, Bolt, CircleParking, Star, Users } from "lucide-react"
+import { Command, Bolt, CircleParking, Star, Users, Calendar } from "lucide-react"
 import { PERMISSIONS, ROLES, hasPermission, hasRole } from "@/lib/roles-utils"
 import { NavUser } from "@/components/nav-user"
 import { useTheme } from "@/components/theme-provider"
@@ -57,13 +57,14 @@ const data = {
       icon: Users,
       isActive: false,
       permissions: undefined,
-    }/*,
+    },
     {
       title: "Absences",
       url: "/leaves",
       icon: Calendar,
       isActive: false,
-    }*/
+      permissions: undefined,
+    }
   ],
   admin: {
     title: "Admin",

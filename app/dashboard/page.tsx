@@ -19,7 +19,7 @@ import { AuthGuard } from "@/components/auth-guard"
 import { DebugTokens } from "@/components/debug-tokens"
 
 import { useState, useEffect } from 'react';
-import { Star, Award, CheckCircle } from 'lucide-react'; // Importation des icônes pertinentes
+import { Star, Award, CheckCircle, Mail, DollarSign, Calendar } from 'lucide-react'; // Importation des icônes pertinentes
 import Image from 'next/image'; // Importation de l'élément Image de Next.js
 import Link from 'next/link'; // Ajout de l'import de Link
 import { EventImage } from "@/components/ui/event-image"
@@ -219,6 +219,52 @@ export default function Page() {
                 </div>
               </div>
             )}
+
+            {/* Section Liens utiles */}
+            <div className="mb-6">
+              <h2 className="text-xl font-semibold mb-4 text-foreground">Liens utiles</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a
+                  href="https://outlook.office.com/mail/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
+                >
+                  <Mail className="h-8 w-8 text-blue-500 group-hover:text-blue-600" />
+                  <div>
+                    <h3 className="text-sm font-medium">Mail</h3>
+                    <p className="text-xs text-muted-foreground">Accéder à Outlook</p>
+                  </div>
+                </a>
+
+                <a
+                  href="https://deskrh.fr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
+                >
+                  <DollarSign className="h-8 w-8 text-green-500 group-hover:text-green-600" />
+                  <div>
+                    <h3 className="text-sm font-medium">DeskRH</h3>
+                    <p className="text-xs text-muted-foreground">Salaires</p>
+                  </div>
+                </a>
+
+                <a
+                  href="https://www.boondmanager.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
+                >
+                  <Calendar className="h-8 w-8 text-purple-500 group-hover:text-purple-600" />
+                  <div>
+                    <h3 className="text-sm font-medium">Boond</h3>
+                    <p className="text-xs text-muted-foreground">CRA et congés</p>
+                  </div>
+                </a>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
                 <Star className="h-10 w-10 text-yellow-500" />
