@@ -58,13 +58,13 @@ const data = {
       isActive: false,
       permissions: undefined,
     },
-    {
+    /*{
       title: "Absences",
       url: "/leaves",
       icon: Calendar,
       isActive: false,
       permissions: undefined,
-    }
+    }*/
   ],
   admin: {
     title: "Admin",
