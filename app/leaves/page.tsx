@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { DatePicker } from "@/components/ui/date-picker"
 import { Plus, Pencil, Trash2, Clock, CheckCircle, X, AlertCircle } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
 import {
@@ -129,10 +130,13 @@ export default function LeavesPage() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
     const [leaveToDelete, setLeaveToDelete] = useState<Leave | null>(null)
     const [editingLeave, setEditingLeave] = useState<Leave | null>(null)
+    const [errorMessage, setErrorMessage] = useState<string>('')
+    const [availableLeaveTypes, setAvailableLeaveTypes] = useState<{ value: string, label: string }[]>([])
+    const [hasActiveContract, setHasActiveContract] = useState<boolean>(true) // Par défaut true pour éviter le flash
     const [formData, setFormData] = useState({
-        startDate: new Date().toISOString().split('T')[0],
+        startDate: new Date(),
         startPeriod: DayPeriod.MORNING,
-        endDate: new Date().toISOString().split('T')[0],
+        endDate: new Date(),
         endPeriod: DayPeriod.AFTERNOON,
         type: LeaveType.PAID,
         comment: '',
@@ -141,7 +145,41 @@ export default function LeavesPage() {
 
     useEffect(() => {
         fetchLeaves()
+        fetchAvailableLeaveTypes()
     }, [])
+
+    const fetchAvailableLeaveTypes = async () => {
+        try {
+            const response = await fetchAPI('/leaves/options')
+            if (response.ok) {
+                const data = await response.json()
+                const types = data.availableTypes || []
+
+                // Convertir les strings en objets si nécessaire
+                const formattedTypes = types.map((type: string | { value: string, label: string }) => {
+                    if (typeof type === 'string') {
+                        return { value: type, label: typeLabels[type as LeaveType] || type }
+                    }
+                    return type
+                })
+
+                setAvailableLeaveTypes(formattedTypes)
+
+                // Vérifier si le seul type disponible est "NONE" ou si le tableau est vide
+                const hasOnlyNone = types.length === 1 && (types[0] === "NONE" || (typeof types[0] === 'object' && types[0].value === "NONE"))
+                setHasActiveContract(types.length > 0 && !hasOnlyNone)
+            } else {
+                // Si la réponse n'est pas OK, l'utilisateur n'a probablement pas de contrat actif
+                setAvailableLeaveTypes([])
+                setHasActiveContract(false)
+            }
+        } catch (error) {
+            console.error('Erreur lors de la récupération des types de congés disponibles:', error)
+            // En cas d'erreur, on considère qu'il n'y a pas de contrat actif
+            setAvailableLeaveTypes([])
+            setHasActiveContract(false)
+        }
+    }
 
     const fetchLeaves = async () => {
         try {
@@ -156,6 +194,22 @@ export default function LeavesPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        setErrorMessage('') // Réinitialiser le message d'erreur
+
+        // Validation des dates
+        if (formData.endDate < formData.startDate) {
+            setErrorMessage('La date de fin doit être égale ou postérieure à la date de début.')
+            return
+        }
+
+        // Validation des périodes si les dates sont identiques
+        if (formData.startDate.getTime() === formData.endDate.getTime()) {
+            if (formData.startPeriod === DayPeriod.AFTERNOON && formData.endPeriod === DayPeriod.MORNING) {
+                setErrorMessage('Si les dates de début et de fin sont identiques, la période de fin doit être égale ou postérieure à la période de début.')
+                return
+            }
+        }
+
         try {
             const url = editingLeave
                 ? `/leaves/${editingLeave._id}`
@@ -165,8 +219,8 @@ export default function LeavesPage() {
 
             const dataToSend = {
                 ...formData,
-                startDate: periodToTime(formData.startDate, formData.startPeriod),
-                endDate: periodToTime(formData.endDate, formData.endPeriod)
+                startDate: periodToTime(formData.startDate.toISOString().split('T')[0], formData.startPeriod),
+                endDate: periodToTime(formData.endDate.toISOString().split('T')[0], formData.endPeriod)
             }
 
             const response = await fetchAPI(url, {
@@ -178,6 +232,7 @@ export default function LeavesPage() {
                 fetchLeaves()
                 setIsDialogOpen(false)
                 resetForm()
+                setErrorMessage('') // Réinitialiser le message d'erreur en cas de succès
             }
         } catch (error) {
             console.error('Error saving leave:', error)
@@ -185,29 +240,34 @@ export default function LeavesPage() {
     }
 
     const resetForm = () => {
+        // Utiliser le premier type disponible (qui n'est pas "NONE") ou PAID par défaut
+        const validTypes = availableLeaveTypes.filter(type => type.value !== "NONE")
+        const defaultType = validTypes.length > 0 ? validTypes[0].value : LeaveType.PAID
         setFormData({
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: new Date(),
             startPeriod: DayPeriod.MORNING,
-            endDate: new Date().toISOString().split('T')[0],
+            endDate: new Date(),
             endPeriod: DayPeriod.AFTERNOON,
-            type: LeaveType.PAID,
+            type: defaultType as LeaveType,
             comment: '',
             status: LeaveStatus.PENDING
         })
         setEditingLeave(null)
+        setErrorMessage('') // Réinitialiser le message d'erreur
     }
 
     const handleEdit = (leave: Leave) => {
         setEditingLeave(leave)
         setFormData({
-            startDate: leave.startDate.split('T')[0],
+            startDate: new Date(leave.startDate),
             startPeriod: timeToPeriod(leave.startDate),
-            endDate: leave.endDate.split('T')[0],
+            endDate: new Date(leave.endDate),
             endPeriod: timeToPeriod(leave.endDate),
             type: leave.type,
             comment: leave.comment || '',
             status: leave.status
         })
+        setErrorMessage('') // Réinitialiser le message d'erreur
         setIsDialogOpen(true)
     }
 
@@ -273,13 +333,24 @@ export default function LeavesPage() {
                     <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                         <div className="flex justify-between items-center">
                             <h1 className="text-2xl font-bold">Gestion des absences</h1>
+                            {hasActiveContract ? (
+                                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                    <DialogTrigger asChild>
+                                        <Button onClick={() => resetForm()}>
+                                            <Plus className="mr-2 h-4 w-4" />
+                                            Ajouter une absence
+                                        </Button>
+                                    </DialogTrigger>
+                                </Dialog>
+                            ) : (
+                                <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg">
+                                    Aucun contrat actif - Impossible de créer une demande de congés
+                                </div>
+                            )}
+                        </div>
+
+                        {hasActiveContract && (
                             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button onClick={() => resetForm()}>
-                                        <Plus className="mr-2 h-4 w-4" />
-                                        Ajouter une absence
-                                    </Button>
-                                </DialogTrigger>
                                 <DialogContent>
                                     <DialogHeader>
                                         <DialogTitle>
@@ -287,17 +358,30 @@ export default function LeavesPage() {
                                         </DialogTitle>
                                     </DialogHeader>
                                     <form onSubmit={handleSubmit} className="space-y-4">
+                                        {errorMessage && (
+                                            <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                                                <p className="text-sm text-red-600">{errorMessage}</p>
+                                            </div>
+                                        )}
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-2">
-                                                <Label htmlFor="startDate">Date de début</Label>
+                                                <DatePicker
+                                                    label="Date de début"
+                                                    value={formData.startDate}
+                                                    onChange={(date) => {
+                                                        if (date) {
+                                                            setFormData({ ...formData, startDate: date })
+                                                            setErrorMessage('') // Effacer le message d'erreur
+                                                            // Si la date de fin est antérieure à la nouvelle date de début, la mettre à jour
+                                                            if (formData.endDate < date) {
+                                                                setFormData(prev => ({ ...prev, startDate: date, endDate: date }))
+                                                            }
+                                                        }
+                                                    }}
+                                                    required
+                                                    id="startDate"
+                                                />
                                                 <div className="flex gap-2">
-                                                    <Input
-                                                        id="startDate"
-                                                        type="date"
-                                                        value={formData.startDate}
-                                                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                                                        required
-                                                    />
                                                     <Select
                                                         value={formData.startPeriod}
                                                         onValueChange={(value) => setFormData({ ...formData, startPeriod: value as DayPeriod })}
@@ -313,15 +397,27 @@ export default function LeavesPage() {
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="endDate">Date de fin</Label>
+                                                <DatePicker
+                                                    label="Date de fin"
+                                                    value={formData.endDate}
+                                                    onChange={(date) => {
+                                                        if (date) {
+                                                            setFormData({ ...formData, endDate: date })
+                                                            setErrorMessage('') // Effacer le message d'erreur
+                                                        }
+                                                    }}
+                                                    required
+                                                    id="endDate"
+                                                    disabled={(date) => {
+                                                        // Griser seulement les dates antérieures à la date de début
+                                                        const startDate = new Date(formData.startDate)
+                                                        startDate.setHours(0, 0, 0, 0)
+                                                        const currentDate = new Date(date)
+                                                        currentDate.setHours(0, 0, 0, 0)
+                                                        return currentDate < startDate
+                                                    }}
+                                                />
                                                 <div className="flex gap-2">
-                                                    <Input
-                                                        id="endDate"
-                                                        type="date"
-                                                        value={formData.endDate}
-                                                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                                                        required
-                                                    />
                                                     <Select
                                                         value={formData.endPeriod}
                                                         onValueChange={(value) => setFormData({ ...formData, endPeriod: value as DayPeriod })}
@@ -347,11 +443,21 @@ export default function LeavesPage() {
                                                     <SelectValue placeholder="Sélectionner un type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    {Object.entries(typeLabels).map(([value, label]) => (
-                                                        <SelectItem key={value} value={value}>
-                                                            {label}
-                                                        </SelectItem>
-                                                    ))}
+                                                    {availableLeaveTypes.length > 0 ? (
+                                                        availableLeaveTypes
+                                                            .filter(type => type.value !== "NONE")
+                                                            .map(({ value, label }) => (
+                                                                <SelectItem key={value} value={value}>
+                                                                    {label}
+                                                                </SelectItem>
+                                                            ))
+                                                    ) : (
+                                                        Object.entries(typeLabels).map(([value, label]) => (
+                                                            <SelectItem key={value} value={value}>
+                                                                {label}
+                                                            </SelectItem>
+                                                        ))
+                                                    )}
                                                 </SelectContent>
                                             </Select>
                                         </div>
@@ -375,7 +481,7 @@ export default function LeavesPage() {
                                     </form>
                                 </DialogContent>
                             </Dialog>
-                        </div>
+                        )}
 
                         <Accordion type="single" collapsible defaultValue={currentYear.toString()}>
                             {groupLeavesByYear(leaves).map(({ year, leaves }) => (
@@ -424,7 +530,9 @@ export default function LeavesPage() {
                                                                 </TableCell>
                                                                 <TableCell>{formatDate(leave.startDate)}</TableCell>
                                                                 <TableCell>{formatDate(leave.endDate)}</TableCell>
-                                                                <TableCell>{typeLabels[leave.type]}</TableCell>
+                                                                <TableCell>
+                                                                    {availableLeaveTypes.find(t => t.value === leave.type)?.label || typeLabels[leave.type]}
+                                                                </TableCell>
                                                                 <TableCell>{leave.comment || '-'}</TableCell>
                                                                 <TableCell>{leave.approvedAt ? formatDate(leave.approvedAt) : '-'}</TableCell>
                                                                 <TableCell>{leave.rejectionReason || '-'}</TableCell>

@@ -21,7 +21,7 @@ interface DatePickerProps {
     placeholder?: string
     label?: string
     required?: boolean
-    disabled?: boolean
+    disabled?: boolean | ((date: Date) => boolean)
     className?: string
     id?: string
 }
@@ -54,9 +54,9 @@ export function DatePicker({
                         className={cn(
                             "w-full justify-start text-left font-normal",
                             !value && "text-muted-foreground",
-                            disabled && "cursor-not-allowed opacity-50"
+                            typeof disabled === 'boolean' && disabled && "cursor-not-allowed opacity-50"
                         )}
-                        disabled={disabled}
+                        disabled={typeof disabled === 'boolean' ? disabled : false}
                     >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {value ? format(value, "PPP", { locale: fr }) : <span>{placeholder}</span>}
@@ -70,7 +70,7 @@ export function DatePicker({
                             onChange?.(date)
                             setOpen(false)
                         }}
-                        disabled={(date) => disabled}
+                        disabled={typeof disabled === 'function' ? disabled : (date) => disabled}
                         captionLayout="dropdown"
                         locale={fr}
                         initialFocus

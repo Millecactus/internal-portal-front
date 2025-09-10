@@ -1,0 +1,843 @@
+'use client'
+
+import * as React from "react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, CheckCircle, X, Clock, AlertCircle } from "lucide-react"
+import { AdminSidebar } from "@/components/admin-sidebar"
+import { AuthGuard } from "@/components/auth-guard"
+import { PERMISSIONS } from "@/lib/roles-utils"
+import {
+    SidebarInset,
+    SidebarProvider,
+    SidebarTrigger,
+} from "@/components/ui/sidebar"
+import {
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import { Separator } from "@/components/ui/separator"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { fetchAPI } from "@/lib/api-request-utils"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogFooter,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
+import { Badge } from "@/components/ui/badge"
+import { DatePicker } from "@/components/ui/date-picker"
+
+enum LeaveType {
+    PAID = 'PAID',
+    RTT = 'RTT',
+    EXCEPTIONAL = 'EXCEPTIONAL',
+    UNPAID = 'UNPAID',
+    SICK = 'SICK',
+    NONE = 'NONE'
+}
+
+enum DayPeriod {
+    MORNING = 'MORNING',
+    AFTERNOON = 'AFTERNOON'
+}
+
+enum LeaveStatus {
+    PENDING = 'PENDING',
+    APPROVED = 'APPROVED',
+    REJECTED = 'REJECTED',
+    CANCELLED = 'CANCELLED'
+}
+
+interface Leave {
+    _id: string
+    userId: string
+    startDate: string
+    startPeriod: DayPeriod
+    endDate: string
+    endPeriod: DayPeriod
+    type: LeaveType
+    status: LeaveStatus
+    comment?: string
+    approvedAt?: string
+    rejectionReason?: string
+    userFirstname: string
+    userLastname: string
+    userEmail: string
+    createdAt: string
+    updatedAt: string
+}
+
+interface LeaveResponse {
+    data: Leave[]
+    pagination: PaginationData
+}
+
+const typeLabels = {
+    [LeaveType.PAID]: "Congés payés",
+    [LeaveType.RTT]: "RTT",
+    [LeaveType.EXCEPTIONAL]: "Congés exceptionnels",
+    [LeaveType.UNPAID]: "Congés sans solde",
+    [LeaveType.SICK]: "Maladie",
+    [LeaveType.NONE]: "Aucun congé disponible"
+}
+
+const statusLabels = {
+    [LeaveStatus.PENDING]: {
+        label: "En attente",
+        icon: Clock,
+        color: "text-yellow-500",
+        variant: "secondary" as const
+    },
+    [LeaveStatus.APPROVED]: {
+        label: "Approuvé",
+        icon: CheckCircle,
+        color: "text-green-500",
+        variant: "default" as const
+    },
+    [LeaveStatus.REJECTED]: {
+        label: "Rejeté",
+        icon: X,
+        color: "text-red-500",
+        variant: "destructive" as const
+    },
+    [LeaveStatus.CANCELLED]: {
+        label: "Annulé",
+        icon: AlertCircle,
+        color: "text-gray-500",
+        variant: "outline" as const
+    }
+}
+
+const periodToTime = (date: string, period: DayPeriod): string => {
+    const d = new Date(date)
+    if (period === DayPeriod.MORNING) {
+        d.setHours(9, 0, 0, 0)
+    } else {
+        d.setHours(17, 0, 0, 0)
+    }
+    return d.toISOString()
+}
+
+const timeToPeriod = (date: string): DayPeriod => {
+    const d = new Date(date)
+    return d.getHours() < 12 ? DayPeriod.MORNING : DayPeriod.AFTERNOON
+}
+
+export default function AdminLeavesPage() {
+    const [leaves, setLeaves] = React.useState<Leave[]>([])
+    const [isOpen, setIsOpen] = React.useState(false)
+    const [isEditOpen, setIsEditOpen] = React.useState(false)
+    const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
+    const [selectedLeave, setSelectedLeave] = React.useState<Leave | null>(null)
+    const [pagination, setPagination] = React.useState<PaginationData>({
+        currentPage: 1,
+        totalPages: 1,
+        totalItems: 0,
+        itemsPerPage: 50,
+        hasNextPage: false,
+        hasPreviousPage: false
+    })
+    const [filters, setFilters] = React.useState({
+        search: '',
+        status: 'all',
+        type: 'all',
+        sortBy: 'createdAt' as 'createdAt' | 'startDate' | 'userFirstname',
+        sortOrder: 'desc' as 'asc' | 'desc'
+    })
+    const [newLeave, setNewLeave] = React.useState({
+        startDate: new Date(),
+        startPeriod: DayPeriod.MORNING,
+        endDate: new Date(),
+        endPeriod: DayPeriod.AFTERNOON,
+        type: LeaveType.PAID,
+        comment: '',
+        status: LeaveStatus.PENDING,
+        userId: ''
+    })
+    const [errorMessage, setErrorMessage] = React.useState<string>('')
+
+    React.useEffect(() => {
+        const fetchLeaves = async () => {
+            try {
+                const queryParams = new URLSearchParams({
+                    page: pagination.currentPage.toString(),
+                    limit: pagination.itemsPerPage.toString(),
+                    ...(filters.search && { search: filters.search }),
+                    ...(filters.status && filters.status !== 'all' && { status: filters.status }),
+                    ...(filters.type && filters.type !== 'all' && { type: filters.type }),
+                    sortBy: filters.sortBy,
+                    sortOrder: filters.sortOrder
+                })
+
+                const response = await fetchAPI(`/leaves-admin?${queryParams.toString()}`)
+                const data: LeaveResponse = await response.json()
+                console.log('Leaves data:', data.data) // Debug: voir les statuts
+                setLeaves(data.data)
+                setPagination(data.pagination)
+            } catch (error) {
+                console.error('Erreur lors de la récupération des absences:', error)
+            }
+        }
+
+        fetchLeaves()
+    }, [pagination.currentPage, pagination.itemsPerPage, filters])
+
+    const handlePageChange = (newPage: number) => {
+        setPagination(prev => ({ ...prev, currentPage: newPage }))
+    }
+
+    const handleItemsPerPageChange = (value: string) => {
+        setPagination(prev => ({
+            ...prev,
+            itemsPerPage: parseInt(value),
+            currentPage: 1
+        }))
+    }
+
+    const handleFilterChange = (key: keyof typeof filters, value: string) => {
+        setFilters(prev => ({ ...prev, [key]: value }))
+        setPagination(prev => ({ ...prev, currentPage: 1 }))
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setErrorMessage('')
+
+        // Validation des dates
+        if (newLeave.endDate < newLeave.startDate) {
+            setErrorMessage('La date de fin doit être égale ou postérieure à la date de début.')
+            return
+        }
+
+        // Validation des périodes si les dates sont identiques
+        if (newLeave.startDate.getTime() === newLeave.endDate.getTime()) {
+            if (newLeave.startPeriod === DayPeriod.AFTERNOON && newLeave.endPeriod === DayPeriod.MORNING) {
+                setErrorMessage('Si les dates de début et de fin sont identiques, la période de fin doit être égale ou postérieure à la période de début.')
+                return
+            }
+        }
+
+        try {
+            const dataToSend = {
+                ...newLeave,
+                startDate: periodToTime(newLeave.startDate.toISOString().split('T')[0], newLeave.startPeriod),
+                endDate: periodToTime(newLeave.endDate.toISOString().split('T')[0], newLeave.endPeriod)
+            }
+
+            const response = await fetchAPI('/leaves-admin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dataToSend),
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setLeaves([data, ...leaves])
+                setIsOpen(false)
+                setNewLeave({
+                    startDate: new Date(),
+                    startPeriod: DayPeriod.MORNING,
+                    endDate: new Date(),
+                    endPeriod: DayPeriod.AFTERNOON,
+                    type: LeaveType.PAID,
+                    comment: '',
+                    status: LeaveStatus.PENDING,
+                    userId: ''
+                })
+                setErrorMessage('')
+            }
+        } catch (error) {
+            console.error('Erreur lors de la création de l\'absence:', error)
+        }
+    }
+
+    const handleEdit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!selectedLeave) return
+        setErrorMessage('')
+
+        try {
+            const dataToSend = {
+                ...selectedLeave,
+                startDate: periodToTime(selectedLeave.startDate.split('T')[0], selectedLeave.startPeriod),
+                endDate: periodToTime(selectedLeave.endDate.split('T')[0], selectedLeave.endPeriod)
+            }
+
+            const response = await fetchAPI(`/leaves-admin/${selectedLeave._id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dataToSend),
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setLeaves(leaves.map(leave => leave._id === selectedLeave._id ? data : leave))
+                setIsEditOpen(false)
+                setSelectedLeave(null)
+                setErrorMessage('')
+            }
+        } catch (error) {
+            console.error('Erreur lors de la modification de l\'absence:', error)
+        }
+    }
+
+    const handleDelete = async () => {
+        if (!selectedLeave) return
+
+        try {
+            const response = await fetchAPI(`/leaves-admin/${selectedLeave._id}`, {
+                method: 'DELETE',
+            })
+            if (response.ok) {
+                setLeaves(leaves.filter(leave => leave._id !== selectedLeave._id))
+                setIsDeleteOpen(false)
+                setSelectedLeave(null)
+            }
+        } catch (error) {
+            console.error('Erreur lors de la suppression de l\'absence:', error)
+        }
+    }
+
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString)
+        const period = timeToPeriod(dateString)
+        return `${date.toLocaleDateString('fr-FR')} ${period === DayPeriod.MORNING ? 'Matin' : 'Soir'}`
+    }
+
+    const resetForm = () => {
+        setNewLeave({
+            startDate: new Date(),
+            startPeriod: DayPeriod.MORNING,
+            endDate: new Date(),
+            endPeriod: DayPeriod.AFTERNOON,
+            type: LeaveType.PAID,
+            comment: '',
+            status: LeaveStatus.PENDING,
+            userId: ''
+        })
+        setErrorMessage('')
+    }
+
+    return (
+        <AuthGuard requireAuth={true} requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+            <SidebarProvider defaultOpen={true}>
+                <AdminSidebar />
+                <SidebarInset>
+                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator orientation="vertical" className="mr-2 h-4" />
+                        <Breadcrumb>
+                            <BreadcrumbList>
+                                <BreadcrumbItem className="hidden md:block">
+                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
+                                </BreadcrumbItem>
+                                <BreadcrumbSeparator className="hidden md:block" />
+                                <BreadcrumbItem>
+                                    <BreadcrumbLink href="/admin/leaves">Absences</BreadcrumbLink>
+                                </BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    </header>
+                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center justify-between">
+                                    <span>Gestion des absences</span>
+                                    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button onClick={resetForm}>
+                                                <Plus className="mr-2 h-4 w-4" />
+                                                Ajouter une absence
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="max-w-2xl">
+                                            <DialogHeader>
+                                                <DialogTitle>Ajouter une absence</DialogTitle>
+                                                <DialogDescription>
+                                                    Créer une nouvelle demande d'absence pour un utilisateur.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <form onSubmit={handleSubmit} className="space-y-4">
+                                                {errorMessage && (
+                                                    <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                                                        <p className="text-sm text-red-600">{errorMessage}</p>
+                                                    </div>
+                                                )}
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-2">
+                                                        <DatePicker
+                                                            label="Date de début"
+                                                            value={newLeave.startDate}
+                                                            onChange={(date) => {
+                                                                if (date) {
+                                                                    setNewLeave({ ...newLeave, startDate: date })
+                                                                    setErrorMessage('')
+                                                                    // Si la date de fin est antérieure à la nouvelle date de début, la mettre à jour
+                                                                    if (newLeave.endDate < date) {
+                                                                        setNewLeave(prev => ({ ...prev, startDate: date, endDate: date }))
+                                                                    }
+                                                                }
+                                                            }}
+                                                            required
+                                                            id="startDate"
+                                                        />
+                                                        <Select
+                                                            value={newLeave.startPeriod}
+                                                            onValueChange={(value) => setNewLeave({ ...newLeave, startPeriod: value as DayPeriod })}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Période" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                                                <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <DatePicker
+                                                            label="Date de fin"
+                                                            value={newLeave.endDate}
+                                                            onChange={(date) => {
+                                                                if (date) {
+                                                                    setNewLeave({ ...newLeave, endDate: date })
+                                                                    setErrorMessage('')
+                                                                }
+                                                            }}
+                                                            required
+                                                            id="endDate"
+                                                        />
+                                                        <Select
+                                                            value={newLeave.endPeriod}
+                                                            onValueChange={(value) => setNewLeave({ ...newLeave, endPeriod: value as DayPeriod })}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Période" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                                                <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="type">Type d'absence</Label>
+                                                        <Select
+                                                            value={newLeave.type}
+                                                            onValueChange={(value) => setNewLeave({ ...newLeave, type: value as LeaveType })}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Sélectionner un type" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {Object.entries(typeLabels)
+                                                                    .filter(([value]) => value !== LeaveType.NONE)
+                                                                    .map(([value, label]) => (
+                                                                        <SelectItem key={value} value={value}>
+                                                                            {label}
+                                                                        </SelectItem>
+                                                                    ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="status">Statut</Label>
+                                                        <Select
+                                                            value={newLeave.status}
+                                                            onValueChange={(value) => setNewLeave({ ...newLeave, status: value as LeaveStatus })}
+                                                        >
+                                                            <SelectTrigger>
+                                                                <SelectValue placeholder="Sélectionner un statut" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                {Object.entries(statusLabels).map(([value, config]) => (
+                                                                    <SelectItem key={value} value={value}>
+                                                                        {config.label}
+                                                                    </SelectItem>
+                                                                ))}
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="userId">Utilisateur</Label>
+                                                    <Input
+                                                        id="userId"
+                                                        value={newLeave.userId}
+                                                        onChange={(e) => setNewLeave({ ...newLeave, userId: e.target.value })}
+                                                        placeholder="ID de l'utilisateur"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="comment">Commentaire</Label>
+                                                    <Textarea
+                                                        id="comment"
+                                                        value={newLeave.comment}
+                                                        onChange={(e) => setNewLeave({ ...newLeave, comment: e.target.value })}
+                                                        className="min-h-[100px]"
+                                                    />
+                                                </div>
+                                                <DialogFooter>
+                                                    <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                                                        Annuler
+                                                    </Button>
+                                                    <Button type="submit">
+                                                        Ajouter
+                                                    </Button>
+                                                </DialogFooter>
+                                            </form>
+                                        </DialogContent>
+                                    </Dialog>
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex flex-col gap-4">
+                                    {/* Filtres */}
+                                    <div className="flex flex-wrap gap-4">
+                                        <div className="flex-1 min-w-[200px]">
+                                            <div className="relative">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Rechercher par nom, email..."
+                                                    value={filters.search}
+                                                    onChange={(e) => handleFilterChange('search', e.target.value)}
+                                                    className="pl-8"
+                                                />
+                                            </div>
+                                        </div>
+                                        <Select value={filters.status} onValueChange={(value) => handleFilterChange('status', value === 'all' ? '' : value)}>
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Statut" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">Tous les statuts</SelectItem>
+                                                {Object.entries(statusLabels).map(([value, config]) => (
+                                                    <SelectItem key={value} value={value}>
+                                                        {config.label}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Select value={filters.type} onValueChange={(value) => handleFilterChange('type', value === 'all' ? '' : value)}>
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Type" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">Tous les types</SelectItem>
+                                                {Object.entries(typeLabels)
+                                                    .filter(([value]) => value !== LeaveType.NONE)
+                                                    .map(([value, label]) => (
+                                                        <SelectItem key={value} value={value}>
+                                                            {label}
+                                                        </SelectItem>
+                                                    ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <div className="flex gap-2">
+                                            <Select value={filters.sortBy} onValueChange={(value) => handleFilterChange('sortBy', value)}>
+                                                <SelectTrigger className="w-[150px]">
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="createdAt">Date de création</SelectItem>
+                                                    <SelectItem value="startDate">Date de début</SelectItem>
+                                                    <SelectItem value="userFirstname">Nom utilisateur</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Button
+                                                variant="outline"
+                                                size="icon"
+                                                onClick={() => handleFilterChange('sortOrder', filters.sortOrder === 'asc' ? 'desc' : 'asc')}
+                                            >
+                                                <ArrowUpDown className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </div>
+
+                                    {/* Tableau */}
+                                    <div className="rounded-md border">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Utilisateur</TableHead>
+                                                    <TableHead>Statut</TableHead>
+                                                    <TableHead>Date de début</TableHead>
+                                                    <TableHead>Date de fin</TableHead>
+                                                    <TableHead>Type</TableHead>
+                                                    <TableHead>Commentaire</TableHead>
+                                                    <TableHead className="w-[100px]">Actions</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {leaves.length === 0 ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={7} className="text-center py-4 text-muted-foreground">
+                                                            Aucune absence trouvée.
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ) : (
+                                                    leaves.map((leave) => (
+                                                        <TableRow key={leave._id}>
+                                                            <TableCell>
+                                                                <div>
+                                                                    <div className="font-medium">
+                                                                        {leave.userFirstname} {leave.userLastname}
+                                                                    </div>
+                                                                    <div className="text-sm text-muted-foreground">
+                                                                        {leave.userEmail}
+                                                                    </div>
+                                                                </div>
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <Badge variant={statusLabels[leave.status]?.variant || "secondary"}>
+                                                                    {statusLabels[leave.status] && React.createElement(statusLabels[leave.status].icon, {
+                                                                        className: "mr-1 h-3 w-3"
+                                                                    })}
+                                                                    {statusLabels[leave.status]?.label || leave.status}
+                                                                </Badge>
+                                                            </TableCell>
+                                                            <TableCell>{formatDate(leave.startDate)}</TableCell>
+                                                            <TableCell>{formatDate(leave.endDate)}</TableCell>
+                                                            <TableCell>{typeLabels[leave.type] || leave.type}</TableCell>
+                                                            <TableCell className="max-w-[200px] truncate">
+                                                                {leave.comment || '-'}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                <div className="flex gap-2">
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        onClick={() => {
+                                                                            setSelectedLeave(leave)
+                                                                            setIsEditOpen(true)
+                                                                        }}
+                                                                    >
+                                                                        <Pencil className="h-4 w-4" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        onClick={() => {
+                                                                            setSelectedLeave(leave)
+                                                                            setIsDeleteOpen(true)
+                                                                        }}
+                                                                    >
+                                                                        <Trash2 className="h-4 w-4 text-red-500" />
+                                                                    </Button>
+                                                                </div>
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    ))
+                                                )}
+                                            </TableBody>
+                                        </Table>
+                                    </div>
+
+                                    {/* Pagination */}
+                                    <Pagination
+                                        pagination={pagination}
+                                        onPageChange={handlePageChange}
+                                        onItemsPerPageChange={handleItemsPerPageChange}
+                                    />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </SidebarInset>
+            </SidebarProvider>
+
+            {/* Dialog de modification */}
+            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Modifier l'absence</DialogTitle>
+                        <DialogDescription>
+                            Modifier les informations de cette demande d'absence.
+                        </DialogDescription>
+                    </DialogHeader>
+                    {selectedLeave && (
+                        <form onSubmit={handleEdit} className="space-y-4">
+                            {errorMessage && (
+                                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                                    <p className="text-sm text-red-600">{errorMessage}</p>
+                                </div>
+                            )}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date de début"
+                                        value={new Date(selectedLeave.startDate)}
+                                        onChange={(date) => {
+                                            if (date) {
+                                                setSelectedLeave({ ...selectedLeave, startDate: date.toISOString() })
+                                                setErrorMessage('')
+                                            }
+                                        }}
+                                        required
+                                        id="editStartDate"
+                                    />
+                                    <Select
+                                        value={selectedLeave.startPeriod}
+                                        onValueChange={(value) => setSelectedLeave({ ...selectedLeave, startPeriod: value as DayPeriod })}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Période" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                            <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date de fin"
+                                        value={new Date(selectedLeave.endDate)}
+                                        onChange={(date) => {
+                                            if (date) {
+                                                setSelectedLeave({ ...selectedLeave, endDate: date.toISOString() })
+                                                setErrorMessage('')
+                                            }
+                                        }}
+                                        required
+                                        id="editEndDate"
+                                    />
+                                    <Select
+                                        value={selectedLeave.endPeriod}
+                                        onValueChange={(value) => setSelectedLeave({ ...selectedLeave, endPeriod: value as DayPeriod })}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Période" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                            <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="editType">Type d'absence</Label>
+                                    <Select
+                                        value={selectedLeave.type}
+                                        onValueChange={(value) => setSelectedLeave({ ...selectedLeave, type: value as LeaveType })}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner un type" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {Object.entries(typeLabels)
+                                                .filter(([value]) => value !== LeaveType.NONE)
+                                                .map(([value, label]) => (
+                                                    <SelectItem key={value} value={value}>
+                                                        {label}
+                                                    </SelectItem>
+                                                ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="editStatus">Statut</Label>
+                                    <Select
+                                        value={selectedLeave.status}
+                                        onValueChange={(value) => setSelectedLeave({ ...selectedLeave, status: value as LeaveStatus })}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner un statut" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {Object.entries(statusLabels).map(([value, config]) => (
+                                                <SelectItem key={value} value={value}>
+                                                    {config.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="editComment">Commentaire</Label>
+                                <Textarea
+                                    id="editComment"
+                                    value={selectedLeave.comment || ''}
+                                    onChange={(e) => setSelectedLeave({ ...selectedLeave, comment: e.target.value })}
+                                    className="min-h-[100px]"
+                                />
+                            </div>
+                            {selectedLeave.status === LeaveStatus.REJECTED && (
+                                <div className="space-y-2">
+                                    <Label htmlFor="rejectionReason">Raison du rejet</Label>
+                                    <Textarea
+                                        id="rejectionReason"
+                                        value={selectedLeave.rejectionReason || ''}
+                                        onChange={(e) => setSelectedLeave({ ...selectedLeave, rejectionReason: e.target.value })}
+                                        placeholder="Expliquer la raison du rejet..."
+                                    />
+                                </div>
+                            )}
+                            <DialogFooter>
+                                <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                    Annuler
+                                </Button>
+                                <Button type="submit">
+                                    Modifier
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog de suppression */}
+            <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirmer la suppression</DialogTitle>
+                        <DialogDescription>
+                            Êtes-vous sûr de vouloir supprimer cette absence ? Cette action est irréversible.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                            Annuler
+                        </Button>
+                        <Button variant="destructive" onClick={handleDelete}>
+                            Supprimer
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </AuthGuard>
+    )
+}

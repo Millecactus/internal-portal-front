@@ -113,6 +113,25 @@ export default function AdminRolesPage() {
     const [editPermissionSearch, setEditPermissionSearch] = React.useState(false)
     const [searchQuery, setSearchQuery] = React.useState("")
     const [editSearchQuery, setEditSearchQuery] = React.useState("")
+    const [isLoadingPermissions, setIsLoadingPermissions] = React.useState(false)
+
+    // Fonction pour récupérer les permissions avec recherche
+    const fetchPermissions = React.useCallback(async (search: string = '', limit: number = 10) => {
+        try {
+            setIsLoadingPermissions(true)
+            const queryParams = new URLSearchParams({
+                limit: limit.toString(),
+                ...(search && { search })
+            })
+            const response = await fetchAPI(`/role-admin/autocomplete-permissions?${queryParams.toString()}`)
+            const data = await response.json()
+            setPermissions(data)
+        } catch (error) {
+            console.error('Erreur lors de la récupération des permissions:', error)
+        } finally {
+            setIsLoadingPermissions(false)
+        }
+    }, [])
 
     React.useEffect(() => {
         const fetchRoles = async () => {
@@ -134,19 +153,28 @@ export default function AdminRolesPage() {
             }
         }
 
-        const fetchPermissions = async () => {
-            try {
-                const response = await fetchAPI('/role-admin/autocomplete-permissions')
-                const data = await response.json()
-                setPermissions(data)
-            } catch (error) {
-                console.error('Erreur lors de la récupération des permissions:', error)
-            }
-        }
-
         fetchRoles()
         fetchPermissions()
-    }, [pagination.currentPage, pagination.itemsPerPage, filters])
+    }, [pagination.currentPage, pagination.itemsPerPage, filters, fetchPermissions])
+
+    // Charger les permissions initiales quand les popovers s'ouvrent
+    React.useEffect(() => {
+        if (openPermissionSearch || editPermissionSearch) {
+            fetchPermissions('', 20) // Charger les 20 premières permissions
+        }
+    }, [openPermissionSearch, editPermissionSearch, fetchPermissions])
+
+    // Debounce pour la recherche des permissions
+    React.useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (openPermissionSearch || editPermissionSearch) {
+                const currentSearch = openPermissionSearch ? searchQuery : editSearchQuery
+                fetchPermissions(currentSearch, 20) // Augmenter la limite pour plus de résultats
+            }
+        }, 300) // 300ms de debounce
+
+        return () => clearTimeout(timeoutId)
+    }, [searchQuery, editSearchQuery, openPermissionSearch, editPermissionSearch, fetchPermissions])
 
     const handlePageChange = (newPage: number) => {
         setPagination(prev => ({ ...prev, currentPage: newPage }))
@@ -257,21 +285,6 @@ export default function AdminRolesPage() {
         }
     }
 
-    const filteredPermissions = React.useMemo(() => {
-        return permissions.filter(permission => {
-            const searchTerm = searchQuery.toLowerCase()
-            return permission.name.toLowerCase().includes(searchTerm) ||
-                (permission.description?.toLowerCase() || '').includes(searchTerm)
-        })
-    }, [permissions, searchQuery])
-
-    const filteredEditPermissions = React.useMemo(() => {
-        return permissions.filter(permission => {
-            const searchTerm = editSearchQuery.toLowerCase()
-            return permission.name.toLowerCase().includes(searchTerm) ||
-                (permission.description?.toLowerCase() || '').includes(searchTerm)
-        })
-    }, [permissions, editSearchQuery])
 
     return (
         <SidebarProvider defaultOpen={true}>
@@ -341,7 +354,9 @@ export default function AdminRolesPage() {
                                                                 value={searchQuery}
                                                                 onValueChange={setSearchQuery}
                                                             />
-                                                            <CommandEmpty>Aucune permission trouvée.</CommandEmpty>
+                                                            <CommandEmpty>
+                                                                {isLoadingPermissions ? "Recherche en cours..." : "Aucune permission trouvée."}
+                                                            </CommandEmpty>
                                                             <CommandGroup>
                                                                 <CommandItem
                                                                     onSelect={() => {
@@ -353,7 +368,7 @@ export default function AdminRolesPage() {
                                                                     <Plus className="mr-2 h-4 w-4" />
                                                                     Créer une nouvelle permission
                                                                 </CommandItem>
-                                                                {filteredPermissions.map((permission) => (
+                                                                {permissions.map((permission) => (
                                                                     <CommandItem
                                                                         key={permission._id}
                                                                         onSelect={() => {
@@ -522,7 +537,9 @@ export default function AdminRolesPage() {
                                                                                         value={editSearchQuery}
                                                                                         onValueChange={setEditSearchQuery}
                                                                                     />
-                                                                                    <CommandEmpty>Aucune permission trouvée.</CommandEmpty>
+                                                                                    <CommandEmpty>
+                                                                                        {isLoadingPermissions ? "Recherche en cours..." : "Aucune permission trouvée."}
+                                                                                    </CommandEmpty>
                                                                                     <CommandGroup>
                                                                                         <CommandItem
                                                                                             onSelect={() => {
@@ -534,7 +551,7 @@ export default function AdminRolesPage() {
                                                                                             <Plus className="mr-2 h-4 w-4" />
                                                                                             Créer une nouvelle permission
                                                                                         </CommandItem>
-                                                                                        {filteredEditPermissions.map((permission) => (
+                                                                                        {permissions.map((permission) => (
                                                                                             <CommandItem
                                                                                                 key={permission._id}
                                                                                                 onSelect={() => {
