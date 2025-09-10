@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { fetchAPI } from "@/lib/api-request-utils"
-import { ExternalLink, Mail, Phone, MapPin, Calendar, Building2, Pencil, Trash2, Plus, UserMinus } from "lucide-react"
+import { ExternalLink, Mail, Phone, MapPin, Calendar, Building2, Pencil, Trash2, Plus, UserMinus, FileText, Hash, Globe } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -397,103 +397,143 @@ export default function OrganizationPage({ params }: OrganizationPageProps) {
                                 </CardHeader>
                                 <CardContent>
                                     <div className="space-y-4 pt-2">
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-muted-foreground">Email</p>
-                                            <div className="flex items-center gap-2">
-                                                <Mail className="h-4 w-4 text-muted-foreground" />
-                                                <a href={`mailto:${organization.email}`} className="text-blue-600 hover:underline">
-                                                    {organization.email}
-                                                </a>
+                                        {/* Informations de contact */}
+                                        <div className="space-y-3">
+                                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Contact</h4>
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-muted-foreground">Email</p>
+                                                <div className="flex items-center gap-2">
+                                                    <Mail className="h-4 w-4 text-muted-foreground" />
+                                                    <a href={`mailto:${organization.email}`} className="text-blue-600 hover:underline">
+                                                        {organization.email}
+                                                    </a>
+                                                </div>
                                             </div>
+                                            {organization.phone && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Phone className="h-4 w-4 text-muted-foreground" />
+                                                        <a href={`tel:${organization.phone}`} className="text-blue-600 hover:underline">
+                                                            {organization.phone}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {organization.website && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Site web</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Globe className="h-4 w-4 text-muted-foreground" />
+                                                        <a href={organization.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                                            {organization.website}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
-                                        {organization.phone && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
-                                                <div className="flex items-center gap-2">
-                                                    <Phone className="h-4 w-4 text-muted-foreground" />
-                                                    <a href={`tel:${organization.phone}`} className="text-blue-600 hover:underline">
-                                                        {organization.phone}
-                                                    </a>
-                                                </div>
+
+                                        <Separator />
+
+                                        {/* Adresse */}
+                                        {(organization.address || organization.city || organization.country) && (
+                                            <div className="space-y-3">
+                                                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Adresse</h4>
+                                                {organization.address && (
+                                                    <div className="space-y-1">
+                                                        <p className="text-sm font-medium text-muted-foreground">Adresse</p>
+                                                        <div className="flex items-center gap-2">
+                                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                            <span>{organization.address}</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                {organization.city && (
+                                                    <div className="space-y-1">
+                                                        <p className="text-sm font-medium text-muted-foreground">Ville</p>
+                                                        <div className="flex items-center gap-2">
+                                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                            <span>{organization.city} {organization.postalCode && `- ${organization.postalCode}`}</span>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                {organization.country && (
+                                                    <div className="space-y-1">
+                                                        <p className="text-sm font-medium text-muted-foreground">Pays</p>
+                                                        <div className="flex items-center gap-2">
+                                                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                            <span>{organization.country}</span>
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
-                                        {organization.website && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Site web</p>
-                                                <div className="flex items-center gap-2">
-                                                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                                                    <a href={organization.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                                                        {organization.website}
-                                                    </a>
+
+                                        <Separator />
+
+                                        {/* Informations professionnelles */}
+                                        <div className="space-y-3">
+                                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Informations professionnelles</h4>
+                                            {organization.industry && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Secteur d'activité</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Building2 className="h-4 w-4 text-muted-foreground" />
+                                                        <span>{organization.industry}</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
-                                        {organization.address && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Adresse</p>
-                                                <div className="flex items-center gap-2">
-                                                    <MapPin className="h-4 w-4 text-muted-foreground" />
-                                                    <span>{organization.address}</span>
+                                            )}
+                                            {organization.siret && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">SIRET</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Hash className="h-4 w-4 text-muted-foreground" />
+                                                        <span className="font-mono text-sm">{organization.siret}</span>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        )}
-                                        {organization.city && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Ville</p>
-                                                <div className="flex items-center gap-2">
-                                                    <MapPin className="h-4 w-4 text-muted-foreground" />
-                                                    <span>{organization.city} {organization.postalCode}</span>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {organization.country && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Pays</p>
-                                                <div className="flex items-center gap-2">
-                                                    <MapPin className="h-4 w-4 text-muted-foreground" />
-                                                    <span>{organization.country}</span>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {organization.industry && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Secteur d'activité</p>
-                                                <div className="flex items-center gap-2">
-                                                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                                                    <span>{organization.industry}</span>
-                                                </div>
-                                            </div>
-                                        )}
-                                        {organization.siret && (
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">SIRET</p>
-                                                <div className="flex items-center gap-2">
-                                                    <Building2 className="h-4 w-4 text-muted-foreground" />
-                                                    <span>{organization.siret}</span>
-                                                </div>
-                                            </div>
-                                        )}
+                                            )}
+                                        </div>
+
                                         {organization.description && (
+                                            <>
+                                                <Separator />
+                                                <div className="space-y-3">
+                                                    <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Description</h4>
+                                                    <div className="space-y-1">
+                                                        <div className="text-sm leading-relaxed">
+                                                            <span>{organization.description}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </>
+                                        )}
+
+                                        <Separator />
+
+                                        {/* Informations système */}
+                                        <div className="space-y-3">
+                                            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Informations système</h4>
                                             <div className="space-y-1">
-                                                <p className="text-sm font-medium text-muted-foreground">Description</p>
-                                                <div className="text-sm">
-                                                    <span>{organization.description}</span>
+                                                <p className="text-sm font-medium text-muted-foreground">Date de création</p>
+                                                <div className="flex items-center gap-2 text-sm">
+                                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                                    <span>{new Date(organization.createdAt).toLocaleDateString('fr-FR', {
+                                                        day: 'numeric',
+                                                        month: 'long',
+                                                        year: 'numeric'
+                                                    })}</span>
                                                 </div>
                                             </div>
-                                        )}
-                                        <Separator className="my-2" />
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-muted-foreground">Date de création</p>
-                                            <div className="flex items-center gap-2 text-sm">
-                                                <Calendar className="h-4 w-4 text-muted-foreground" />
-                                                <span>{new Date(organization.createdAt).toLocaleDateString()}</span>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-1">
-                                            <p className="text-sm font-medium text-muted-foreground">Dernière modification</p>
-                                            <div className="flex items-center gap-2 text-sm">
-                                                <Calendar className="h-4 w-4 text-muted-foreground" />
-                                                <span>{new Date(organization.updatedAt).toLocaleDateString()}</span>
+                                            <div className="space-y-1">
+                                                <p className="text-sm font-medium text-muted-foreground">Dernière modification</p>
+                                                <div className="flex items-center gap-2 text-sm">
+                                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                                    <span>{new Date(organization.updatedAt).toLocaleDateString('fr-FR', {
+                                                        day: 'numeric',
+                                                        month: 'long',
+                                                        year: 'numeric'
+                                                    })}</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
