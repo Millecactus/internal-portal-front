@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { fetchAPI } from "@/lib/api-request-utils"
-import { ExternalLink, Mail, Phone, MapPin, Calendar, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2 } from "lucide-react"
+import { ExternalLink, Mail, Phone, MapPin, Calendar, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2, Building2, Plus, UserMinus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -34,6 +34,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Check, ChevronsUpDown } from "lucide-react"
 
 enum ExperienceLevel {
     JUNIOR = 'JUNIOR',
@@ -49,6 +52,20 @@ interface Contact {
     phone: string
     linkedin: string
     city: string
+    organization?: {
+        _id: string
+        name: string
+        email: string
+        phone: string
+        website: string
+        address: string
+        city: string
+        postalCode: string
+        country: string
+        industry: string
+        siret: string
+        description: string
+    }
     notes: Array<{
         _id: string
         content: string
@@ -103,6 +120,10 @@ export default function ContactPage({ params }: ContactPageProps) {
     const [isEditNoteOpen, setIsEditNoteOpen] = React.useState<boolean>(false)
     const [selectedNote, setSelectedNote] = React.useState<Contact['notes'][0] | null>(null)
     const [editedNoteContent, setEditedNoteContent] = React.useState('')
+    const [isAddOrganizationOpen, setIsAddOrganizationOpen] = React.useState(false)
+    const [selectedOrganizationId, setSelectedOrganizationId] = React.useState('')
+    const [availableOrganizations, setAvailableOrganizations] = React.useState<Array<{ _id: string, name: string, email: string }>>([])
+    const [isOrganizationSelectOpen, setIsOrganizationSelectOpen] = React.useState(false)
 
     React.useEffect(() => {
         const fetchContact = async () => {
@@ -117,6 +138,22 @@ export default function ContactPage({ params }: ContactPageProps) {
 
         fetchContact()
     }, [contactId])
+
+    React.useEffect(() => {
+        const fetchAvailableOrganizations = async () => {
+            try {
+                const response = await fetchAPI('/organization-admin?limit=1000')
+                const data = await response.json()
+                setAvailableOrganizations(data.data)
+            } catch (error) {
+                console.error('Erreur lors de la récupération des organisations:', error)
+            }
+        }
+
+        if (isAddOrganizationOpen) {
+            fetchAvailableOrganizations()
+        }
+    }, [isAddOrganizationOpen])
 
     const handleEdit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -234,6 +271,50 @@ export default function ContactPage({ params }: ContactPageProps) {
             }
         } catch (error) {
             console.error('Erreur lors de la suppression de la note:', error)
+        }
+    }
+
+    const handleAddOrganization = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!selectedOrganizationId || !contact) return
+
+        try {
+            const response = await fetchAPI(`/organization-admin/${selectedOrganizationId}/contacts`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ contactId: contact._id }),
+            })
+            if (response.ok) {
+                // Recharger le contact pour avoir l'organisation mise à jour
+                const contactResponse = await fetchAPI(`/contact-admin/${contactId}`)
+                const contactData = await contactResponse.json()
+                setContact(contactData)
+                setIsAddOrganizationOpen(false)
+                setSelectedOrganizationId('')
+                setIsOrganizationSelectOpen(false)
+            }
+        } catch (error) {
+            console.error('Erreur lors de l\'ajout de l\'organisation:', error)
+        }
+    }
+
+    const handleRemoveOrganization = async () => {
+        if (!contact?.organization) return
+
+        try {
+            const response = await fetchAPI(`/organization-admin/${contact.organization._id}/contacts/${contact._id}`, {
+                method: 'DELETE',
+            })
+            if (response.ok) {
+                // Recharger le contact pour avoir l'organisation mise à jour
+                const contactResponse = await fetchAPI(`/contact-admin/${contactId}`)
+                const contactData = await contactResponse.json()
+                setContact(contactData)
+            }
+        } catch (error) {
+            console.error('Erreur lors de la suppression de l\'organisation:', error)
         }
     }
 
@@ -770,6 +851,167 @@ export default function ContactPage({ params }: ContactPageProps) {
 
                         {/* Colonne de droite - Objets associés */}
                         <div className="w-1/4 space-y-4">
+                            {/* Card Organisation */}
+                            <Card>
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <CardTitle>Organisation</CardTitle>
+                                        {!contact.organization && (
+                                            <Dialog open={isAddOrganizationOpen} onOpenChange={setIsAddOrganizationOpen}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="outline" size="sm">
+                                                        <Plus className="mr-2 h-4 w-4" />
+                                                        Associer
+                                                    </Button>
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Associer une organisation</DialogTitle>
+                                                        <DialogDescription>
+                                                            Sélectionnez une organisation à associer à ce contact.
+                                                        </DialogDescription>
+                                                    </DialogHeader>
+                                                    <form onSubmit={handleAddOrganization} className="space-y-4">
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="organization-select">Organisation</Label>
+                                                            <Popover open={isOrganizationSelectOpen} onOpenChange={setIsOrganizationSelectOpen}>
+                                                                <PopoverTrigger asChild>
+                                                                    <Button
+                                                                        variant="outline"
+                                                                        role="combobox"
+                                                                        aria-expanded={isOrganizationSelectOpen}
+                                                                        className="w-full justify-between"
+                                                                    >
+                                                                        {selectedOrganizationId
+                                                                            ? availableOrganizations.find((org) => org._id === selectedOrganizationId)?.name
+                                                                            : "Sélectionner une organisation..."}
+                                                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                                    </Button>
+                                                                </PopoverTrigger>
+                                                                <PopoverContent className="w-full p-0">
+                                                                    <Command>
+                                                                        <CommandInput placeholder="Rechercher une organisation..." />
+                                                                        <CommandList>
+                                                                            <CommandEmpty>Aucune organisation trouvée.</CommandEmpty>
+                                                                            <CommandGroup>
+                                                                                {availableOrganizations.map((org) => (
+                                                                                    <CommandItem
+                                                                                        key={org._id}
+                                                                                        value={`${org.name} ${org.email}`}
+                                                                                        onSelect={() => {
+                                                                                            setSelectedOrganizationId(org._id === selectedOrganizationId ? "" : org._id)
+                                                                                            setIsOrganizationSelectOpen(false)
+                                                                                        }}
+                                                                                    >
+                                                                                        <Check
+                                                                                            className={`mr-2 h-4 w-4 ${selectedOrganizationId === org._id ? "opacity-100" : "opacity-0"
+                                                                                                }`}
+                                                                                        />
+                                                                                        {org.name}
+                                                                                    </CommandItem>
+                                                                                ))}
+                                                                            </CommandGroup>
+                                                                        </CommandList>
+                                                                    </Command>
+                                                                </PopoverContent>
+                                                            </Popover>
+                                                        </div>
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button type="button" variant="outline" onClick={() => {
+                                                                setIsAddOrganizationOpen(false)
+                                                                setSelectedOrganizationId('')
+                                                                setIsOrganizationSelectOpen(false)
+                                                            }}>
+                                                                Annuler
+                                                            </Button>
+                                                            <Button type="submit" disabled={!selectedOrganizationId}>
+                                                                Associer
+                                                            </Button>
+                                                        </div>
+                                                    </form>
+                                                </DialogContent>
+                                            </Dialog>
+                                        )}
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    {contact.organization ? (
+                                        <div className="space-y-4">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-3">
+                                                    <Building2 className="h-8 w-8 text-muted-foreground" />
+                                                    <div>
+                                                        <div className="font-medium">{contact.organization.name}</div>
+                                                        <div className="text-sm text-muted-foreground">{contact.organization.email}</div>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => window.location.href = `/admin/organizations/${contact.organization?._id}`}
+                                                    >
+                                                        <ExternalLink className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-red-600 hover:text-red-700"
+                                                        onClick={handleRemoveOrganization}
+                                                    >
+                                                        <UserMinus className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
+                                            {contact.organization.phone && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Téléphone</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Phone className="h-4 w-4 text-muted-foreground" />
+                                                        <a href={`tel:${contact.organization.phone}`} className="text-blue-600 hover:underline">
+                                                            {contact.organization.phone}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {contact.organization.website && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Site web</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                                                        <a href={contact.organization.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                                            {contact.organization.website}
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {contact.organization.city && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Ville</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                                                        <span>{contact.organization.city} {contact.organization.postalCode}</span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {contact.organization.industry && (
+                                                <div className="space-y-1">
+                                                    <p className="text-sm font-medium text-muted-foreground">Secteur d'activité</p>
+                                                    <div className="flex items-center gap-2">
+                                                        <Building2 className="h-4 w-4 text-muted-foreground" />
+                                                        <span>{contact.organization.industry}</span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="text-sm text-muted-foreground text-center py-8">
+                                            Aucune organisation associée à ce contact
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+
                             {contact.candidate?.applications && contact.candidate.applications.length > 0 && (
                                 <Card>
                                     <CardHeader>

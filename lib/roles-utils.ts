@@ -13,6 +13,7 @@ export const ROLES = {
 export const PERMISSIONS = {
     ADMIN_ACCESS: 'Admin_Access',
     ADMIN_CONTACTS_ACCESS: 'AdminContacts_Access',
+    ADMIN_ORGANIZATIONS_ACCESS: 'AdminOrganizations_Access',
     ADMIN_USERS_ACCESS: 'AdminUsers_Access',
     ADMIN_GROUPS_ACCESS: 'AdminGroups_Access',
     ADMIN_ROLES_ACCESS: 'AdminRoles_Access',

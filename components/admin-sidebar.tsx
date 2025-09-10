@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings, FileCheck } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings, FileCheck, Building2 } from "lucide-react"
 import { PERMISSIONS, hasPermission, getPermissionFromUrl } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -98,6 +98,12 @@ const navigationGroups: NavigationGroup[] = [
                 url: "/admin/contacts",
                 icon: Users,
                 permissions: [PERMISSIONS.ADMIN_CONTACTS_ACCESS],
+            },
+            {
+                title: "Gestion des organisations",
+                url: "/admin/organizations",
+                icon: Building2,
+                permissions: [PERMISSIONS.ADMIN_ORGANIZATIONS_ACCESS],
             }
         ]
     },
