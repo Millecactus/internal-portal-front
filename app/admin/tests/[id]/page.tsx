@@ -128,6 +128,14 @@ const EXPERTISE_LEVELS = [
     { label: "Avancé", value: "advanced" },
 ];
 
+const SENIORITY_LEVELS = [
+    { label: "Étudiant", value: "student" },
+    { label: "Junior", value: "junior" },
+    { label: "Confirmé", value: "confirmed" },
+    { label: "Senior", value: "senior" },
+    { label: "Expert", value: "expert" },
+];
+
 const TEST_STATE_LABELS: Record<string, string> = {
     pending: "En attente",
     inProgress: "En cours",
@@ -626,20 +634,22 @@ export default function TestDetailsPage() {
                                         <h2 className="text-lg font-semibold mb-4">Informations générales</h2>
                                         <dl className="space-y-4">
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Titre</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">{test.title}</dd>
+                                                <dt className="text-sm font-medium text-muted-foreground">Titre</dt>
+                                                <dd className="mt-1 text-sm text-foreground">{test.title}</dd>
                                             </div>
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Description</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">{test.description}</dd>
+                                                <dt className="text-sm font-medium text-muted-foreground">Description</dt>
+                                                <dd className="mt-1 text-sm text-foreground">{test.description}</dd>
                                             </div>
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Métier ciblé</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">{test.targetJobName}</dd>
+                                                <dt className="text-sm font-medium text-muted-foreground">Métier ciblé</dt>
+                                                <dd className="mt-1 text-sm text-foreground">{test.targetJobName}</dd>
                                             </div>
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Niveau</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">{test.seniorityLevel}</dd>
+                                                <dt className="text-sm font-medium text-muted-foreground">Niveau</dt>
+                                                <dd className="mt-1 text-sm text-foreground">
+                                                    {SENIORITY_LEVELS.find(lvl => lvl.value === test.seniorityLevel)?.label || test.seniorityLevel}
+                                                </dd>
                                             </div>
                                             <div>
                                                 <dt className="text-sm font-medium text-gray-500">État</dt>
@@ -650,14 +660,14 @@ export default function TestDetailsPage() {
                                                 </dd>
                                             </div>
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Date de création</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">
+                                                <dt className="text-sm font-medium text-muted-foreground">Date de création</dt>
+                                                <dd className="mt-1 text-sm text-foreground">
                                                     {new Date(test.createdAt).toLocaleDateString()}
                                                 </dd>
                                             </div>
                                             <div>
-                                                <dt className="text-sm font-medium text-gray-500">Dernière modification</dt>
-                                                <dd className="mt-1 text-sm text-gray-900">
+                                                <dt className="text-sm font-medium text-muted-foreground">Dernière modification</dt>
+                                                <dd className="mt-1 text-sm text-foreground">
                                                     {new Date(test.updatedAt).toLocaleDateString()}
                                                 </dd>
                                             </div>
