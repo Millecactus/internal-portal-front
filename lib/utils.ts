@@ -10,9 +10,9 @@ export function getUser() {
     if (typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
       const userFromSession = sessionStorage.getItem('user');
       if (userFromSession) {
-        return JSON.parse(userFromSession);
+        const parsedUser = JSON.parse(userFromSession);
+        return parsedUser;
       } else if (window.document.cookie && window.document.cookie.includes('user')) {
-        console.log("userFromSession is undefined");
         const userFromCookie = window.document.cookie.split('; ').find(row => row.startsWith('user='));
         if (userFromCookie) {
           sessionStorage.setItem('user', userFromCookie.split('=')[1]);

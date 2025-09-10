@@ -21,14 +21,14 @@ import {
 
 import { getUser } from "@/lib/utils"
 
-const user = getUser() || {
+const defaultUser = {
   firstname: "You",
   lastname: "",
   email: "contact@programisto.fr",
   avatar: "/avatar.png",
 }
 const data = {
-  user: user,
+  user: defaultUser,
   navMain: [
     {
       title: "Dashboard",
@@ -44,13 +44,13 @@ const data = {
       isActive: false,
       permissions: undefined,
     },
-    {
-      title: "Levelling",
-      url: "/levelling",
-      icon: Star,
+    /*{
+      title: "Absences",
+      url: "/leaves",
+      icon: Calendar,
       isActive: false,
       permissions: undefined,
-    },
+    },*/
     {
       title: "Cooptation",
       url: "/cooptation",
@@ -58,13 +58,13 @@ const data = {
       isActive: false,
       permissions: undefined,
     },
-    /*{
-      title: "Absences",
-      url: "/leaves",
-      icon: Calendar,
+    {
+      title: "Levelling",
+      url: "/levelling",
+      icon: Star,
       isActive: false,
       permissions: undefined,
-    }*/
+    }
   ],
   admin: {
     title: "Admin",
@@ -82,6 +82,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { theme } = useTheme()
   const [resolvedTheme, setResolvedTheme] = React.useState<'light' | 'dark'>('light')
   const [mounted, setMounted] = React.useState(false)
+  const [user, setUser] = React.useState(() => getUser() || defaultUser)
   const [activeItem, setActiveItem] = React.useState(() => {
     return data.navMain.find(item => pathname.startsWith(item.url)) || data.navMain[0]
   })
@@ -138,6 +139,37 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
     checkAdminAccess()
+  }, [])
+
+  // Écouter les mises à jour du profil utilisateur
+  React.useEffect(() => {
+    const handleUserProfileUpdate = async (event: CustomEvent) => {
+      const updatedUser = event.detail
+      console.log('AppSidebar reçoit l\'événement userProfileUpdated:', updatedUser)
+      setUser(updatedUser)
+
+      // Recalculer les permissions admin avec les nouvelles données
+      if (updatedUser) {
+        try {
+          console.log('AppSidebar - Données utilisateur reçues pour recalcul admin:', updatedUser)
+          console.log('AppSidebar - Roles présents:', updatedUser.roles)
+          console.log('AppSidebar - Permissions présentes:', updatedUser.permissions)
+
+          const adminRole = await hasRole(updatedUser, ROLES.ADMIN)
+          const adminPermission = await hasPermission(updatedUser, PERMISSIONS.ADMIN_ACCESS)
+          setCanAccessAdmin(adminRole && adminPermission)
+          console.log('AppSidebar - Permissions admin recalculées:', adminRole && adminPermission)
+        } catch (error) {
+          console.error('Erreur lors du recalcul des permissions admin:', error)
+        }
+      }
+    }
+
+    window.addEventListener('userProfileUpdated', handleUserProfileUpdate as unknown as EventListener)
+
+    return () => {
+      window.removeEventListener('userProfileUpdated', handleUserProfileUpdate as unknown as EventListener)
+    }
   }, [])
 
   return (
@@ -219,7 +251,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   )

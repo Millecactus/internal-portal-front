@@ -44,6 +44,7 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion"
+import { LeaveDocuments } from "@/components/leave-documents"
 
 enum LeaveType {
     PAID = 'PAID',
@@ -76,6 +77,7 @@ interface Leave {
     comment?: string
     approvedAt?: string
     rejectionReason?: string
+    documents?: string[]
 }
 
 const typeLabels = {
@@ -140,7 +142,8 @@ export default function LeavesPage() {
         endPeriod: DayPeriod.AFTERNOON,
         type: LeaveType.PAID,
         comment: '',
-        status: LeaveStatus.PENDING
+        status: LeaveStatus.PENDING,
+        documents: [] as string[]
     })
 
     useEffect(() => {
@@ -250,7 +253,8 @@ export default function LeavesPage() {
             endPeriod: DayPeriod.AFTERNOON,
             type: defaultType as LeaveType,
             comment: '',
-            status: LeaveStatus.PENDING
+            status: LeaveStatus.PENDING,
+            documents: []
         })
         setEditingLeave(null)
         setErrorMessage('') // Réinitialiser le message d'erreur
@@ -265,7 +269,8 @@ export default function LeavesPage() {
             endPeriod: timeToPeriod(leave.endDate),
             type: leave.type,
             comment: leave.comment || '',
-            status: leave.status
+            status: leave.status,
+            documents: leave.documents || []
         })
         setErrorMessage('') // Réinitialiser le message d'erreur
         setIsDialogOpen(true)
@@ -434,7 +439,7 @@ export default function LeavesPage() {
                                             </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="type">Type d&apos;absence</Label>
+                                            <Label htmlFor="type">Type d'absence</Label>
                                             <Select
                                                 value={formData.type}
                                                 onValueChange={(value) => setFormData({ ...formData, type: value as LeaveType })}
@@ -470,6 +475,14 @@ export default function LeavesPage() {
                                                 className="min-h-[100px]"
                                             />
                                         </div>
+                                        <div className="space-y-2">
+                                            <Label>Justificatifs d'absence</Label>
+                                            <LeaveDocuments
+                                                documents={formData.documents}
+                                                onChange={(documents) => setFormData({ ...formData, documents })}
+                                                maxDocuments={5}
+                                            />
+                                        </div>
                                         <div className="flex justify-end space-x-2">
                                             <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                                                 Annuler
@@ -490,7 +503,7 @@ export default function LeavesPage() {
                                         <div className="flex flex-col items-start">
                                             <span>{year}</span>
                                             <span className="text-sm font-normal text-gray-500 data-[state=closed]:block data-[state=open]:hidden">
-                                                {leaves.length} {leaves.length === 1 ? 'demande d&apos;absence' : 'demandes d&apos;absence'}
+                                                {leaves.length} {leaves.length === 1 ? 'demande d\'absence' : 'demandes d\'absence'}
                                             </span>
                                         </div>
                                     </AccordionTrigger>
@@ -504,7 +517,8 @@ export default function LeavesPage() {
                                                         <TableHead>Date de fin</TableHead>
                                                         <TableHead>Type</TableHead>
                                                         <TableHead>Commentaire</TableHead>
-                                                        <TableHead>Date d&apos;approbation</TableHead>
+                                                        <TableHead>Justificatifs</TableHead>
+                                                        <TableHead>Date d'approbation</TableHead>
                                                         <TableHead>Raison du rejet</TableHead>
                                                         <TableHead className="w-[100px]">Actions</TableHead>
                                                     </TableRow>
@@ -512,7 +526,7 @@ export default function LeavesPage() {
                                                 <TableBody>
                                                     {leaves.length === 0 ? (
                                                         <TableRow>
-                                                            <TableCell colSpan={8} className="text-center py-4 text-gray-500">
+                                                            <TableCell colSpan={9} className="text-center py-4 text-gray-500">
                                                                 Aucune absence enregistrée pour cette année.
                                                             </TableCell>
                                                         </TableRow>
@@ -534,6 +548,15 @@ export default function LeavesPage() {
                                                                     {availableLeaveTypes.find(t => t.value === leave.type)?.label || typeLabels[leave.type]}
                                                                 </TableCell>
                                                                 <TableCell>{leave.comment || '-'}</TableCell>
+                                                                <TableCell>
+                                                                    {leave.documents && leave.documents.length > 0 ? (
+                                                                        <span className="text-sm text-blue-600">
+                                                                            {leave.documents.length} justificatif{leave.documents.length > 1 ? 's' : ''}
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span className="text-muted-foreground">-</span>
+                                                                    )}
+                                                                </TableCell>
                                                                 <TableCell>{leave.approvedAt ? formatDate(leave.approvedAt) : '-'}</TableCell>
                                                                 <TableCell>{leave.rejectionReason || '-'}</TableCell>
                                                                 <TableCell>

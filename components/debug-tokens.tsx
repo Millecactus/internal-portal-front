@@ -69,7 +69,37 @@ export function DebugTokens() {
 
         checkTokens();
         const interval = setInterval(checkTokens, 1000);
-        return () => clearInterval(interval);
+
+        // Écouter les mises à jour du profil utilisateur
+        const handleUserProfileUpdate = (event: CustomEvent) => {
+            const updatedUser = event.detail;
+            console.log('DebugTokens reçoit l\'événement userProfileUpdated:', updatedUser);
+            setUserData(updatedUser);
+
+            // Mettre à jour sessionStorage aussi
+            sessionStorage.setItem('user', JSON.stringify(updatedUser));
+
+            // Vérifier les permissions admin avec les nouvelles données
+            if (updatedUser) {
+                console.log('DebugTokens - Données utilisateur reçues pour recalcul admin:', updatedUser);
+                console.log('DebugTokens - Roles présents:', updatedUser.roles);
+                console.log('DebugTokens - Permissions présentes:', updatedUser.permissions);
+
+                hasRole(updatedUser, ROLES.ADMIN).then(adminRole => {
+                    hasPermission(updatedUser, PERMISSIONS.ADMIN_ACCESS).then(adminPermission => {
+                        console.log('DebugTokens - Permissions admin recalculées:', adminRole && adminPermission);
+                        setIsAdmin(adminRole && adminPermission);
+                    });
+                });
+            }
+        };
+
+        window.addEventListener('userProfileUpdated', handleUserProfileUpdate as EventListener);
+
+        return () => {
+            clearInterval(interval);
+            window.removeEventListener('userProfileUpdated', handleUserProfileUpdate as EventListener);
+        };
     }, []);
 
     // Ne pas afficher le composant si on n'est pas en développement

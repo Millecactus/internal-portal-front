@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, CheckCircle, X, Clock, AlertCircle } from "lucide-react"
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, CheckCircle, X, Clock, AlertCircle, CheckSquare, Square, Download } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
 import { PERMISSIONS } from "@/lib/roles-utils"
@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { DatePicker } from "@/components/ui/date-picker"
+import { LeaveDocuments } from "@/components/leave-documents"
 
 enum LeaveType {
     PAID = 'PAID',
@@ -88,6 +89,7 @@ interface Leave {
     userFirstname: string
     userLastname: string
     userEmail: string
+    documents?: string[]
     createdAt: string
     updatedAt: string
 }
@@ -154,6 +156,12 @@ export default function AdminLeavesPage() {
     const [isEditOpen, setIsEditOpen] = React.useState(false)
     const [isDeleteOpen, setIsDeleteOpen] = React.useState(false)
     const [selectedLeave, setSelectedLeave] = React.useState<Leave | null>(null)
+
+    // États pour la sélection en masse
+    const [selectedLeaves, setSelectedLeaves] = React.useState<Set<string>>(new Set())
+    const [isBatchDialogOpen, setIsBatchDialogOpen] = React.useState(false)
+    const [batchAction, setBatchAction] = React.useState<'APPROVED' | 'REJECTED' | null>(null)
+    const [batchRejectionReason, setBatchRejectionReason] = React.useState('')
     const [pagination, setPagination] = React.useState<PaginationData>({
         currentPage: 1,
         totalPages: 1,
@@ -177,7 +185,8 @@ export default function AdminLeavesPage() {
         type: LeaveType.PAID,
         comment: '',
         status: LeaveStatus.PENDING,
-        userId: ''
+        userId: '',
+        documents: [] as string[]
     })
     const [errorMessage, setErrorMessage] = React.useState<string>('')
 
@@ -268,7 +277,8 @@ export default function AdminLeavesPage() {
                     type: LeaveType.PAID,
                     comment: '',
                     status: LeaveStatus.PENDING,
-                    userId: ''
+                    userId: '',
+                    documents: []
                 })
                 setErrorMessage('')
             }
@@ -340,9 +350,117 @@ export default function AdminLeavesPage() {
             type: LeaveType.PAID,
             comment: '',
             status: LeaveStatus.PENDING,
-            userId: ''
+            userId: '',
+            documents: []
         })
         setErrorMessage('')
+    }
+
+    // Fonctions pour la sélection en masse
+    const isAllSelected = leaves.length > 0 && selectedLeaves.size === leaves.length
+    const isIndeterminate = selectedLeaves.size > 0 && selectedLeaves.size < leaves.length
+
+    const handleSelectAll = () => {
+        if (isAllSelected) {
+            setSelectedLeaves(new Set())
+        } else {
+            setSelectedLeaves(new Set(leaves.map(leave => leave._id)))
+        }
+    }
+
+    const handleSelectLeave = (leaveId: string) => {
+        const newSelected = new Set(selectedLeaves)
+        if (newSelected.has(leaveId)) {
+            newSelected.delete(leaveId)
+        } else {
+            newSelected.add(leaveId)
+        }
+        setSelectedLeaves(newSelected)
+    }
+
+    const handleBatchAction = (action: 'APPROVED' | 'REJECTED') => {
+        setBatchAction(action)
+        setBatchRejectionReason('')
+        setIsBatchDialogOpen(true)
+    }
+
+    const handleBatchSubmit = async () => {
+        if (!batchAction || selectedLeaves.size === 0) return
+
+        if (batchAction === 'REJECTED' && !batchRejectionReason.trim()) {
+            setErrorMessage('La raison du rejet est requise.')
+            return
+        }
+
+        try {
+            const response = await fetchAPI('/leaves-admin/batch-review', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    leaveIds: Array.from(selectedLeaves),
+                    status: batchAction,
+                    rejectionReason: batchAction === 'REJECTED' ? batchRejectionReason : undefined
+                }),
+            })
+
+            if (response.ok) {
+                const data = await response.json()
+                console.log('Batch review result:', data)
+
+                // Recharger les données pour avoir les statuts mis à jour
+                const queryParams = new URLSearchParams({
+                    page: pagination.currentPage.toString(),
+                    limit: pagination.itemsPerPage.toString(),
+                    ...(filters.search && { search: filters.search }),
+                    ...(filters.status && filters.status !== 'all' && { status: filters.status }),
+                    ...(filters.type && filters.type !== 'all' && { type: filters.type }),
+                    sortBy: filters.sortBy,
+                    sortOrder: filters.sortOrder
+                })
+
+                const refreshResponse = await fetchAPI(`/leaves-admin?${queryParams.toString()}`)
+                const refreshData: LeaveResponse = await refreshResponse.json()
+                setLeaves(refreshData.data)
+                setPagination(refreshData.pagination)
+
+                // Réinitialiser la sélection
+                setSelectedLeaves(new Set())
+                setIsBatchDialogOpen(false)
+                setBatchAction(null)
+                setBatchRejectionReason('')
+                setErrorMessage('')
+            } else {
+                const errorData = await response.json()
+                setErrorMessage(errorData.error || 'Erreur lors de la validation en masse')
+            }
+        } catch (error) {
+            console.error('Erreur lors de la validation en masse:', error)
+            setErrorMessage('Erreur lors de la validation en masse')
+        }
+    }
+
+    // Fonction pour télécharger un document
+    const handleDownloadDocument = async (documentId: string, fileName?: string) => {
+        try {
+            const response = await fetchAPI(`/edrm-storage/files/${documentId}/download`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.data.url) {
+                    // Utiliser l'URL directe retournée par l'API
+                    const a = document.createElement('a');
+                    a.href = data.data.url;
+                    a.download = data.data.filename || fileName || `justificatif_${documentId.slice(-8)}`;
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                }
+            }
+        } catch (error) {
+            console.error('Erreur lors du téléchargement:', error);
+        }
     }
 
     return (
@@ -507,6 +625,14 @@ export default function AdminLeavesPage() {
                                                         className="min-h-[100px]"
                                                     />
                                                 </div>
+                                                <div className="space-y-2">
+                                                    <Label>Justificatifs d'absence</Label>
+                                                    <LeaveDocuments
+                                                        documents={newLeave.documents}
+                                                        onChange={(documents) => setNewLeave({ ...newLeave, documents })}
+                                                        maxDocuments={5}
+                                                    />
+                                                </div>
                                                 <DialogFooter>
                                                     <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                                                         Annuler
@@ -522,6 +648,42 @@ export default function AdminLeavesPage() {
                             </CardHeader>
                             <CardContent>
                                 <div className="flex flex-col gap-4">
+                                    {/* Actions en masse */}
+                                    {selectedLeaves.size > 0 && (
+                                        <div className="flex items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                                            <span className="text-sm font-medium text-blue-800">
+                                                {selectedLeaves.size} congé(s) sélectionné(s)
+                                            </span>
+                                            <div className="flex gap-2 ml-auto">
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => handleBatchAction('APPROVED')}
+                                                    className="text-green-600 border-green-200 hover:bg-green-50"
+                                                >
+                                                    <CheckCircle className="mr-1 h-4 w-4" />
+                                                    Approuver
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => handleBatchAction('REJECTED')}
+                                                    className="text-red-600 border-red-200 hover:bg-red-50"
+                                                >
+                                                    <X className="mr-1 h-4 w-4" />
+                                                    Rejeter
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    onClick={() => setSelectedLeaves(new Set())}
+                                                >
+                                                    Annuler
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {/* Filtres */}
                                     <div className="flex flex-wrap gap-4">
                                         <div className="flex-1 min-w-[200px]">
@@ -589,25 +751,56 @@ export default function AdminLeavesPage() {
                                         <Table>
                                             <TableHeader>
                                                 <TableRow>
+                                                    <TableHead className="w-[50px]">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            onClick={handleSelectAll}
+                                                            className="h-6 w-6"
+                                                        >
+                                                            {isAllSelected ? (
+                                                                <CheckSquare className="h-4 w-4" />
+                                                            ) : isIndeterminate ? (
+                                                                <div className="h-4 w-4 border-2 border-primary rounded-sm bg-primary/20" />
+                                                            ) : (
+                                                                <Square className="h-4 w-4" />
+                                                            )}
+                                                        </Button>
+                                                    </TableHead>
                                                     <TableHead>Utilisateur</TableHead>
                                                     <TableHead>Statut</TableHead>
                                                     <TableHead>Date de début</TableHead>
                                                     <TableHead>Date de fin</TableHead>
                                                     <TableHead>Type</TableHead>
                                                     <TableHead>Commentaire</TableHead>
+                                                    <TableHead>Justificatifs</TableHead>
                                                     <TableHead className="w-[100px]">Actions</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
                                                 {leaves.length === 0 ? (
                                                     <TableRow>
-                                                        <TableCell colSpan={7} className="text-center py-4 text-muted-foreground">
+                                                        <TableCell colSpan={9} className="text-center py-4 text-muted-foreground">
                                                             Aucune absence trouvée.
                                                         </TableCell>
                                                     </TableRow>
                                                 ) : (
                                                     leaves.map((leave) => (
                                                         <TableRow key={leave._id}>
+                                                            <TableCell>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    onClick={() => handleSelectLeave(leave._id)}
+                                                                    className="h-6 w-6"
+                                                                >
+                                                                    {selectedLeaves.has(leave._id) ? (
+                                                                        <CheckSquare className="h-4 w-4" />
+                                                                    ) : (
+                                                                        <Square className="h-4 w-4" />
+                                                                    )}
+                                                                </Button>
+                                                            </TableCell>
                                                             <TableCell>
                                                                 <div>
                                                                     <div className="font-medium">
@@ -631,6 +824,44 @@ export default function AdminLeavesPage() {
                                                             <TableCell>{typeLabels[leave.type] || leave.type}</TableCell>
                                                             <TableCell className="max-w-[200px] truncate">
                                                                 {leave.comment || '-'}
+                                                            </TableCell>
+                                                            <TableCell>
+                                                                {leave.documents && leave.documents.length > 0 ? (
+                                                                    <div className="flex items-center gap-2">
+                                                                        <Badge
+                                                                            variant="secondary"
+                                                                            className="cursor-pointer hover:bg-secondary/80 transition-colors"
+                                                                            onClick={() => {
+                                                                                // Si un seul document, le télécharger directement
+                                                                                if (leave.documents && leave.documents.length === 1) {
+                                                                                    handleDownloadDocument(leave.documents[0]);
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            {leave.documents.length} justificatif{leave.documents.length > 1 ? 's' : ''}
+                                                                        </Badge>
+                                                                        {leave.documents.length > 1 && (
+                                                                            <Button
+                                                                                variant="ghost"
+                                                                                size="sm"
+                                                                                onClick={() => {
+                                                                                    // Télécharger tous les documents
+                                                                                    leave.documents?.forEach((docId, index) => {
+                                                                                        setTimeout(() => {
+                                                                                            handleDownloadDocument(docId);
+                                                                                        }, index * 500); // Délai pour éviter les conflits
+                                                                                    });
+                                                                                }}
+                                                                                className="h-6 w-6 p-0"
+                                                                                title="Télécharger tous les justificatifs"
+                                                                            >
+                                                                                <Download className="h-3 w-3" />
+                                                                            </Button>
+                                                                        )}
+                                                                    </div>
+                                                                ) : (
+                                                                    <span className="text-muted-foreground">-</span>
+                                                                )}
                                                             </TableCell>
                                                             <TableCell>
                                                                 <div className="flex gap-2">
@@ -795,6 +1026,14 @@ export default function AdminLeavesPage() {
                                     className="min-h-[100px]"
                                 />
                             </div>
+                            <div className="space-y-2">
+                                <Label>Justificatifs d'absence</Label>
+                                <LeaveDocuments
+                                    documents={selectedLeave.documents || []}
+                                    onChange={(documents) => setSelectedLeave({ ...selectedLeave, documents })}
+                                    maxDocuments={5}
+                                />
+                            </div>
                             {selectedLeave.status === LeaveStatus.REJECTED && (
                                 <div className="space-y-2">
                                     <Label htmlFor="rejectionReason">Raison du rejet</Label>
@@ -834,6 +1073,52 @@ export default function AdminLeavesPage() {
                         </Button>
                         <Button variant="destructive" onClick={handleDelete}>
                             Supprimer
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* Dialog de validation en masse */}
+            <Dialog open={isBatchDialogOpen} onOpenChange={setIsBatchDialogOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>
+                            {batchAction === 'APPROVED' ? 'Approuver les congés' : 'Rejeter les congés'}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {batchAction === 'APPROVED'
+                                ? `Vous êtes sur le point d'approuver ${selectedLeaves.size} congé(s). Cette action est irréversible.`
+                                : `Vous êtes sur le point de rejeter ${selectedLeaves.size} congé(s). Veuillez indiquer la raison du rejet.`
+                            }
+                        </DialogDescription>
+                    </DialogHeader>
+                    {errorMessage && (
+                        <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                            <p className="text-sm text-red-600">{errorMessage}</p>
+                        </div>
+                    )}
+                    {batchAction === 'REJECTED' && (
+                        <div className="space-y-2">
+                            <Label htmlFor="batchRejectionReason">Raison du rejet *</Label>
+                            <Textarea
+                                id="batchRejectionReason"
+                                value={batchRejectionReason}
+                                onChange={(e) => setBatchRejectionReason(e.target.value)}
+                                placeholder="Expliquer la raison du rejet..."
+                                className="min-h-[100px]"
+                                required
+                            />
+                        </div>
+                    )}
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setIsBatchDialogOpen(false)}>
+                            Annuler
+                        </Button>
+                        <Button
+                            onClick={handleBatchSubmit}
+                            variant={batchAction === 'REJECTED' ? 'destructive' : 'default'}
+                        >
+                            {batchAction === 'APPROVED' ? 'Approuver' : 'Rejeter'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

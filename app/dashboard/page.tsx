@@ -23,6 +23,7 @@ import { Star, Award, CheckCircle, Mail, DollarSign, Calendar } from 'lucide-rea
 import Image from 'next/image'; // Importation de l'élément Image de Next.js
 import Link from 'next/link'; // Ajout de l'import de Link
 import { EventImage } from "@/components/ui/event-image"
+import { ProfilePhoto } from "@/components/ui/profile-photo"
 
 interface Event {
   _id: string; // Ajout de l'ID
@@ -199,12 +200,11 @@ export default function Page() {
           <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
             {profileData && (
               <div className="p-4 bg-card rounded-lg shadow mb-4 flex items-center gap-4">
-                <Image
-                  src="/avatar.png"
-                  alt="Photo de profil"
+                <ProfilePhoto
                   width={64}
                   height={64}
                   className="w-16 h-16 rounded-full flex-shrink-0"
+                  alt={`Photo de profil de ${profileData.firstname} ${profileData.lastname}`}
                 />
                 <div>
                   <h3 className="text-lg font-medium">Bienvenue !</h3>

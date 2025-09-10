@@ -26,6 +26,7 @@ interface UploadedFile {
     name: string
     size: number
     type: string
+    url?: string
 }
 
 export function FileUpload({
@@ -46,33 +47,96 @@ export function FileUpload({
 
     const { uploadFile, isUploading, progress, error, resetUpload } = useFileUpload()
 
-    // Fonction pour récupérer l'URL de l'image
-    const fetchImageUrl = async (fileId: string) => {
+    // Fonction pour détecter le type MIME à partir de l'extension du fichier
+    const getMimeTypeFromFilename = (filename: string): string => {
+        const extension = filename.toLowerCase().split('.').pop()
+        const mimeTypes: { [key: string]: string } = {
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'gif': 'image/gif',
+            'webp': 'image/webp',
+            'svg': 'image/svg+xml',
+            'bmp': 'image/bmp',
+            'ico': 'image/x-icon',
+            'tiff': 'image/tiff',
+            'pdf': 'application/pdf',
+            'doc': 'application/msword',
+            'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'txt': 'text/plain',
+            'zip': 'application/zip'
+        }
+        return mimeTypes[extension || ''] || 'application/octet-stream'
+    }
+
+    // Fonction pour récupérer les métadonnées du fichier
+    const fetchFileMetadata = async (fileId: string): Promise<UploadedFile | null> => {
         try {
+            console.log('🔍 Récupération des métadonnées pour le fichier:', fileId)
             const response = await fetchAPI(`/edrm-storage/files/${fileId}/download`)
             if (response.ok) {
                 const data = await response.json()
-                if (data.success && data.data.url) {
-                    setImageUrl(data.data.url)
+                console.log('📄 Réponse API complète:', data)
+                if (data.success && data.data) {
+                    const filename = data.data.filename || `Fichier ${fileId.slice(-8)}`
+                    const detectedMimeType = getMimeTypeFromFilename(filename)
+                    const apiMimeType = data.data.contentType || 'application/octet-stream'
+
+                    // Utiliser le type MIME détecté à partir du nom de fichier si l'API retourne un type générique
+                    const finalMimeType = (apiMimeType === 'application/octet-stream' && detectedMimeType !== 'application/octet-stream')
+                        ? detectedMimeType
+                        : apiMimeType
+
+                    const fileMetadata: UploadedFile = {
+                        id: fileId,
+                        name: filename,
+                        size: data.data.size || 0,
+                        type: finalMimeType,
+                        url: data.data.url
+                    }
+
+                    console.log('📋 Métadonnées du fichier:', fileMetadata)
+                    console.log('🖼️ URL de l\'image:', data.data.url)
+                    console.log('🎯 Type API:', apiMimeType)
+                    console.log('🎯 Type détecté:', detectedMimeType)
+                    console.log('🎯 Type final:', finalMimeType)
+                    console.log('✅ Est-ce une image?', fileMetadata.type.startsWith('image/'))
+
+                    // Récupérer l'URL si c'est une image
+                    if (data.data.url && fileMetadata.type.startsWith('image/')) {
+                        console.log('🖼️ Définition de l\'URL de l\'image:', data.data.url)
+                        setImageUrl(data.data.url)
+                    } else {
+                        console.log('❌ Pas d\'URL ou pas une image')
+                    }
+
+                    return fileMetadata
                 }
+            } else {
+                console.error('❌ Erreur de réponse API:', response.status, response.statusText)
             }
         } catch (error) {
-            console.error('Erreur lors de la récupération de l\'URL de l\'image:', error)
+            console.error('Erreur lors de la récupération des métadonnées du fichier:', error)
+        }
+
+        // Fallback si l'API échoue
+        return {
+            id: fileId,
+            name: `Fichier ${fileId.slice(-8)}`,
+            size: 0,
+            type: 'application/octet-stream'
         }
     }
 
     // Initialiser avec la valeur existante si c'est un ID de fichier
     React.useEffect(() => {
         if (value && !uploadedFile) {
-            // Ici on pourrait récupérer les infos du fichier depuis l'API
-            setUploadedFile({
-                id: value,
-                name: "Fichier existant",
-                size: 0,
-                type: "image/*"
+            // Récupérer les métadonnées du fichier depuis l'API
+            fetchFileMetadata(value).then((metadata) => {
+                if (metadata) {
+                    setUploadedFile(metadata)
+                }
             })
-            // Récupérer l'URL de l'image
-            fetchImageUrl(value)
         }
     }, [value, uploadedFile])
 
@@ -99,17 +163,36 @@ export function FileUpload({
             const result = await uploadFile(file, entityName, tenantId)
 
             if (result) {
+                console.log('📤 Upload réussi:', result)
+
+                // Détecter le type MIME à partir du nom de fichier
+                const detectedMimeType = getMimeTypeFromFilename(result.fileName)
+                const finalMimeType = (result.mimeType === 'application/octet-stream' && detectedMimeType !== 'application/octet-stream')
+                    ? detectedMimeType
+                    : result.mimeType
+
                 const uploadedFileData: UploadedFile = {
                     id: result.fileId,
                     name: result.fileName,
                     size: result.fileSize,
-                    type: result.mimeType
+                    type: finalMimeType,
+                    url: result.url
                 }
 
+                console.log('📋 Données du fichier uploadé:', uploadedFileData)
                 setUploadedFile(uploadedFileData)
                 onChange(result.fileId)
-                // Récupérer l'URL de l'image après l'upload
-                fetchImageUrl(result.fileId)
+
+                // Récupérer l'URL de l'image via l'API après l'upload pour s'assurer d'avoir la bonne URL
+                if (finalMimeType.startsWith('image/')) {
+                    console.log('🖼️ Récupération de l\'URL de l\'image via l\'API...')
+                    fetchFileMetadata(result.fileId).then((metadata) => {
+                        if (metadata && metadata.url) {
+                            console.log('✅ URL de l\'image récupérée:', metadata.url)
+                            setImageUrl(metadata.url)
+                        }
+                    })
+                }
             }
 
         } catch (err) {
@@ -162,14 +245,22 @@ export function FileUpload({
     }
 
     if (uploadedFile) {
+        console.log('🎨 Rendu du fichier uploadé:', uploadedFile)
+        console.log('🖼️ imageUrl state:', imageUrl)
+        console.log('🔗 uploadedFile.url:', uploadedFile.url)
+        console.log('🎯 Type de fichier:', uploadedFile.type)
+        console.log('✅ Est-ce une image?', uploadedFile.type.startsWith('image/'))
+        console.log('🖼️ URL disponible?', !!(imageUrl || uploadedFile.url))
+
         return (
             <div className={cn("space-y-2", className)}>
                 <div className="flex items-center gap-3 p-3 border rounded-lg bg-secondary/50">
-                    {uploadedFile.type.startsWith('image/') && imageUrl ? (
+                    {uploadedFile.type.startsWith('image/') && (imageUrl || uploadedFile.url) ? (
                         <img
-                            src={imageUrl}
+                            src={imageUrl || uploadedFile.url}
                             alt={uploadedFile.name}
                             className="h-8 w-8 rounded object-cover"
+                            onLoad={() => console.log('✅ Image chargée avec succès:', imageUrl || uploadedFile.url)}
                         />
                     ) : (
                         <File className="h-8 w-8 text-gray-500" />
