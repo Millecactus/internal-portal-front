@@ -115,7 +115,7 @@ const navigationGroups: NavigationGroup[] = [
                 title: "Contrats de travail",
                 url: "/admin/work-contracts",
                 icon: FileCheck,
-                permissions: [PERMISSIONS.ADMIN_ACCESS],
+                permissions: [PERMISSIONS.ADMIN_WORK_CONTRACTS_ACCESS],
             }
         ]
     },
