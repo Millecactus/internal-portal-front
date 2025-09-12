@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 
 import { ThemeProvider } from "@/components/theme-provider"
+import { getUser } from "@/lib/utils"
 
 // Interfaces pour le typage
 interface NavigationItem {
@@ -240,10 +241,11 @@ function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>)
                     group.items ? group.items : [{ ...group, url: group.url || '/admin' }]
                 )
 
+                const user = getUser()
                 for (const item of allItems) {
                     if (item.permissions) {
                         const hasAccess = await Promise.all(
-                            item.permissions.map((permission: string) => hasPermission(null, permission))
+                            item.permissions.map((permission: string) => hasPermission(user, permission))
                         )
                         permissions[item.url] = hasAccess.some((has: boolean) => has)
                     } else {

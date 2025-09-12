@@ -163,7 +163,7 @@ export function AppHeader({ currentPage = "Dashboard", breadcrumbItems = [] }: A
             {/* Bouton Admin */}
             {canAccessAdmin && !isCheckingAdmin && (
                 <div className="flex items-center">
-                    <Link href="/admin">
+                    <Link href="/admin" target="_blank">
                         <button className="flex items-center gap-2 rounded-lg p-2 hover:bg-accent transition-colors">
                             <Command className="h-5 w-5" />
                             <span className="hidden md:block text-sm font-medium">Admin</span>
