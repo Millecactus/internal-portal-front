@@ -14,6 +14,7 @@ import { fetchAPI } from "@/lib/api-request-utils"
 import { ExternalLink, Mail, Phone, MapPin, Calendar, Building2, Pencil, Trash2, Plus, UserMinus, FileText, Hash, Globe } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Separator } from "@/components/ui/separator"
 import {
     Dialog,
     DialogContent,
