@@ -1,17 +1,10 @@
 'use client'
 
 import { AppSidebar } from "@/components/app-sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
+import { AppHeader } from "@/components/app-header"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { fetchAPI } from "@/lib/api-request-utils"
 import { useState, useEffect } from 'react'
@@ -67,6 +60,7 @@ export default function EventsPage() {
             <SidebarProvider defaultOpen={false}>
                 <AppSidebar />
                 <SidebarInset>
+                    <AppHeader currentPage="Événements" />
                     <div className="p-4 text-foreground">Chargement...</div>
                 </SidebarInset>
             </SidebarProvider>
@@ -78,17 +72,7 @@ export default function EventsPage() {
             <SidebarProvider defaultOpen={false}>
                 <AppSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem>
-                                    <BreadcrumbLink href="/events">Événements</BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AppHeader currentPage="Événements" />
 
                     <div className="p-6 bg-background">
                         <div className="mb-6">
@@ -107,7 +91,7 @@ export default function EventsPage() {
                                 {events.map((event) => {
                                     const eventDate = new Date(event.date)
                                     const isPast = eventDate < new Date()
-                                    
+
                                     return (
                                         <Link
                                             href={`/events/${event._id}`}
@@ -132,16 +116,16 @@ export default function EventsPage() {
                                                         {EVENT_TYPE_TRANSLATIONS[event.type]}
                                                     </div>
                                                 </div>
-                                                
+
                                                 <div className="p-4 space-y-3">
                                                     <h3 className="text-lg font-semibold line-clamp-2 group-hover:text-primary transition-colors">
                                                         {event.name}
                                                     </h3>
-                                                    
+
                                                     <p className="text-sm text-muted-foreground line-clamp-2">
                                                         {event.description}
                                                     </p>
-                                                    
+
                                                     <div className="space-y-2 text-sm">
                                                         <div className="flex items-center gap-2 text-muted-foreground">
                                                             <Clock className="h-4 w-4" />
@@ -155,14 +139,14 @@ export default function EventsPage() {
                                                                 })}
                                                             </span>
                                                         </div>
-                                                        
+
                                                         {event.location && (
                                                             <div className="flex items-center gap-2 text-muted-foreground">
                                                                 <MapPin className="h-4 w-4" />
                                                                 <span className="truncate">{event.location}</span>
                                                             </div>
                                                         )}
-                                                        
+
                                                         <div className="flex items-center gap-2 text-muted-foreground">
                                                             <Users className="h-4 w-4" />
                                                             <span>

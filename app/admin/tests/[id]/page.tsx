@@ -42,10 +42,8 @@ import {
 } from "@/components/ui/table";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin-sidebar";
+import { AdminHeader } from "@/components/admin-header";
 import { SidebarInset } from "@/components/ui/sidebar";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { AuthGuard } from "@/components/auth-guard";
 import { PERMISSIONS } from "@/lib/roles-utils";
@@ -604,25 +602,13 @@ export default function TestDetailsPage() {
             <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_TESTS_ACCESS]}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin/tests">Tests</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem>
-                                    <BreadcrumbLink href={`/admin/tests/${testId}`}>{test.title}</BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Tests", href: "/admin/tests" },
+                            { label: test.title, href: `/admin/tests/${testId}` }
+                        ]}
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">

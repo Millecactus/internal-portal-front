@@ -17,20 +17,13 @@ import { getUser } from '@/lib/utils'
 import { FileUpload } from '@/components/ui/file-upload'
 import { fetchAPI } from '@/lib/api-request-utils'
 import { AppSidebar } from '@/components/app-sidebar'
+import { AppHeader } from '@/components/app-header'
 import { ROLES, PERMISSIONS } from '@/lib/roles-utils'
 import MD5 from 'crypto-js/md5'
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from '@/components/ui/sidebar'
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-} from '@/components/ui/breadcrumb'
-import { Separator } from '@/components/ui/separator'
 
 interface UserProfile {
     firstname: string
@@ -299,17 +292,7 @@ export default function ProfilePage() {
             <SidebarProvider defaultOpen={false}>
                 <AppSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="#">Mon Profil</BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AppHeader currentPage="Mon Profil" />
                     <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <div className="flex items-center justify-center h-64">
                             <div className="text-center">
@@ -327,17 +310,7 @@ export default function ProfilePage() {
         <SidebarProvider defaultOpen={false}>
             <AppSidebar />
             <SidebarInset>
-                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="#">Mon Profil</BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
+                <AppHeader currentPage="Mon Profil" />
                 <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                     <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                         <div className="flex justify-between items-center">

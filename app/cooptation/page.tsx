@@ -22,18 +22,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Plus, Pencil, Mail, Clock, X, CheckCircle, Trash2 } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
+import { AppHeader } from "@/components/app-header"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { fetchAPI } from "@/lib/api-request-utils"
 import confetti from 'canvas-confetti'
@@ -198,17 +191,7 @@ export default function CooptationPage() {
         <SidebarProvider defaultOpen={false}>
             <AppSidebar />
             <SidebarInset>
-                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="#">Cooptation</BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
+                <AppHeader currentPage="Cooptation" />
                 <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                     <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                         <div className="flex justify-between items-center">

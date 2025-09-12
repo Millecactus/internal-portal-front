@@ -4,20 +4,13 @@ import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowLeft, Save, Send } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AdminHeader } from "@/components/admin-header"
 import { AuthGuard } from "@/components/auth-guard"
 import { PERMISSIONS } from "@/lib/roles-utils"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Input } from "@/components/ui/input"
@@ -252,27 +245,13 @@ export default function AdminEmailTemplateEditPage() {
             <SidebarProvider defaultOpen={true}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin/email-templates">Templates de mail</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href={`/admin/email-templates/${templateId}/edit`}>
-                                        {template.name}
-                                    </BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Templates de mail", href: "/admin/email-templates" },
+                            { label: template.name, href: `/admin/email-templates/${templateId}/edit` }
+                        ]}
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <div className="flex items-center justify-between">
                             <Button variant="outline" onClick={() => router.push('/admin/email-templates')}>

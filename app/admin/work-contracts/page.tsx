@@ -11,21 +11,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Pagination } from '@/components/ui/pagination';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AdminSidebar } from '@/components/admin-sidebar';
+import { AdminHeader } from '@/components/admin-header';
 import { AuthGuard } from '@/components/auth-guard';
 import { PERMISSIONS } from '@/lib/roles-utils';
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from '@/components/ui/sidebar';
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import { Separator } from '@/components/ui/separator';
 import { userAPI, workContractUtils } from '@/lib/work-contract-api';
 import { User, WorkContract, UserSearchParams } from '@/types/work-contract';
 
@@ -146,21 +138,12 @@ export default function WorkContractsPage() {
             <SidebarProvider>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin/work-contracts">Contrats de travail</BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Contrats de travail", href: "/admin/work-contracts" }
+                        ]}
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">

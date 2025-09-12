@@ -4,23 +4,14 @@ import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Settings, Shield } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AdminHeader } from "@/components/admin-header"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { AuthGuard } from "@/components/auth-guard"
 import { DebugTokens } from "@/components/debug-tokens"
 import { ROLES, PERMISSIONS } from "@/lib/roles-utils"
-
-import { Separator } from "@/components/ui/separator"
 
 export default function AdminPage() {
     return (
@@ -31,21 +22,12 @@ export default function AdminPage() {
             <SidebarProvider defaultOpen={true}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin Dashboard</BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Admin Dashboard", href: "/admin" }
+                        ]}
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                         <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
                             <div className="flex justify-between items-center">

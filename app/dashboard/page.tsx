@@ -1,17 +1,10 @@
 'use client'
 
 import { AppSidebar } from "@/components/app-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
+import { AppHeader } from "@/components/app-header"
 import {
   SidebarInset,
   SidebarProvider,
-  SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { fetchAPI } from "@/lib/api-request-utils"
 import { CircleParking } from 'lucide-react'; // Importation de l'icône de calendrier
@@ -176,6 +169,7 @@ export default function Page() {
     fetchEvents();
   }, []);
 
+
   const totalXP = userData?.xpHistory.reduce((acc, entry) => acc + entry.amount, 0) || 0;
   const completedQuestsCount = userData?.completedQuests.length || 0;
   const badgesCount = userData?.badges.length || 0;
@@ -186,17 +180,7 @@ export default function Page() {
       <SidebarProvider defaultOpen={false}>
         <AppSidebar />
         <SidebarInset>
-          <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </header>
+          <AppHeader currentPage="Dashboard" />
           <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
             {profileData && (
               <div className="p-4 bg-card rounded-lg shadow mb-4 flex items-center gap-4">

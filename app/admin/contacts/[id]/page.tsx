@@ -3,20 +3,13 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AdminHeader } from "@/components/admin-header"
 import { AuthGuard } from "@/components/auth-guard"
 import { PERMISSIONS } from "@/lib/roles-utils"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { fetchAPI } from "@/lib/api-request-utils"
 import { ExternalLink, Mail, Phone, MapPin, Calendar, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2, Building2, Plus, UserMinus } from "lucide-react"
@@ -324,25 +317,13 @@ export default function ContactPage({ params }: ContactPageProps) {
                 <SidebarProvider defaultOpen={true}>
                     <AdminSidebar />
                     <SidebarInset>
-                        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                            <SidebarTrigger className="-ml-1" />
-                            <Separator orientation="vertical" className="mr-2 h-4" />
-                            <Breadcrumb>
-                                <BreadcrumbList>
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="/admin/contacts">Gestion des contacts</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href={`/admin/contacts/${contactId}`}>Détail du contact</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                </BreadcrumbList>
-                            </Breadcrumb>
-                        </header>
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des contacts", href: "/admin/contacts" },
+                                { label: "Détail du contact", href: `/admin/contacts/${contactId}` }
+                            ]}
+                        />
                         <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                             <Card>
                                 <CardHeader>
@@ -361,27 +342,13 @@ export default function ContactPage({ params }: ContactPageProps) {
             <SidebarProvider defaultOpen={true}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin/contacts">Gestion des contacts</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href={`/admin/contacts/${contactId}`}>
-                                        {contact.firstname} {contact.lastname}
-                                    </BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Gestion des contacts", href: "/admin/contacts" },
+                            { label: `${contact.firstname} ${contact.lastname}`, href: `/admin/contacts/${contactId}` }
+                        ]}
+                    />
 
                     <div className="flex flex-1 gap-4 p-4 bg-background min-h-[calc(100vh-65px)] overflow-y-auto">
                         {/* Colonne de gauche - Informations du contact */}

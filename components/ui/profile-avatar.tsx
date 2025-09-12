@@ -31,13 +31,10 @@ interface ProfilePhotoData {
 
 export function ProfileAvatar({ user, className = "h-8 w-8 rounded-lg", size = 'md' }: ProfileAvatarProps) {
     const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
         const fetchProfilePhoto = async () => {
             try {
-                setIsLoading(true)
-
                 // Récupérer les informations de la photo de profil
                 const response = await fetchAPI('/user-internal/profile/photo')
 
@@ -59,8 +56,6 @@ export function ProfileAvatar({ user, className = "h-8 w-8 rounded-lg", size = '
                 }
             } catch (error) {
                 console.error('Erreur lors de la récupération de la photo de profil:', error)
-            } finally {
-                setIsLoading(false)
             }
         }
 
@@ -69,12 +64,14 @@ export function ProfileAvatar({ user, className = "h-8 w-8 rounded-lg", size = '
 
     return (
         <Avatar className={className}>
-            <AvatarImage
-                src={profilePhotoUrl || user.avatar}
-                alt={`${user.firstname} ${user.lastname}`}
-                onError={() => setProfilePhotoUrl(null)}
-            />
-            <AvatarFallback className="rounded-lg">
+            {profilePhotoUrl && (
+                <AvatarImage
+                    src={profilePhotoUrl}
+                    alt={`${user.firstname} ${user.lastname}`}
+                    onError={() => setProfilePhotoUrl(null)}
+                />
+            )}
+            <AvatarFallback className="rounded-lg bg-primary/10 text-primary font-medium">
                 {user.firstname.charAt(0)}{user.lastname.charAt(0)}
             </AvatarFallback>
         </Avatar>

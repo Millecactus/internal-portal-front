@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings, FileCheck, Building2 } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings, FileCheck, Building2, FolderOpen } from "lucide-react"
 import { PERMISSIONS, hasPermission, getPermissionFromUrl } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -17,8 +17,6 @@ import {
     SidebarFooter
 } from "@/components/ui/sidebar"
 
-import { NavUser } from "@/components/nav-user"
-import { getUser } from "@/lib/utils"
 import { ThemeProvider } from "@/components/theme-provider"
 
 // Interfaces pour le typage
@@ -39,12 +37,6 @@ interface NavigationGroup {
 
 type NavigationElement = NavigationItem | NavigationGroup;
 
-const user = getUser() || {
-    firstname: "You",
-    lastname: "",
-    email: "contact@programisto.fr",
-    avatar: "/avatar.png",
-}
 
 const navigationGroups: NavigationGroup[] = [
     {
@@ -174,6 +166,18 @@ const navigationGroups: NavigationGroup[] = [
         ]
     },
     {
+        title: "Projets",
+        icon: FolderOpen,
+        items: [
+            {
+                title: "Gestion des projets",
+                url: "/admin/projects",
+                icon: FolderOpen,
+                permissions: [PERMISSIONS.ADMIN_ACCESS],
+            }
+        ]
+    },
+    {
         title: "Paramètres",
         icon: Settings,
         items: [
@@ -187,12 +191,6 @@ const navigationGroups: NavigationGroup[] = [
     }
 ]
 
-const userAccess = {
-    title: "Dashboard",
-    url: "/dashboard",
-    icon: Command,
-    permissions: undefined,
-}
 
 export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return (
@@ -245,7 +243,7 @@ function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>)
                 for (const item of allItems) {
                     if (item.permissions) {
                         const hasAccess = await Promise.all(
-                            item.permissions.map((permission: string) => hasPermission(user, permission))
+                            item.permissions.map((permission: string) => hasPermission(null, permission))
                         )
                         permissions[item.url] = hasAccess.some((has: boolean) => has)
                     } else {
@@ -262,7 +260,7 @@ function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>)
         }
 
         checkUserPermissions()
-    }, [user])
+    }, [])
 
     const toggleGroup = (title: string) => {
         setOpenGroups(prev => ({ ...prev, [title]: !prev[title] }))
@@ -390,30 +388,6 @@ function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>)
                 ))}
             </SidebarContent>
             <SidebarFooter>
-                <SidebarGroup>
-                    <SidebarGroupContent className="px-1.5 md:px-0">
-                        <SidebarMenu>
-                            {(!userAccess.permissions) && (
-                                <SidebarMenuItem>
-                                    <a href={userAccess.url} target="_blank" rel="noopener noreferrer">
-                                        <SidebarMenuButton
-                                            tooltip={{
-                                                children: userAccess.title,
-                                                hidden: false,
-                                            }}
-                                            className="px-2.5 md:px-2"
-                                        >
-                                            <userAccess.icon />
-                                            <span>{userAccess.title}</span>
-                                        </SidebarMenuButton>
-                                    </a>
-                                </SidebarMenuItem>
-                            )}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
-
-                <NavUser user={user} />
             </SidebarFooter>
         </Sidebar>
     )

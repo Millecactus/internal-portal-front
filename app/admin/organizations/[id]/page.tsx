@@ -3,21 +3,13 @@
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { AdminSidebar } from "@/components/admin-sidebar"
+import { AdminHeader } from "@/components/admin-header"
 import { AuthGuard } from "@/components/auth-guard"
 import { PERMISSIONS } from "@/lib/roles-utils"
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from "@/components/ui/sidebar"
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
 import { fetchAPI } from "@/lib/api-request-utils"
 import { ExternalLink, Mail, Phone, MapPin, Calendar, Building2, Pencil, Trash2, Plus, UserMinus, FileText, Hash, Globe } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -162,25 +154,13 @@ export default function OrganizationPage({ params }: OrganizationPageProps) {
                 <SidebarProvider defaultOpen={true}>
                     <AdminSidebar />
                     <SidebarInset>
-                        <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                            <SidebarTrigger className="-ml-1" />
-                            <Separator orientation="vertical" className="mr-2 h-4" />
-                            <Breadcrumb>
-                                <BreadcrumbList>
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="/admin/organizations">Gestion des organisations</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href={`/admin/organizations/${organizationId}`}>Détail de l'organisation</BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                </BreadcrumbList>
-                            </Breadcrumb>
-                        </header>
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des organisations", href: "/admin/organizations" },
+                                { label: "Détail de l'organisation", href: `/admin/organizations/${organizationId}` }
+                            ]}
+                        />
                         <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
                             <Card>
                                 <CardHeader>
@@ -199,27 +179,13 @@ export default function OrganizationPage({ params }: OrganizationPageProps) {
             <SidebarProvider defaultOpen={true}>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="sticky top-0 z-10 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 h-4" />
-                        <Breadcrumb>
-                            <BreadcrumbList>
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin">Admin</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href="/admin/organizations">Gestion des organisations</BreadcrumbLink>
-                                </BreadcrumbItem>
-                                <BreadcrumbSeparator />
-                                <BreadcrumbItem className="hidden md:block">
-                                    <BreadcrumbLink href={`/admin/organizations/${organizationId}`}>
-                                        {organization.name}
-                                    </BreadcrumbLink>
-                                </BreadcrumbItem>
-                            </BreadcrumbList>
-                        </Breadcrumb>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Admin", href: "/admin" },
+                            { label: "Gestion des organisations", href: "/admin/organizations" },
+                            { label: organization.name, href: `/admin/organizations/${organizationId}` }
+                        ]}
+                    />
 
                     <div className="flex flex-1 gap-4 p-4 bg-background min-h-[calc(100vh-65px)] overflow-y-auto">
                         {/* Colonne de gauche - Informations de l'organisation */}

@@ -13,21 +13,13 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Textarea } from '@/components/ui/textarea';
 import { ContractDocuments } from '@/components/contract-documents';
 import { AdminSidebar } from '@/components/admin-sidebar';
+import { AdminHeader } from '@/components/admin-header';
 import { AuthGuard } from '@/components/auth-guard';
 import { PERMISSIONS } from '@/lib/roles-utils';
 import {
     SidebarInset,
     SidebarProvider,
-    SidebarTrigger,
 } from '@/components/ui/sidebar';
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
-import { Separator } from '@/components/ui/separator';
 import {
     Dialog,
     DialogContent,
@@ -308,33 +300,13 @@ function EditContractPageContent() {
             <SidebarProvider>
                 <AdminSidebar />
                 <SidebarInset>
-                    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-                        <div className="flex items-center gap-2 px-4">
-                            <SidebarTrigger className="-ml-1" />
-                            <Separator orientation="vertical" className="mr-2 h-4" />
-                            <Breadcrumb>
-                                <BreadcrumbList>
-                                    <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="/admin">
-                                            Administration
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator className="hidden md:block" />
-                                    <BreadcrumbItem>
-                                        <BreadcrumbLink href="/admin/work-contracts">
-                                            Contrats de travail
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator className="hidden md:block" />
-                                    <BreadcrumbItem>
-                                        <BreadcrumbLink href={`/admin/work-contracts/edit/${contractId}`}>
-                                            Modifier le contrat
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                </BreadcrumbList>
-                            </Breadcrumb>
-                        </div>
-                    </header>
+                    <AdminHeader
+                        breadcrumbItems={[
+                            { label: "Administration", href: "/admin" },
+                            { label: "Contrats de travail", href: "/admin/work-contracts" },
+                            { label: "Modifier le contrat", href: `/admin/work-contracts/edit/${contractId}` }
+                        ]}
+                    />
                     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-4">
