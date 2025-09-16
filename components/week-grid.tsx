@@ -136,7 +136,7 @@ export function WeekGrid({
                                   variant="secondary"
                                   size="icon"
                                   onClick={() => handleAddClick(type, day, period)}
-                                  className="absolute inset-0 m-auto bg-black text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                  className="absolute inset-0 m-auto bg-black text-white opacity-0 group-hover:opacity-100 transition-opacity z-10"
                                   style={{ top: '50%', transform: 'translateY(-50%)' }}
                                 >
                                   <Plus className="h-4 w-4" />
