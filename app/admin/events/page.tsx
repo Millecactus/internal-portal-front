@@ -35,6 +35,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { FileUpload } from "@/components/ui/file-upload"
 import { EventImage } from "@/components/ui/event-image"
+import { DateTimePicker } from "@/components/ui/datetime-picker"
 import {
     Select,
     SelectContent,
@@ -163,6 +164,8 @@ export default function AdminEventsPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         try {
+            // La date est déjà en format local, on l'envoie directement
+            // Le backend s'attend à recevoir une date en UTC
             const eventToCreate = {
                 ...newEvent,
                 date: new Date(newEvent.date)
@@ -201,6 +204,7 @@ export default function AdminEventsPage() {
         if (!selectedEvent) return
 
         try {
+            // La date est déjà en format local, on l'envoie directement
             const eventToUpdate = {
                 ...selectedEvent,
                 date: new Date(selectedEvent.date)
@@ -271,17 +275,16 @@ export default function AdminEventsPage() {
         setFilters(prev => ({ ...prev, sortBy, sortOrder }))
     }
 
-    const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean = false) => {
-        const dateValue = e.target.value;
-        if (isEdit && selectedEvent) {
+    const handleDateChange = (date: Date | undefined, isEdit: boolean = false) => {
+        if (isEdit && selectedEvent && date) {
             setSelectedEvent({
                 ...selectedEvent,
-                date: new Date(dateValue)
+                date: date
             });
-        } else {
+        } else if (date) {
             setNewEvent({
                 ...newEvent,
-                date: dateValue
+                date: date.toISOString().slice(0, 16)
             });
         }
     }
@@ -407,7 +410,7 @@ export default function AdminEventsPage() {
                                             Nouvel événement
                                         </Button>
                                     </DialogTrigger>
-                                    <DialogContent>
+                                    <DialogContent className="max-h-[90vh] overflow-y-auto">
                                         <DialogHeader>
                                             <DialogTitle>Créer un nouvel événement</DialogTitle>
                                             <DialogDescription>
@@ -468,13 +471,12 @@ export default function AdminEventsPage() {
                                                 />
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="date">Date</Label>
-                                                <Input
-                                                    id="date"
-                                                    type="datetime-local"
-                                                    value={newEvent.date}
-                                                    onChange={(e) => handleDateChange(e)}
+                                                <DateTimePicker
+                                                    label="Date et heure"
+                                                    value={newEvent.date ? new Date(newEvent.date) : undefined}
+                                                    onChange={(date) => handleDateChange(date)}
                                                     required
+                                                    id="date"
                                                 />
                                             </div>
                                             <div className="space-y-2">
@@ -586,7 +588,8 @@ export default function AdminEventsPage() {
                                                         month: 'numeric',
                                                         day: 'numeric',
                                                         hour: '2-digit',
-                                                        minute: '2-digit'
+                                                        minute: '2-digit',
+                                                        timeZone: 'Europe/Paris'
                                                     })}</TableCell>
                                                     <TableCell>{event.registeredUsers.length}{event.maxParticipants ? `/${event.maxParticipants}` : ''}</TableCell>
                                                     <TableCell className="text-right">
@@ -604,7 +607,7 @@ export default function AdminEventsPage() {
                                                                         <Pencil className="h-4 w-4" />
                                                                     </Button>
                                                                 </DialogTrigger>
-                                                                <DialogContent>
+                                                                <DialogContent className="max-h-[90vh] overflow-y-auto">
                                                                     <DialogHeader>
                                                                         <DialogTitle>Modifier l&apos;événement</DialogTitle>
                                                                         <DialogDescription>
@@ -665,13 +668,12 @@ export default function AdminEventsPage() {
                                                                             />
                                                                         </div>
                                                                         <div className="space-y-2">
-                                                                            <Label htmlFor="edit-date">Date</Label>
-                                                                            <Input
-                                                                                id="edit-date"
-                                                                                type="datetime-local"
-                                                                                value={selectedEvent?.date ? new Date(selectedEvent.date).toISOString().slice(0, 16) : ''}
-                                                                                onChange={(e) => handleDateChange(e, true)}
+                                                                            <DateTimePicker
+                                                                                label="Date et heure"
+                                                                                value={selectedEvent?.date ? new Date(selectedEvent.date) : undefined}
+                                                                                onChange={(date) => handleDateChange(date, true)}
                                                                                 required
+                                                                                id="edit-date"
                                                                             />
                                                                         </div>
                                                                         <div className="space-y-2">
@@ -746,7 +748,7 @@ export default function AdminEventsPage() {
                                                                         <Plus className="h-4 w-4" />
                                                                     </Button>
                                                                 </DialogTrigger>
-                                                                <DialogContent>
+                                                                <DialogContent className="max-h-[90vh] overflow-y-auto">
                                                                     <DialogHeader>
                                                                         <DialogTitle>Gérer les participants</DialogTitle>
                                                                         <DialogDescription>
