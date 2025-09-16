@@ -69,16 +69,14 @@ export function EventImage({
 
     // Si on a une image à afficher
     if (imageSrc) {
-        const imageProps = {
-            src: imageSrc,
-            alt: eventName,
-            className,
-            ...(fill ? { fill } : { width: width || 40, height: height || 40 })
-        }
-
         return (
             <div className="relative w-full h-full">
-                <Image {...imageProps} />
+                <Image
+                    src={imageSrc}
+                    alt={eventName || "Image d'événement"}
+                    className={className}
+                    {...(fill ? { fill } : { width: width || 40, height: height || 40 })}
+                />
             </div>
         )
     }

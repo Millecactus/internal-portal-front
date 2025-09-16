@@ -47,11 +47,15 @@ interface ProfileData {
 }
 
 interface Notification {
-    id: number;
+    id: string;
     title: string;
     message: string;
-    time: string;
+    createdAt: string;
     read: boolean;
+    type?: string;
+    priority?: number;
+    entityName?: string;
+    entityId?: string;
 }
 
 interface AdminHeaderProps {
@@ -65,6 +69,7 @@ export function AdminHeader({ breadcrumbItems }: AdminHeaderProps) {
     const [profileData, setProfileData] = useState<ProfileData | null>(null);
     const [isLoadingProfile, setIsLoadingProfile] = useState(true);
     const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [isLoadingNotifications, setIsLoadingNotifications] = useState(true);
 
     const { theme, setTheme } = useTheme();
     const router = useRouter();
@@ -114,6 +119,120 @@ export function AdminHeader({ breadcrumbItems }: AdminHeaderProps) {
 
         fetchProfileData();
     }, []);
+
+    // Récupération des notifications
+    useEffect(() => {
+        async function fetchNotifications() {
+            try {
+                setIsLoadingNotifications(true);
+
+                // Récupérer l'ID utilisateur depuis l'API profile
+                const profileResponse = await fetchAPI('/users/profile');
+                if (!profileResponse.ok) {
+                    console.error('Erreur lors de la récupération du profil utilisateur');
+                    return;
+                }
+
+                const userData = await profileResponse.json();
+                console.log('Données utilisateur récupérées:', userData);
+                console.log('Propriétés disponibles:', userData ? Object.keys(userData) : 'null');
+
+                if (!userData?.id) {
+                    console.error('ID utilisateur non trouvé dans userData.id');
+                    return;
+                }
+
+                console.log('Récupération des notifications pour l\'utilisateur:', userData.id);
+                const response = await fetchAPI(`/edrm-notifications/user/${userData.id}?limit=10&sortBy=createdAt&sortOrder=desc`);
+                console.log('Réponse API notifications:', response.status, response.ok);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Données reçues:', data);
+                    if (data.success && data.data && data.data.data) {
+                        // Transformer les données de l'API vers le format attendu par le composant
+                        const transformedNotifications = data.data.data.map((notification: any) => ({
+                            id: notification.notificationId,
+                            title: notification.title,
+                            message: notification.message,
+                            createdAt: notification.createdAt,
+                            read: notification.targetUsers?.[0]?.status === 'READ',
+                            type: notification.type,
+                            priority: notification.priority,
+                            entityName: notification.entityName,
+                            entityId: notification.entityId
+                        }));
+                        console.log('Notifications transformées:', transformedNotifications);
+                        setNotifications(transformedNotifications);
+                    }
+                } else {
+                    console.error('Erreur lors de la récupération des notifications:', response.status);
+                }
+            } catch (error) {
+                console.error('Erreur lors de la récupération des notifications:', error);
+            } finally {
+                setIsLoadingNotifications(false);
+            }
+        }
+
+        fetchNotifications();
+    }, []);
+
+    // Fonction pour marquer une notification comme lue
+    const markNotificationAsRead = async (notificationId: string) => {
+        try {
+            // Récupérer l'ID utilisateur depuis l'API profile
+            const profileResponse = await fetchAPI('/users/profile');
+            if (!profileResponse.ok) {
+                console.error('Erreur lors de la récupération du profil utilisateur');
+                return;
+            }
+
+            const userData = await profileResponse.json();
+            if (!userData?.id) {
+                console.error('ID utilisateur non trouvé');
+                return;
+            }
+
+            const response = await fetchAPI(`/edrm-notifications/${notificationId}/read/${userData.id}`, {
+                method: 'PUT'
+            });
+
+            if (response.ok) {
+                // Mettre à jour l'état local
+                setNotifications(prev =>
+                    prev.map(notification =>
+                        notification.id === notificationId
+                            ? { ...notification, read: true }
+                            : notification
+                    )
+                );
+            } else {
+                console.error('Erreur lors du marquage de la notification comme lue');
+            }
+        } catch (error) {
+            console.error('Erreur lors du marquage de la notification comme lue:', error);
+        }
+    };
+
+    // Fonction pour formater la date
+    const formatNotificationTime = (dateString: string) => {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+
+        if (diffInMinutes < 1) return 'À l\'instant';
+        if (diffInMinutes < 60) return `Il y a ${diffInMinutes} min`;
+        if (diffInMinutes < 1440) return `Il y a ${Math.floor(diffInMinutes / 60)}h`;
+        if (diffInMinutes < 10080) return `Il y a ${Math.floor(diffInMinutes / 1440)}j`;
+
+        return date.toLocaleDateString('fr-FR', {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    };
 
     return (
         <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
@@ -166,28 +285,40 @@ export function AdminHeader({ breadcrumbItems }: AdminHeaderProps) {
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <div className="max-h-80 overflow-y-auto">
-                            {notifications.map((notification) => (
-                                <div key={notification.id} className="p-3 hover:bg-accent transition-colors">
-                                    <div className="flex items-start gap-3">
-                                        <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${!notification.read ? 'bg-blue-500' : 'bg-transparent'}`} />
-                                        <div className="flex-1 min-w-0">
-                                            <p className={`text-sm font-medium ${!notification.read ? 'text-foreground' : 'text-muted-foreground'}`}>
-                                                {notification.title}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground mt-1">
-                                                {notification.message}
-                                            </p>
-                                            <p className="text-xs text-muted-foreground mt-1">
-                                                {notification.time}
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                            {notifications.length === 0 && (
+                            {isLoadingNotifications ? (
                                 <div className="p-3 text-center text-muted-foreground">
-                                    Aucune notification
+                                    Chargement des notifications...
                                 </div>
+                            ) : (
+                                <>
+                                    {notifications.map((notification) => (
+                                        <div
+                                            key={notification.id}
+                                            className={`p-3 hover:bg-accent transition-colors cursor-pointer ${!notification.read ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''}`}
+                                            onClick={() => !notification.read && markNotificationAsRead(notification.id)}
+                                        >
+                                            <div className="flex items-start gap-3">
+                                                <div className={`w-2 h-2 rounded-full mt-2 flex-shrink-0 ${!notification.read ? 'bg-blue-500' : 'bg-transparent'}`} />
+                                                <div className="flex-1 min-w-0">
+                                                    <p className={`text-sm font-medium ${!notification.read ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                                        {notification.title}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        {notification.message}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        {formatNotificationTime(notification.createdAt)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {notifications.length === 0 && (
+                                        <div className="p-3 text-center text-muted-foreground">
+                                            Aucune notification
+                                        </div>
+                                    )}
+                                </>
                             )}
                         </div>
                     </DropdownMenuContent>

@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from "react"
+import Image from "next/image"
 import { Upload, X, File, Image as ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -256,9 +257,11 @@ export function FileUpload({
             <div className={cn("space-y-2", className)}>
                 <div className="flex items-center gap-3 p-3 border rounded-lg bg-secondary/50">
                     {uploadedFile.type.startsWith('image/') && (imageUrl || uploadedFile.url) ? (
-                        <img
-                            src={imageUrl || uploadedFile.url}
+                        <Image
+                            src={(imageUrl || uploadedFile.url) as string}
                             alt={uploadedFile.name}
+                            width={32}
+                            height={32}
                             className="h-8 w-8 rounded object-cover"
                             onLoad={() => console.log('✅ Image chargée avec succès:', imageUrl || uploadedFile.url)}
                         />
