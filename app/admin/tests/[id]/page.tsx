@@ -888,7 +888,25 @@ export default function TestDetailsPage() {
                                                     const question = questions.find(qq => qq._id === q.questionId);
                                                     return question ? (
                                                         <tr key={question._id}>
-                                                            <td className="px-4 py-2 font-medium">{question.instruction || '-'}</td>
+                                                            <td className="px-4 py-2 font-medium">
+                                                                <div>
+                                                                    <div className="mb-2">{question.instruction || '-'}</div>
+                                                                    {question.questionType === 'MCQ' && question.possibleResponses && question.possibleResponses.length > 0 && (
+                                                                        <div className="text-sm text-muted-foreground space-y-1">
+                                                                            <div className="font-medium text-xs text-foreground mb-1">Réponses possibles :</div>
+                                                                            {question.possibleResponses.map((response: any, responseIdx: number) => (
+                                                                                <div key={responseIdx} className="flex items-center gap-2">
+                                                                                    <span className={`w-2 h-2 rounded-full ${response.valid ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                                                                                    <span className={response.valid ? 'text-green-600 font-medium' : ''}>
+                                                                                        {response.possibleResponse}
+                                                                                        {response.valid && <span className="ml-1 text-xs">(Bonne réponse)</span>}
+                                                                                    </span>
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </td>
                                                             <td className="px-4 py-2">{question.questionType || '-'}</td>
                                                             <td className="px-4 py-2">{question.maxScore ?? '-'}</td>
                                                             <td className="px-4 py-2">{question.time ?? '-'}</td>
