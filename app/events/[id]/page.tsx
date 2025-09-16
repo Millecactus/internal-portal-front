@@ -1,6 +1,7 @@
 'use client'
 
 import { AppSidebar } from "@/components/app-sidebar"
+import { AppHeader } from "@/components/app-header"
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -155,17 +156,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
         <SidebarProvider defaultOpen={false}>
             <AppSidebar />
             <SidebarInset>
-                <header className="sticky top-0 z-50 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem>
-                                <BreadcrumbLink href="#">{event.name}</BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
+                <AppHeader
+                    currentPage="Événements"
+                    breadcrumbItems={[
+                        { label: "Événements", href: "/events" },
+                        { label: event.name, href: `#` }
+                    ]}
+                />
 
                 <div className="flex flex-1 flex-col md:flex-row gap-6 p-6 bg-background">
                     <div className="flex-1 space-y-6">
