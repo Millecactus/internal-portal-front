@@ -167,182 +167,184 @@ export default function ProjectDetailPage({ params }: ProjectDetailPageProps) {
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-            <SidebarProvider>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des projets", href: "/admin/projects" },
-                            { label: project.title, href: `/admin/projects/${project._id}` }
-                        ]}
-                    />
-                    <ProjectNavbar projectId={project._id} projectTitle={project.title} />
-                    <div className="flex flex-1 flex-col gap-4 p-4 pt-6">
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des projets", href: "/admin/projects" },
+                                { label: project.title, href: `/admin/projects/${project._id}` }
+                            ]}
+                        />
+                        <ProjectNavbar projectId={project._id} projectTitle={project.title} />
+                        <div className="flex-1 overflow-auto p-4 pt-6 bg-background admin-sidebar-scrollbar">
 
-                        <div className="space-y-4">
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Informations générales</CardTitle>
-                                        <FileText className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-3">
-                                            <div className="text-sm text-muted-foreground">
-                                                {project.description}
-                                            </div>
-                                            <div className="space-y-2">
-                                                <div className="flex items-center gap-2">
-                                                    <Calendar className="h-4 w-4" />
-                                                    <div>
-                                                        <div className="text-xs text-muted-foreground">Période</div>
-                                                        <span className="text-sm">
-                                                            {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'En cours'}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Clock className="h-4 w-4" />
-                                                    <div>
-                                                        <div className="text-xs text-muted-foreground">Durée</div>
-                                                        <span className="text-sm">
-                                                            {calculateProjectDuration()} jours
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Target className="h-4 w-4" />
-                                                    <div>
-                                                        <div className="text-xs text-muted-foreground">Type de facturation</div>
-                                                        <span className="text-sm">
-                                                            {getBillingTypeLabel(project.billingType)}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Budget et avancement</CardTitle>
-                                        <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-sm font-medium">Statut</span>
-                                                {getStatusBadge(project.status)}
-                                            </div>
-                                            <div className="space-y-2">
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-sm font-medium">Avancement</span>
-                                                    <span className="text-sm">{project.progress}%</span>
-                                                </div>
-                                                <Progress value={project.progress} className="w-full" />
-                                            </div>
-                                            <div className="space-y-2">
-                                                {project.fixedPrice && (
-                                                    <div className="text-sm">
-                                                        Prix forfaitaire: {project.fixedPrice.toLocaleString()} €
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Équipe</CardTitle>
-                                        <Users className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-2">
-                                                <User className="h-4 w-4" />
-                                                <span className="text-sm">
-                                                    {project.accountManager.firstname} {project.accountManager.lastname}
-                                                </span>
-                                            </div>
-                                            <div className="text-sm text-muted-foreground">
-                                                {projectUsers.length} membre(s) assigné(s)
-                                            </div>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </div>
-
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Client</CardTitle>
-                                        <Building className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-2">
-                                            <div className="flex items-center gap-2">
-                                                <Building className="h-4 w-4" />
-                                                <span className="font-medium">{project.client.name}</span>
-                                            </div>
-                                            {project.client.email && (
-                                                <div className="flex items-center gap-2">
-                                                    <Mail className="h-4 w-4" />
-                                                    <span className="text-sm">{project.client.email}</span>
-                                                </div>
-                                            )}
-                                            {project.client.phone && (
-                                                <div className="flex items-center gap-2">
-                                                    <Phone className="h-4 w-4" />
-                                                    <span className="text-sm">{project.client.phone}</span>
-                                                </div>
-                                            )}
-                                            {project.client.address && (
-                                                <div className="flex items-center gap-2">
-                                                    <MapPin className="h-4 w-4" />
-                                                    <span className="text-sm">{project.client.address}</span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </CardContent>
-                                </Card>
-
-                                {project.clientSponsor && (
+                            <div className="space-y-4">
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     <Card>
                                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                            <CardTitle className="text-sm font-medium">Sponsor client</CardTitle>
-                                            <User className="h-4 w-4 text-muted-foreground" />
+                                            <CardTitle className="text-sm font-medium">Informations générales</CardTitle>
+                                            <FileText className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="space-y-3">
+                                                <div className="text-sm text-muted-foreground">
+                                                    {project.description}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <Calendar className="h-4 w-4" />
+                                                        <div>
+                                                            <div className="text-xs text-muted-foreground">Période</div>
+                                                            <span className="text-sm">
+                                                                {formatDate(project.startDate)} - {project.endDate ? formatDate(project.endDate) : 'En cours'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Clock className="h-4 w-4" />
+                                                        <div>
+                                                            <div className="text-xs text-muted-foreground">Durée</div>
+                                                            <span className="text-sm">
+                                                                {calculateProjectDuration()} jours
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Target className="h-4 w-4" />
+                                                        <div>
+                                                            <div className="text-xs text-muted-foreground">Type de facturation</div>
+                                                            <span className="text-sm">
+                                                                {getBillingTypeLabel(project.billingType)}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Budget et avancement</CardTitle>
+                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="space-y-3">
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-sm font-medium">Statut</span>
+                                                    {getStatusBadge(project.status)}
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-sm font-medium">Avancement</span>
+                                                        <span className="text-sm">{project.progress}%</span>
+                                                    </div>
+                                                    <Progress value={project.progress} className="w-full" />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    {project.fixedPrice && (
+                                                        <div className="text-sm">
+                                                            Prix forfaitaire: {project.fixedPrice.toLocaleString()} €
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Équipe</CardTitle>
+                                            <Users className="h-4 w-4 text-muted-foreground" />
                                         </CardHeader>
                                         <CardContent>
                                             <div className="space-y-2">
                                                 <div className="flex items-center gap-2">
                                                     <User className="h-4 w-4" />
-                                                    <span className="font-medium">
-                                                        {project.clientSponsor.firstname} {project.clientSponsor.lastname}
+                                                    <span className="text-sm">
+                                                        {project.accountManager.firstname} {project.accountManager.lastname}
                                                     </span>
                                                 </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Mail className="h-4 w-4" />
-                                                    <span className="text-sm">{project.clientSponsor.email}</span>
+                                                <div className="text-sm text-muted-foreground">
+                                                    {projectUsers.length} membre(s) assigné(s)
                                                 </div>
-                                                {project.clientSponsor.phone && (
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Client</CardTitle>
+                                            <Building className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="space-y-2">
+                                                <div className="flex items-center gap-2">
+                                                    <Building className="h-4 w-4" />
+                                                    <span className="font-medium">{project.client.name}</span>
+                                                </div>
+                                                {project.client.email && (
+                                                    <div className="flex items-center gap-2">
+                                                        <Mail className="h-4 w-4" />
+                                                        <span className="text-sm">{project.client.email}</span>
+                                                    </div>
+                                                )}
+                                                {project.client.phone && (
                                                     <div className="flex items-center gap-2">
                                                         <Phone className="h-4 w-4" />
-                                                        <span className="text-sm">{project.clientSponsor.phone}</span>
+                                                        <span className="text-sm">{project.client.phone}</span>
+                                                    </div>
+                                                )}
+                                                {project.client.address && (
+                                                    <div className="flex items-center gap-2">
+                                                        <MapPin className="h-4 w-4" />
+                                                        <span className="text-sm">{project.client.address}</span>
                                                     </div>
                                                 )}
                                             </div>
                                         </CardContent>
                                     </Card>
-                                )}
+
+                                    {project.clientSponsor && (
+                                        <Card>
+                                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                                <CardTitle className="text-sm font-medium">Sponsor client</CardTitle>
+                                                <User className="h-4 w-4 text-muted-foreground" />
+                                            </CardHeader>
+                                            <CardContent>
+                                                <div className="space-y-2">
+                                                    <div className="flex items-center gap-2">
+                                                        <User className="h-4 w-4" />
+                                                        <span className="font-medium">
+                                                            {project.clientSponsor.firstname} {project.clientSponsor.lastname}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <Mail className="h-4 w-4" />
+                                                        <span className="text-sm">{project.clientSponsor.email}</span>
+                                                    </div>
+                                                    {project.clientSponsor.phone && (
+                                                        <div className="flex items-center gap-2">
+                                                            <Phone className="h-4 w-4" />
+                                                            <span className="text-sm">{project.clientSponsor.phone}</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
-        </AuthGuard>
+                    </SidebarInset>
+                </SidebarProvider>
+            </AuthGuard>
+        </div>
     )
 }

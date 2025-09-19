@@ -254,7 +254,7 @@ export function AdminHeader({ breadcrumbItems }: AdminHeaderProps) {
 
             {/* Bouton Dashboard */}
             <div className="flex items-center">
-                <Link href="/dashboard" target="_blank">
+                <Link href="/dashboard">
                     <button className="flex items-center gap-2 rounded-lg p-2 hover:bg-accent transition-colors">
                         <Command className="h-5 w-5" />
                         <span className="hidden md:block text-sm font-medium">Dashboard</span>

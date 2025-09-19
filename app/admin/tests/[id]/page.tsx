@@ -599,957 +599,959 @@ export default function TestDetailsPage() {
     if (!test) return <div className="p-6">Test non trouvé</div>;
 
     return (
-        <SidebarProvider defaultOpen={true}>
+        <div className="h-screen flex overflow-hidden">
             <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_TESTS_ACCESS]}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Tests", href: "/admin/tests" },
-                            { label: test.title, href: `/admin/tests/${testId}` }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>{test.title}</CardTitle>
-                            </CardHeader>
-                            <div className="p-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <h2 className="text-lg font-semibold mb-4">Informations générales</h2>
-                                        <dl className="space-y-4">
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Titre</dt>
-                                                <dd className="mt-1 text-sm text-foreground">{test.title}</dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Description</dt>
-                                                <dd className="mt-1 text-sm text-foreground">{test.description}</dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Métier ciblé</dt>
-                                                <dd className="mt-1 text-sm text-foreground">{test.targetJobName}</dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Niveau</dt>
-                                                <dd className="mt-1 text-sm text-foreground">
-                                                    {SENIORITY_LEVELS.find(lvl => lvl.value === test.seniorityLevel)?.label || test.seniorityLevel}
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-gray-500">État</dt>
-                                                <dd className="mt-1">
-                                                    <span className={`px-2 py-1 text-xs font-semibold rounded ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
-                                                        {STATUS_LABELS[test.state] || test.state}
-                                                    </span>
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Date de création</dt>
-                                                <dd className="mt-1 text-sm text-foreground">
-                                                    {new Date(test.createdAt).toLocaleDateString()}
-                                                </dd>
-                                            </div>
-                                            <div>
-                                                <dt className="text-sm font-medium text-muted-foreground">Dernière modification</dt>
-                                                <dd className="mt-1 text-sm text-foreground">
-                                                    {new Date(test.updatedAt).toLocaleDateString()}
-                                                </dd>
-                                            </div>
-                                        </dl>
-                                    </div>
-                                    <div>
-                                        <h2 className="text-lg font-semibold mb-4">Catégories</h2>
-                                        {test.categories && test.categories.length > 0 ? (
-                                            <ul className="space-y-2">
-                                                {test.categories.map((cat) => {
-                                                    const category = categories.find(c => c._id === cat.categoryId);
-                                                    return (
-                                                        <li key={cat.categoryId} className="flex items-center gap-2 text-sm">
-                                                            <span className="font-medium">{category?.name || "Catégorie inconnue"}</span>
-                                                            <span className="text-muted-foreground">
-                                                                ({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label || cat.expertiseLevel})
-                                                            </span>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        ) : (
-                                            <p className="text-sm text-muted-foreground">Aucune catégorie associée</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Candidats</CardTitle>
-                                <Button onClick={() => setOpenInviteDialog(true)}>
-                                    <UserPlus className="w-4 h-4 mr-2" />
-                                    Inviter un candidat
-                                </Button>
-                            </CardHeader>
-                            <div className="p-6">
-                                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
-                                    <div className="flex flex-1 items-center gap-2">
-                                        <Input
-                                            placeholder="Rechercher un candidat..."
-                                            value={assignedCandidatesSearch}
-                                            onChange={e => { setAssignedCandidatesSearch(e.target.value); setCandidatesPage(1); }}
-                                            className="max-w-xs"
-                                        />
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="outline" className="gap-2">
-                                                    <Filter className="w-4 h-4" />
-                                                    {TEST_STATE_OPTIONS.find(opt => opt.value === candidatesState)?.label}
-                                                    <ChevronDown className="w-4 h-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="start">
-                                                <DropdownMenuLabel>Filtrer par état</DropdownMenuLabel>
-                                                <DropdownMenuSeparator />
-                                                {TEST_STATE_OPTIONS.map(opt => (
-                                                    <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesState(opt.value); setCandidatesPage(1); }}>
-                                                        {opt.label}
-                                                        {candidatesState === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
-                                                    </DropdownMenuItem>
-                                                ))}
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="outline" className="gap-2">
-                                                    <SortAsc className="w-4 h-4" />
-                                                    {SORT_OPTIONS.find(opt => opt.value === candidatesSort)?.label}
-                                                    <ChevronDown className="w-4 h-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="start">
-                                                <DropdownMenuLabel>Trier par</DropdownMenuLabel>
-                                                <DropdownMenuSeparator />
-                                                {SORT_OPTIONS.map(opt => (
-                                                    <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesSort(opt.value); setCandidatesPage(1); }}>
-                                                        {opt.label}
-                                                        {candidatesSort === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
-                                                    </DropdownMenuItem>
-                                                ))}
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
-                                </div>
-                                <div className="bg-card rounded-lg shadow border border-border">
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead className="font-bold px-4 py-3">Candidat</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">Email</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">Date d'invitation</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">Date de début</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">Date de fin</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">Score</TableHead>
-                                                <TableHead className="font-bold px-4 py-3">État</TableHead>
-                                                <TableHead className="font-bold px-4 py-3 text-right">Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {candidatesLoading ? (
-                                                <TableRow>
-                                                    <TableCell colSpan={8} className="text-center py-8">Chargement...</TableCell>
-                                                </TableRow>
-                                            ) : candidates.length === 0 ? (
-                                                <TableRow>
-                                                    <TableCell colSpan={8} className="text-center py-8">Aucun candidat trouvé</TableCell>
-                                                </TableRow>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Tests", href: "/admin/tests" },
+                                { label: test.title, href: `/admin/tests/${testId}` }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>{test.title}</CardTitle>
+                                </CardHeader>
+                                <div className="p-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <h2 className="text-lg font-semibold mb-4">Informations générales</h2>
+                                            <dl className="space-y-4">
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Titre</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">{test.title}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Description</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">{test.description}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Métier ciblé</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">{test.targetJobName}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Niveau</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">
+                                                        {SENIORITY_LEVELS.find(lvl => lvl.value === test.seniorityLevel)?.label || test.seniorityLevel}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-gray-500">État</dt>
+                                                    <dd className="mt-1">
+                                                        <span className={`px-2 py-1 text-xs font-semibold rounded ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
+                                                            {STATUS_LABELS[test.state] || test.state}
+                                                        </span>
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Date de création</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">
+                                                        {new Date(test.createdAt).toLocaleDateString()}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Dernière modification</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">
+                                                        {new Date(test.updatedAt).toLocaleDateString()}
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        </div>
+                                        <div>
+                                            <h2 className="text-lg font-semibold mb-4">Catégories</h2>
+                                            {test.categories && test.categories.length > 0 ? (
+                                                <ul className="space-y-2">
+                                                    {test.categories.map((cat) => {
+                                                        const category = categories.find(c => c._id === cat.categoryId);
+                                                        return (
+                                                            <li key={cat.categoryId} className="flex items-center gap-2 text-sm">
+                                                                <span className="font-medium">{category?.name || "Catégorie inconnue"}</span>
+                                                                <span className="text-muted-foreground">
+                                                                    ({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label || cat.expertiseLevel})
+                                                                </span>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
                                             ) : (
-                                                candidates.map(candidate => (
-                                                    <TableRow key={candidate._id}>
-                                                        <TableCell className="px-4 py-3">
-                                                            {candidate.candidate?.firstName} {candidate.candidate?.lastName}
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3">{candidate.candidate?.email}</TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            {candidate.createdAt ? new Date(candidate.createdAt).toLocaleDateString() : "-"}
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            {candidate.startDate ? new Date(candidate.startDate).toLocaleDateString() : "-"}
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            {candidate.endDate ? new Date(candidate.endDate).toLocaleDateString() : "-"}
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            {candidate.score !== undefined && candidate.maxScore !== undefined ? (
-                                                                <>
-                                                                    {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
-                                                                    <span className="text-xs text-muted-foreground"> ({candidate.score} sur {candidate.maxScore})</span>
-                                                                </>
-                                                            ) : "-"}
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            <span className={`px-2 py-1 rounded text-xs font-semibold ${TEST_STATE_COLORS[candidate.state]}`}>
-                                                                {TEST_STATE_LABELS[candidate.state]}
-                                                            </span>
-                                                        </TableCell>
-                                                        <TableCell className="px-4 py-3 text-right">
-                                                            <div className="flex justify-end gap-2">
-                                                                {candidate.state !== "finish" && (
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        onClick={() => handleOpenReinvite(candidate._id)}
-                                                                        title="Renvoyer l'invitation"
-                                                                    >
-                                                                        <Send className="w-4 h-4" />
-                                                                    </Button>
-                                                                )}
-                                                                {candidate.state === "finish" && (
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        onClick={() => handleOpenView(candidate)}
-                                                                        title="Visualiser le détail du test"
-                                                                    >
-                                                                        <Eye className="w-4 h-4" />
-                                                                    </Button>
-                                                                )}
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    onClick={() => handleDeleteTestResult(candidate._id)}
-                                                                    title="Supprimer le résultat"
-                                                                    className="text-red-600 hover:text-red-700"
-                                                                >
-                                                                    <Trash2 className="w-4 h-4" />
-                                                                </Button>
-                                                            </div>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                ))
+                                                <p className="text-sm text-muted-foreground">Aucune catégorie associée</p>
                                             )}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                                {candidatesPagination && (
-                                    <div className="flex justify-center items-center mt-6 gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setCandidatesPage(candidatesPage - 1)}
-                                            disabled={candidatesPage <= 1}
-                                        >
-                                            Précédent
-                                        </Button>
-                                        <span className="text-sm">
-                                            Page {candidatesPagination.currentPage} / {candidatesPagination.totalPages}
-                                        </span>
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => setCandidatesPage(candidatesPage + 1)}
-                                            disabled={!candidatesPagination.hasNextPage}
-                                        >
-                                            Suivant
-                                        </Button>
-                                    </div>
-                                )}
-                            </div>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Questions associées</CardTitle>
-                                <div className="flex gap-2">
-                                    <Button onClick={() => setOpenAddQuestionDialog(true)}>
-                                        + Ajouter une question
-                                    </Button>
-                                    <Button variant="outline" onClick={() => setOpenGenerateDialog(true)}>
-                                        Générer des questions
-                                    </Button>
-                                </div>
-                            </CardHeader>
-                            <div className="p-6">
-                                {test.questions && test.questions.length > 0 && questions.length > 0 ? (
-                                    <div className="overflow-x-auto">
-                                        <table className="min-w-full divide-y divide-border">
-                                            <thead>
-                                                <tr>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Énoncé</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Type</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Score max</th>
-                                                    <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Temps imparti (s)</th>
-                                                    <th className="px-4 py-2 text-center text-xs font-bold text-muted-foreground">Ordre</th>
-                                                    <th className="px-4 py-2 text-right text-xs font-bold text-muted-foreground">Actions</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="bg-card divide-y divide-border">
-                                                {test.questions.map((q: any, idx: number) => {
-                                                    const question = questions.find(qq => qq._id === q.questionId);
-                                                    return question ? (
-                                                        <tr key={question._id}>
-                                                            <td className="px-4 py-2 font-medium">
-                                                                <div>
-                                                                    <div className="mb-2">
-                                                                        <QuestionDisplay content={question.instruction || '-'} />
-                                                                    </div>
-                                                                    {question.questionType === 'MCQ' && question.possibleResponses && question.possibleResponses.length > 0 && (
-                                                                        <div className="text-sm text-muted-foreground space-y-1">
-                                                                            <div className="font-medium text-xs text-foreground mb-1">Réponses possibles :</div>
-                                                                            {question.possibleResponses.map((response: any, responseIdx: number) => (
-                                                                                <div key={responseIdx} className="flex items-center gap-2">
-                                                                                    <span className={`w-2 h-2 rounded-full ${response.valid ? 'bg-green-500' : 'bg-gray-400'}`}></span>
-                                                                                    <span className={response.valid ? 'text-green-600 font-medium' : ''}>
-                                                                                        <QuestionDisplay content={response.possibleResponse} />
-                                                                                        {response.valid && <span className="ml-1 text-xs">(Bonne réponse)</span>}
-                                                                                    </span>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-4 py-2">{question.questionType || '-'}</td>
-                                                            <td className="px-4 py-2">{question.maxScore ?? '-'}</td>
-                                                            <td className="px-4 py-2">{question.time ?? '-'}</td>
-                                                            <td className="px-4 py-2 text-center">
-                                                                <div className="flex flex-col gap-1">
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        aria-label="Monter la question"
-                                                                        onClick={() => handleMoveQuestion(question._id, 'up')}
-                                                                        disabled={idx === 0}
-                                                                        className="h-6 w-6"
-                                                                    >
-                                                                        <ChevronUp className="w-3 h-3" />
-                                                                    </Button>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                        aria-label="Descendre la question"
-                                                                        onClick={() => handleMoveQuestion(question._id, 'down')}
-                                                                        disabled={idx === test.questions.length - 1}
-                                                                        className="h-6 w-6"
-                                                                    >
-                                                                        <ChevronDownIcon className="w-3 h-3" />
-                                                                    </Button>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-4 py-2 text-right">
-                                                                <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEditQuestion(question)}>
-                                                                    <Pencil className="w-4 h-4" />
-                                                                </Button>
-                                                                <Button variant="ghost" size="icon" aria-label="Supprimer" onClick={() => handleDeleteQuestion(question._id)}>
-                                                                    <Trash2 className="w-4 h-4" />
-                                                                </Button>
-                                                            </td>
-                                                        </tr>
-                                                    ) : null;
-                                                })}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <p className="text-sm text-gray-500">Aucune question associée à ce test.</p>
-                                )}
-                            </div>
-                        </Card>
-                    </div>
-                </SidebarInset>
-
-                {/* Popin modification question */}
-                <Dialog open={openQuestionDialog} onOpenChange={setOpenQuestionDialog}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Modifier une question</DialogTitle>
-                        </DialogHeader>
-                        <form className="space-y-4" onSubmit={handleEditQuestion}>
-                            <div>
-                                <label className="block mb-1 font-medium">Type de question</label>
-                                <select
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    value={questionForm.questionType}
-                                    onChange={e => {
-                                        const newType = e.target.value;
-                                        setQuestionForm(f => ({
-                                            ...f,
-                                            questionType: newType,
-                                            textType: newType === "MCQ" ? "text" : f.textType
-                                        }));
-                                    }}
-                                >
-                                    <option value="MCQ">QCM</option>
-                                    <option value="free question">Question libre</option>
-                                    <option value="exercice">Exercice</option>
-                                </select>
-                            </div>
-                            {(questionForm.questionType === "free question" || questionForm.questionType === "exercice") && (
-                                <div>
-                                    <label className="block mb-1 font-medium">Type d'entrée</label>
-                                    <select
-                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                        value={questionForm.textType}
-                                        onChange={e => setQuestionForm(f => ({ ...f, textType: e.target.value }))}
-                                    >
-                                        <option value="text">Texte</option>
-                                        <option value="code">Code</option>
-                                    </select>
-                                </div>
-                            )}
-                            <div>
-                                <label className="block mb-1 font-medium">Énoncé</label>
-                                <Input
-                                    value={questionForm.instruction}
-                                    onChange={e => setQuestionForm(f => ({ ...f, instruction: e.target.value }))}
-                                    required
-                                />
-                            </div>
-                            <div className="flex gap-2">
-                                <div className="flex-1">
-                                    <label className="block mb-1 font-medium">Score max</label>
-                                    <Input
-                                        type="number"
-                                        value={questionForm.maxScore}
-                                        onChange={e => setQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
-                                        min={1}
-                                        required
-                                    />
-                                </div>
-                                <div className="flex-1">
-                                    <label className="block mb-1 font-medium">Temps (secondes)</label>
-                                    <Input
-                                        type="number"
-                                        value={questionForm.time}
-                                        onChange={e => setQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
-                                        min={1}
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            {questionForm.questionType === "MCQ" && (
-                                <div>
-                                    <label className="block mb-1 font-medium">Choix possibles</label>
-                                    {questionForm.possibleResponses.map((resp, idx) => (
-                                        <div key={idx} className="flex gap-2 mb-2 items-center">
-                                            <Input
-                                                className="flex-1"
-                                                placeholder={`Choix ${idx + 1}`}
-                                                value={resp.possibleResponse}
-                                                onChange={e => setQuestionForm(f => {
-                                                    const arr = [...f.possibleResponses];
-                                                    arr[idx].possibleResponse = e.target.value;
-                                                    return { ...f, possibleResponses: arr };
-                                                })}
-                                                required
-                                            />
-                                            <input
-                                                type="checkbox"
-                                                checked={resp.valid}
-                                                onChange={e => setQuestionForm(f => {
-                                                    const arr = [...f.possibleResponses];
-                                                    arr[idx].valid = e.target.checked;
-                                                    return { ...f, possibleResponses: arr };
-                                                })}
-                                            />
-                                            <span className="text-xs">Bonne réponse</span>
-                                            <Button type="button" size="sm" variant="outline" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
                                         </div>
-                                    ))}
-                                    <Button type="button" size="sm" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
-                                </div>
-                            )}
-                            <DialogFooter>
-                                <Button type="submit">Enregistrer</Button>
-                                <DialogClose asChild>
-                                    <Button type="button" variant="outline">Annuler</Button>
-                                </DialogClose>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-
-                {/* Popin ajout question */}
-                <Dialog open={openAddQuestionDialog} onOpenChange={setOpenAddQuestionDialog}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Ajouter une question</DialogTitle>
-                        </DialogHeader>
-                        <form className="space-y-4" onSubmit={handleAddQuestion}>
-                            <div>
-                                <label className="block mb-1 font-medium">Type de question</label>
-                                <select
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    value={addQuestionForm.questionType}
-                                    onChange={e => {
-                                        const newType = e.target.value;
-                                        setAddQuestionForm(f => ({
-                                            ...f,
-                                            questionType: newType,
-                                            textType: newType === "MCQ" ? "text" : f.textType
-                                        }));
-                                    }}
-                                >
-                                    <option value="MCQ">QCM</option>
-                                    <option value="free question">Question libre</option>
-                                    <option value="exercice">Exercice</option>
-                                </select>
-                            </div>
-                            {(addQuestionForm.questionType === "free question" || addQuestionForm.questionType === "exercice") && (
-                                <div>
-                                    <label className="block mb-1 font-medium">Type d'entrée</label>
-                                    <select
-                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                        value={addQuestionForm.textType}
-                                        onChange={e => setAddQuestionForm(f => ({ ...f, textType: e.target.value }))}
-                                    >
-                                        <option value="text">Texte</option>
-                                        <option value="code">Code</option>
-                                    </select>
-                                </div>
-                            )}
-                            <div>
-                                <label className="block mb-1 font-medium">Énoncé</label>
-                                <Input
-                                    value={addQuestionForm.instruction}
-                                    onChange={e => setAddQuestionForm(f => ({ ...f, instruction: e.target.value }))}
-                                    required
-                                />
-                            </div>
-                            <div className="flex gap-2">
-                                <div className="flex-1">
-                                    <label className="block mb-1 font-medium">Score max</label>
-                                    <Input
-                                        type="number"
-                                        value={addQuestionForm.maxScore}
-                                        onChange={e => setAddQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
-                                        min={1}
-                                        required
-                                    />
-                                </div>
-                                <div className="flex-1">
-                                    <label className="block mb-1 font-medium">Temps (secondes)</label>
-                                    <Input
-                                        type="number"
-                                        value={addQuestionForm.time}
-                                        onChange={e => setAddQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
-                                        min={1}
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            {addQuestionForm.questionType === "MCQ" && (
-                                <div>
-                                    <label className="block mb-1 font-medium">Choix possibles</label>
-                                    {addQuestionForm.possibleResponses.map((resp, idx) => (
-                                        <div key={idx} className="flex gap-2 mb-2 items-center">
-                                            <Input
-                                                className="flex-1"
-                                                placeholder={`Choix ${idx + 1}`}
-                                                value={resp.possibleResponse}
-                                                onChange={e => setAddQuestionForm(f => {
-                                                    const arr = [...f.possibleResponses];
-                                                    arr[idx].possibleResponse = e.target.value;
-                                                    return { ...f, possibleResponses: arr };
-                                                })}
-                                                required
-                                            />
-                                            <input
-                                                type="checkbox"
-                                                checked={resp.valid}
-                                                onChange={e => setAddQuestionForm(f => {
-                                                    const arr = [...f.possibleResponses];
-                                                    arr[idx].valid = e.target.checked;
-                                                    return { ...f, possibleResponses: arr };
-                                                })}
-                                            />
-                                            <span className="text-xs">Bonne réponse</span>
-                                            <Button type="button" size="sm" variant="outline" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
-                                        </div>
-                                    ))}
-                                    <Button type="button" size="sm" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
-                                </div>
-                            )}
-                            <DialogFooter>
-                                <Button type="submit">Ajouter</Button>
-                                <DialogClose asChild>
-                                    <Button type="button" variant="outline">Annuler</Button>
-                                </DialogClose>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-
-                {/* Popin génération de questions */}
-                <Dialog open={openGenerateDialog} onOpenChange={setOpenGenerateDialog}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Générer des questions</DialogTitle>
-                        </DialogHeader>
-                        <form className="space-y-4" onSubmit={handleGenerateQuestions}>
-                            <div>
-                                <label className="block mb-1 font-medium">Nombre de questions à générer</label>
-                                <Input
-                                    type="number"
-                                    min={1}
-                                    value={generateForm.numberOfQuestions}
-                                    onChange={e => setGenerateForm(f => ({ ...f, numberOfQuestions: Number(e.target.value) }))}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block mb-1 font-medium">Catégorie</label>
-                                <select
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    value={generateForm.category}
-                                    onChange={e => setGenerateForm(f => ({ ...f, category: e.target.value }))}
-                                >
-                                    <option value="ALL">Toutes les catégories</option>
-                                    {test.categories && test.categories.map(cat => (
-                                        <option key={cat.categoryId} value={cat.categoryId}>
-                                            {categories.find(c => c._id === cat.categoryId)?.name || cat.categoryId}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            <DialogFooter>
-                                <Button type="submit" disabled={isGenerating}>
-                                    {isGenerating ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            Génération en cours...
-                                        </>
-                                    ) : (
-                                        "Générer"
-                                    )}
-                                </Button>
-                                <DialogClose asChild>
-                                    <Button type="button" variant="outline" disabled={isGenerating}>Annuler</Button>
-                                </DialogClose>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-
-                {/* Popin d'invitation de candidat */}
-                <Dialog open={openInviteDialog} onOpenChange={setOpenInviteDialog}>
-                    <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                            <DialogTitle>Inviter un candidat</DialogTitle>
-                        </DialogHeader>
-                        <form onSubmit={handleInviteCandidate} className="space-y-4">
-                            {!isAddingNew ? (
-                                <>
-                                    <div>
-                                        <label className="block mb-1 font-medium">Rechercher un candidat</label>
-                                        <div className="relative">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
-                                            <Input
-                                                placeholder="Rechercher par nom ou email..."
-                                                value={inviteSearch}
-                                                onChange={e => setInviteSearch(e.target.value)}
-                                                className="pl-8"
-                                            />
-                                        </div>
-                                        {candidatesList.length > 0 && (
-                                            <div className="mt-2 max-h-48 overflow-y-auto border rounded">
-                                                {candidatesList.map(candidate => (
-                                                    <div
-                                                        key={candidate._id}
-                                                        className={`p-2 cursor-pointer hover:bg-accent ${selectedCandidate?._id === candidate._id ? "bg-accent" : ""
-                                                            }`}
-                                                        onClick={() => setSelectedCandidate(candidate)}
-                                                    >
-                                                        <div className="font-medium">{candidate.contact.firstname} {candidate.contact.lastname}</div>
-                                                        <div className="text-sm text-gray-500">{candidate.contact.email}</div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        {candidatesListPagination && candidatesListPagination.totalPages > 1 && (
-                                            <div className="flex justify-center items-center mt-4 gap-2">
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => setCandidatesListPage(p => p - 1)}
-                                                    disabled={candidatesListPage <= 1}
-                                                >
-                                                    Précédent
-                                                </Button>
-                                                <span className="text-sm">
-                                                    Page {candidatesListPagination.currentPage} / {candidatesListPagination.totalPages}
-                                                </span>
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => setCandidatesListPage(p => p + 1)}
-                                                    disabled={!candidatesListPagination.hasNextPage}
-                                                >
-                                                    Suivant
-                                                </Button>
-                                            </div>
-                                        )}
                                     </div>
-                                    <div className="text-center">
-                                        <span className="text-sm text-gray-500">ou</span>
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="w-full"
-                                        onClick={() => setIsAddingNew(true)}
-                                    >
+                                </div>
+                            </Card>
+
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Candidats</CardTitle>
+                                    <Button onClick={() => setOpenInviteDialog(true)}>
                                         <UserPlus className="w-4 h-4 mr-2" />
-                                        Ajouter un nouveau candidat
+                                        Inviter un candidat
                                     </Button>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="firstname">Prénom</Label>
-                                        <Input
-                                            id="firstname"
-                                            value={newCandidate.contact.firstname}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, firstname: e.target.value }
-                                            })}
-                                            required
-                                        />
+                                </CardHeader>
+                                <div className="p-6">
+                                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+                                        <div className="flex flex-1 items-center gap-2">
+                                            <Input
+                                                placeholder="Rechercher un candidat..."
+                                                value={assignedCandidatesSearch}
+                                                onChange={e => { setAssignedCandidatesSearch(e.target.value); setCandidatesPage(1); }}
+                                                className="max-w-xs"
+                                            />
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="outline" className="gap-2">
+                                                        <Filter className="w-4 h-4" />
+                                                        {TEST_STATE_OPTIONS.find(opt => opt.value === candidatesState)?.label}
+                                                        <ChevronDown className="w-4 h-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="start">
+                                                    <DropdownMenuLabel>Filtrer par état</DropdownMenuLabel>
+                                                    <DropdownMenuSeparator />
+                                                    {TEST_STATE_OPTIONS.map(opt => (
+                                                        <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesState(opt.value); setCandidatesPage(1); }}>
+                                                            {opt.label}
+                                                            {candidatesState === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
+                                                        </DropdownMenuItem>
+                                                    ))}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button variant="outline" className="gap-2">
+                                                        <SortAsc className="w-4 h-4" />
+                                                        {SORT_OPTIONS.find(opt => opt.value === candidatesSort)?.label}
+                                                        <ChevronDown className="w-4 h-4" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="start">
+                                                    <DropdownMenuLabel>Trier par</DropdownMenuLabel>
+                                                    <DropdownMenuSeparator />
+                                                    {SORT_OPTIONS.map(opt => (
+                                                        <DropdownMenuItem key={opt.value} onClick={() => { setCandidatesSort(opt.value); setCandidatesPage(1); }}>
+                                                            {opt.label}
+                                                            {candidatesSort === opt.value && <Check className="ml-auto w-4 h-4 text-primary" />}
+                                                        </DropdownMenuItem>
+                                                    ))}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="lastname">Nom</Label>
-                                        <Input
-                                            id="lastname"
-                                            value={newCandidate.contact.lastname}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, lastname: e.target.value }
-                                            })}
-                                            required
-                                        />
+                                    <div className="bg-card rounded-lg shadow border border-border">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead className="font-bold px-4 py-3">Candidat</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">Email</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">Date d'invitation</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">Date de début</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">Date de fin</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">Score</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3">État</TableHead>
+                                                    <TableHead className="font-bold px-4 py-3 text-right">Actions</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {candidatesLoading ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={8} className="text-center py-8">Chargement...</TableCell>
+                                                    </TableRow>
+                                                ) : candidates.length === 0 ? (
+                                                    <TableRow>
+                                                        <TableCell colSpan={8} className="text-center py-8">Aucun candidat trouvé</TableCell>
+                                                    </TableRow>
+                                                ) : (
+                                                    candidates.map(candidate => (
+                                                        <TableRow key={candidate._id}>
+                                                            <TableCell className="px-4 py-3">
+                                                                {candidate.candidate?.firstName} {candidate.candidate?.lastName}
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3">{candidate.candidate?.email}</TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                {candidate.createdAt ? new Date(candidate.createdAt).toLocaleDateString() : "-"}
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                {candidate.startDate ? new Date(candidate.startDate).toLocaleDateString() : "-"}
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                {candidate.endDate ? new Date(candidate.endDate).toLocaleDateString() : "-"}
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                {candidate.score !== undefined && candidate.maxScore !== undefined ? (
+                                                                    <>
+                                                                        {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
+                                                                        <span className="text-xs text-muted-foreground"> ({candidate.score} sur {candidate.maxScore})</span>
+                                                                    </>
+                                                                ) : "-"}
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                <span className={`px-2 py-1 rounded text-xs font-semibold ${TEST_STATE_COLORS[candidate.state]}`}>
+                                                                    {TEST_STATE_LABELS[candidate.state]}
+                                                                </span>
+                                                            </TableCell>
+                                                            <TableCell className="px-4 py-3 text-right">
+                                                                <div className="flex justify-end gap-2">
+                                                                    {candidate.state !== "finish" && (
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            onClick={() => handleOpenReinvite(candidate._id)}
+                                                                            title="Renvoyer l'invitation"
+                                                                        >
+                                                                            <Send className="w-4 h-4" />
+                                                                        </Button>
+                                                                    )}
+                                                                    {candidate.state === "finish" && (
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            onClick={() => handleOpenView(candidate)}
+                                                                            title="Visualiser le détail du test"
+                                                                        >
+                                                                            <Eye className="w-4 h-4" />
+                                                                        </Button>
+                                                                    )}
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        onClick={() => handleDeleteTestResult(candidate._id)}
+                                                                        title="Supprimer le résultat"
+                                                                        className="text-red-600 hover:text-red-700"
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" />
+                                                                    </Button>
+                                                                </div>
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    ))
+                                                )}
+                                            </TableBody>
+                                        </Table>
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="email">Email</Label>
-                                        <Input
-                                            id="email"
-                                            type="email"
-                                            value={newCandidate.contact.email}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, email: e.target.value }
-                                            })}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="phone">Téléphone</Label>
-                                        <Input
-                                            id="phone"
-                                            value={newCandidate.contact.phone}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, phone: e.target.value }
-                                            })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="linkedin">LinkedIn</Label>
-                                        <Input
-                                            id="linkedin"
-                                            value={newCandidate.contact.linkedin}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, linkedin: e.target.value }
-                                            })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="city">Ville</Label>
-                                        <Input
-                                            id="city"
-                                            value={newCandidate.contact.city}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                contact: { ...newCandidate.contact, city: e.target.value }
-                                            })}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="experienceLevel">Niveau d'expérience</Label>
-                                        <Select
-                                            value={newCandidate.experienceLevel}
-                                            onValueChange={(value) => setNewCandidate({
-                                                ...newCandidate,
-                                                experienceLevel: value as "JUNIOR" | "CONFIRMED" | "SENIOR"
-                                            })}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Sélectionner un niveau d'expérience" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="JUNIOR">Junior</SelectItem>
-                                                <SelectItem value="CONFIRMED">Confirmé</SelectItem>
-                                                <SelectItem value="SENIOR">Senior</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="yearsOfExperience">Années d'expérience</Label>
-                                        <Input
-                                            id="yearsOfExperience"
-                                            type="number"
-                                            value={newCandidate.yearsOfExperience}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                yearsOfExperience: parseInt(e.target.value)
-                                            })}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="skills">Compétences</Label>
-                                        <Textarea
-                                            id="skills"
-                                            value={newCandidate.skills.join('\n')}
-                                            onChange={(e) => setNewCandidate({
-                                                ...newCandidate,
-                                                skills: e.target.value.split('\n').filter(skill => skill.trim())
-                                            })}
-                                            placeholder="Une compétence par ligne"
-                                            required
-                                        />
-                                    </div>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        className="w-full"
-                                        onClick={() => setIsAddingNew(false)}
-                                    >
-                                        Retour à la recherche
-                                    </Button>
-                                </>
-                            )}
-                            <DialogFooter>
-                                <Button type="submit" disabled={!isAddingNew && !selectedCandidate}>
-                                    Inviter
-                                </Button>
-                                <DialogClose asChild>
-                                    <Button type="button" variant="outline">Annuler</Button>
-                                </DialogClose>
-                            </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
-
-                {/* Popin de confirmation de réinvitation */}
-                <Dialog open={openReinviteDialog} onOpenChange={setOpenReinviteDialog}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Confirmer la réinvitation</DialogTitle>
-                        </DialogHeader>
-                        <div className="py-4">
-                            <p>Voulez-vous renvoyer un lien d'invitation au candidat ?</p>
-                        </div>
-                        <DialogFooter>
-                            <Button onClick={handleReinvite}>
-                                Renvoyer l'invitation
-                            </Button>
-                            <DialogClose asChild>
-                                <Button variant="outline">Annuler</Button>
-                            </DialogClose>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-
-                {/* Popin de visualisation du détail du test */}
-                <Dialog open={openViewDialog} onOpenChange={setOpenViewDialog}>
-                    <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                            <DialogTitle>Détail du test</DialogTitle>
-                        </DialogHeader>
-                        <div className="space-y-4 max-h-[70vh] overflow-y-auto">
-                            {selectedResult?.responses && selectedResult.responses.length > 0 ? (
-                                selectedResult.responses.map((resp, idx) => {
-                                    const question = questions.find(q => q._id === resp.questionId);
-                                    let correctionColor = "text-gray-700";
-                                    if (typeof resp.score === "number" && question?.maxScore !== undefined) {
-                                        if (resp.score === 0) correctionColor = "text-red-600";
-                                        else if (resp.score === question.maxScore) correctionColor = "text-green-600";
-                                        else correctionColor = "text-orange-500";
-                                    }
-                                    return (
-                                        <div key={resp.questionId} className="border-b pb-4 mb-4">
-                                            <div className="font-semibold mb-1">Question {idx + 1}</div>
-                                            <div className="mb-1"><span className="font-medium">Énoncé :</span> <span className="text-gray-700">{question?.instruction || <span className="italic text-gray-400">Non disponible</span>}</span></div>
-                                            <div className="mb-1"><span className="font-medium">Réponse du candidat :</span> <span className="text-gray-700">{resp.response || <span className="italic text-gray-400">Aucune réponse</span>}</span></div>
-                                            <div className="mb-1"><span className="font-medium">Score obtenu :</span> <span className="text-gray-700">{typeof resp.score === "number" && question?.maxScore !== undefined ? `${resp.score} / ${question.maxScore}` : "-"}</span></div>
-                                            <div className="mb-2"><span className="font-medium">Correction :</span> <span className={correctionColor}>{resp.comment || <span className="italic text-gray-400">Aucune correction</span>}</span></div>
+                                    {candidatesPagination && (
+                                        <div className="flex justify-center items-center mt-6 gap-2">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={() => handleOpenManualCorrection(resp, question)}
+                                                onClick={() => setCandidatesPage(candidatesPage - 1)}
+                                                disabled={candidatesPage <= 1}
                                             >
-                                                <Pencil className="w-4 h-4 mr-2" />
-                                                Corriger manuellement
+                                                Précédent
+                                            </Button>
+                                            <span className="text-sm">
+                                                Page {candidatesPagination.currentPage} / {candidatesPagination.totalPages}
+                                            </span>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setCandidatesPage(candidatesPage + 1)}
+                                                disabled={!candidatesPagination.hasNextPage}
+                                            >
+                                                Suivant
                                             </Button>
                                         </div>
-                                    );
-                                })
-                            ) : (
-                                <div className="text-gray-500">Aucune réponse enregistrée pour ce test.</div>
-                            )}
-                        </div>
-                        <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="outline">Fermer</Button>
-                            </DialogClose>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                                    )}
+                                </div>
+                            </Card>
 
-                {/* Popin de correction manuelle */}
-                <Dialog open={openManualCorrectionDialog} onOpenChange={setOpenManualCorrectionDialog}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Correction manuelle</DialogTitle>
-                        </DialogHeader>
-                        <form onSubmit={handleManualCorrection} className="space-y-4">
-                            <div>
-                                <label className="block mb-1 font-medium">Score</label>
-                                <input
-                                    type="number"
-                                    className="w-full border rounded px-3 py-2"
-                                    min={0}
-                                    max={selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
-                                    value={correctionForm.score}
-                                    onChange={e => setCorrectionForm(f => ({ ...f, score: Number(e.target.value) }))}
-                                    required
-                                />
-                                <p className="text-sm text-gray-500 mt-1">
-                                    Score maximum : {selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
-                                </p>
-                            </div>
-                            <div>
-                                <label className="block mb-1 font-medium">Commentaire</label>
-                                <textarea
-                                    className="w-full border rounded px-3 py-2"
-                                    rows={4}
-                                    value={correctionForm.comment}
-                                    onChange={e => setCorrectionForm(f => ({ ...f, comment: e.target.value }))}
-                                />
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Questions associées</CardTitle>
+                                    <div className="flex gap-2">
+                                        <Button onClick={() => setOpenAddQuestionDialog(true)}>
+                                            + Ajouter une question
+                                        </Button>
+                                        <Button variant="outline" onClick={() => setOpenGenerateDialog(true)}>
+                                            Générer des questions
+                                        </Button>
+                                    </div>
+                                </CardHeader>
+                                <div className="p-6">
+                                    {test.questions && test.questions.length > 0 && questions.length > 0 ? (
+                                        <div className="overflow-x-auto">
+                                            <table className="min-w-full divide-y divide-border">
+                                                <thead>
+                                                    <tr>
+                                                        <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Énoncé</th>
+                                                        <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Type</th>
+                                                        <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Score max</th>
+                                                        <th className="px-4 py-2 text-left text-xs font-bold text-muted-foreground">Temps imparti (s)</th>
+                                                        <th className="px-4 py-2 text-center text-xs font-bold text-muted-foreground">Ordre</th>
+                                                        <th className="px-4 py-2 text-right text-xs font-bold text-muted-foreground">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="bg-card divide-y divide-border">
+                                                    {test.questions.map((q: any, idx: number) => {
+                                                        const question = questions.find(qq => qq._id === q.questionId);
+                                                        return question ? (
+                                                            <tr key={question._id}>
+                                                                <td className="px-4 py-2 font-medium">
+                                                                    <div>
+                                                                        <div className="mb-2">
+                                                                            <QuestionDisplay content={question.instruction || '-'} />
+                                                                        </div>
+                                                                        {question.questionType === 'MCQ' && question.possibleResponses && question.possibleResponses.length > 0 && (
+                                                                            <div className="text-sm text-muted-foreground space-y-1">
+                                                                                <div className="font-medium text-xs text-foreground mb-1">Réponses possibles :</div>
+                                                                                {question.possibleResponses.map((response: any, responseIdx: number) => (
+                                                                                    <div key={responseIdx} className="flex items-center gap-2">
+                                                                                        <span className={`w-2 h-2 rounded-full ${response.valid ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                                                                                        <span className={response.valid ? 'text-green-600 font-medium' : ''}>
+                                                                                            <QuestionDisplay content={response.possibleResponse} />
+                                                                                            {response.valid && <span className="ml-1 text-xs">(Bonne réponse)</span>}
+                                                                                        </span>
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </td>
+                                                                <td className="px-4 py-2">{question.questionType || '-'}</td>
+                                                                <td className="px-4 py-2">{question.maxScore ?? '-'}</td>
+                                                                <td className="px-4 py-2">{question.time ?? '-'}</td>
+                                                                <td className="px-4 py-2 text-center">
+                                                                    <div className="flex flex-col gap-1">
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label="Monter la question"
+                                                                            onClick={() => handleMoveQuestion(question._id, 'up')}
+                                                                            disabled={idx === 0}
+                                                                            className="h-6 w-6"
+                                                                        >
+                                                                            <ChevronUp className="w-3 h-3" />
+                                                                        </Button>
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label="Descendre la question"
+                                                                            onClick={() => handleMoveQuestion(question._id, 'down')}
+                                                                            disabled={idx === test.questions.length - 1}
+                                                                            className="h-6 w-6"
+                                                                        >
+                                                                            <ChevronDownIcon className="w-3 h-3" />
+                                                                        </Button>
+                                                                    </div>
+                                                                </td>
+                                                                <td className="px-4 py-2 text-right">
+                                                                    <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEditQuestion(question)}>
+                                                                        <Pencil className="w-4 h-4" />
+                                                                    </Button>
+                                                                    <Button variant="ghost" size="icon" aria-label="Supprimer" onClick={() => handleDeleteQuestion(question._id)}>
+                                                                        <Trash2 className="w-4 h-4" />
+                                                                    </Button>
+                                                                </td>
+                                                            </tr>
+                                                        ) : null;
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ) : (
+                                        <p className="text-sm text-gray-500">Aucune question associée à ce test.</p>
+                                    )}
+                                </div>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+
+                    {/* Popin modification question */}
+                    <Dialog open={openQuestionDialog} onOpenChange={setOpenQuestionDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Modifier une question</DialogTitle>
+                            </DialogHeader>
+                            <form className="space-y-4" onSubmit={handleEditQuestion}>
+                                <div>
+                                    <label className="block mb-1 font-medium">Type de question</label>
+                                    <select
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={questionForm.questionType}
+                                        onChange={e => {
+                                            const newType = e.target.value;
+                                            setQuestionForm(f => ({
+                                                ...f,
+                                                questionType: newType,
+                                                textType: newType === "MCQ" ? "text" : f.textType
+                                            }));
+                                        }}
+                                    >
+                                        <option value="MCQ">QCM</option>
+                                        <option value="free question">Question libre</option>
+                                        <option value="exercice">Exercice</option>
+                                    </select>
+                                </div>
+                                {(questionForm.questionType === "free question" || questionForm.questionType === "exercice") && (
+                                    <div>
+                                        <label className="block mb-1 font-medium">Type d'entrée</label>
+                                        <select
+                                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                            value={questionForm.textType}
+                                            onChange={e => setQuestionForm(f => ({ ...f, textType: e.target.value }))}
+                                        >
+                                            <option value="text">Texte</option>
+                                            <option value="code">Code</option>
+                                        </select>
+                                    </div>
+                                )}
+                                <div>
+                                    <label className="block mb-1 font-medium">Énoncé</label>
+                                    <Input
+                                        value={questionForm.instruction}
+                                        onChange={e => setQuestionForm(f => ({ ...f, instruction: e.target.value }))}
+                                        required
+                                    />
+                                </div>
+                                <div className="flex gap-2">
+                                    <div className="flex-1">
+                                        <label className="block mb-1 font-medium">Score max</label>
+                                        <Input
+                                            type="number"
+                                            value={questionForm.maxScore}
+                                            onChange={e => setQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
+                                            min={1}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className="block mb-1 font-medium">Temps (secondes)</label>
+                                        <Input
+                                            type="number"
+                                            value={questionForm.time}
+                                            onChange={e => setQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
+                                            min={1}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                {questionForm.questionType === "MCQ" && (
+                                    <div>
+                                        <label className="block mb-1 font-medium">Choix possibles</label>
+                                        {questionForm.possibleResponses.map((resp, idx) => (
+                                            <div key={idx} className="flex gap-2 mb-2 items-center">
+                                                <Input
+                                                    className="flex-1"
+                                                    placeholder={`Choix ${idx + 1}`}
+                                                    value={resp.possibleResponse}
+                                                    onChange={e => setQuestionForm(f => {
+                                                        const arr = [...f.possibleResponses];
+                                                        arr[idx].possibleResponse = e.target.value;
+                                                        return { ...f, possibleResponses: arr };
+                                                    })}
+                                                    required
+                                                />
+                                                <input
+                                                    type="checkbox"
+                                                    checked={resp.valid}
+                                                    onChange={e => setQuestionForm(f => {
+                                                        const arr = [...f.possibleResponses];
+                                                        arr[idx].valid = e.target.checked;
+                                                        return { ...f, possibleResponses: arr };
+                                                    })}
+                                                />
+                                                <span className="text-xs">Bonne réponse</span>
+                                                <Button type="button" size="sm" variant="outline" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
+                                            </div>
+                                        ))}
+                                        <Button type="button" size="sm" onClick={() => setQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
+                                    </div>
+                                )}
+                                <DialogFooter>
+                                    <Button type="submit">Enregistrer</Button>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="outline">Annuler</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin ajout question */}
+                    <Dialog open={openAddQuestionDialog} onOpenChange={setOpenAddQuestionDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Ajouter une question</DialogTitle>
+                            </DialogHeader>
+                            <form className="space-y-4" onSubmit={handleAddQuestion}>
+                                <div>
+                                    <label className="block mb-1 font-medium">Type de question</label>
+                                    <select
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={addQuestionForm.questionType}
+                                        onChange={e => {
+                                            const newType = e.target.value;
+                                            setAddQuestionForm(f => ({
+                                                ...f,
+                                                questionType: newType,
+                                                textType: newType === "MCQ" ? "text" : f.textType
+                                            }));
+                                        }}
+                                    >
+                                        <option value="MCQ">QCM</option>
+                                        <option value="free question">Question libre</option>
+                                        <option value="exercice">Exercice</option>
+                                    </select>
+                                </div>
+                                {(addQuestionForm.questionType === "free question" || addQuestionForm.questionType === "exercice") && (
+                                    <div>
+                                        <label className="block mb-1 font-medium">Type d'entrée</label>
+                                        <select
+                                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                            value={addQuestionForm.textType}
+                                            onChange={e => setAddQuestionForm(f => ({ ...f, textType: e.target.value }))}
+                                        >
+                                            <option value="text">Texte</option>
+                                            <option value="code">Code</option>
+                                        </select>
+                                    </div>
+                                )}
+                                <div>
+                                    <label className="block mb-1 font-medium">Énoncé</label>
+                                    <Input
+                                        value={addQuestionForm.instruction}
+                                        onChange={e => setAddQuestionForm(f => ({ ...f, instruction: e.target.value }))}
+                                        required
+                                    />
+                                </div>
+                                <div className="flex gap-2">
+                                    <div className="flex-1">
+                                        <label className="block mb-1 font-medium">Score max</label>
+                                        <Input
+                                            type="number"
+                                            value={addQuestionForm.maxScore}
+                                            onChange={e => setAddQuestionForm(f => ({ ...f, maxScore: Number(e.target.value) }))}
+                                            min={1}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="flex-1">
+                                        <label className="block mb-1 font-medium">Temps (secondes)</label>
+                                        <Input
+                                            type="number"
+                                            value={addQuestionForm.time}
+                                            onChange={e => setAddQuestionForm(f => ({ ...f, time: Number(e.target.value) }))}
+                                            min={1}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                {addQuestionForm.questionType === "MCQ" && (
+                                    <div>
+                                        <label className="block mb-1 font-medium">Choix possibles</label>
+                                        {addQuestionForm.possibleResponses.map((resp, idx) => (
+                                            <div key={idx} className="flex gap-2 mb-2 items-center">
+                                                <Input
+                                                    className="flex-1"
+                                                    placeholder={`Choix ${idx + 1}`}
+                                                    value={resp.possibleResponse}
+                                                    onChange={e => setAddQuestionForm(f => {
+                                                        const arr = [...f.possibleResponses];
+                                                        arr[idx].possibleResponse = e.target.value;
+                                                        return { ...f, possibleResponses: arr };
+                                                    })}
+                                                    required
+                                                />
+                                                <input
+                                                    type="checkbox"
+                                                    checked={resp.valid}
+                                                    onChange={e => setAddQuestionForm(f => {
+                                                        const arr = [...f.possibleResponses];
+                                                        arr[idx].valid = e.target.checked;
+                                                        return { ...f, possibleResponses: arr };
+                                                    })}
+                                                />
+                                                <span className="text-xs">Bonne réponse</span>
+                                                <Button type="button" size="sm" variant="outline" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: f.possibleResponses.filter((_, i) => i !== idx) }))}>Supprimer</Button>
+                                            </div>
+                                        ))}
+                                        <Button type="button" size="sm" onClick={() => setAddQuestionForm(f => ({ ...f, possibleResponses: [...f.possibleResponses, { possibleResponse: "", valid: false }] }))}>Ajouter un choix</Button>
+                                    </div>
+                                )}
+                                <DialogFooter>
+                                    <Button type="submit">Ajouter</Button>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="outline">Annuler</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin génération de questions */}
+                    <Dialog open={openGenerateDialog} onOpenChange={setOpenGenerateDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Générer des questions</DialogTitle>
+                            </DialogHeader>
+                            <form className="space-y-4" onSubmit={handleGenerateQuestions}>
+                                <div>
+                                    <label className="block mb-1 font-medium">Nombre de questions à générer</label>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        value={generateForm.numberOfQuestions}
+                                        onChange={e => setGenerateForm(f => ({ ...f, numberOfQuestions: Number(e.target.value) }))}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block mb-1 font-medium">Catégorie</label>
+                                    <select
+                                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                        value={generateForm.category}
+                                        onChange={e => setGenerateForm(f => ({ ...f, category: e.target.value }))}
+                                    >
+                                        <option value="ALL">Toutes les catégories</option>
+                                        {test.categories && test.categories.map(cat => (
+                                            <option key={cat.categoryId} value={cat.categoryId}>
+                                                {categories.find(c => c._id === cat.categoryId)?.name || cat.categoryId}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <DialogFooter>
+                                    <Button type="submit" disabled={isGenerating}>
+                                        {isGenerating ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                Génération en cours...
+                                            </>
+                                        ) : (
+                                            "Générer"
+                                        )}
+                                    </Button>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="outline" disabled={isGenerating}>Annuler</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin d'invitation de candidat */}
+                    <Dialog open={openInviteDialog} onOpenChange={setOpenInviteDialog}>
+                        <DialogContent className="max-w-2xl">
+                            <DialogHeader>
+                                <DialogTitle>Inviter un candidat</DialogTitle>
+                            </DialogHeader>
+                            <form onSubmit={handleInviteCandidate} className="space-y-4">
+                                {!isAddingNew ? (
+                                    <>
+                                        <div>
+                                            <label className="block mb-1 font-medium">Rechercher un candidat</label>
+                                            <div className="relative">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
+                                                <Input
+                                                    placeholder="Rechercher par nom ou email..."
+                                                    value={inviteSearch}
+                                                    onChange={e => setInviteSearch(e.target.value)}
+                                                    className="pl-8"
+                                                />
+                                            </div>
+                                            {candidatesList.length > 0 && (
+                                                <div className="mt-2 max-h-48 overflow-y-auto border rounded">
+                                                    {candidatesList.map(candidate => (
+                                                        <div
+                                                            key={candidate._id}
+                                                            className={`p-2 cursor-pointer hover:bg-accent ${selectedCandidate?._id === candidate._id ? "bg-accent" : ""
+                                                                }`}
+                                                            onClick={() => setSelectedCandidate(candidate)}
+                                                        >
+                                                            <div className="font-medium">{candidate.contact.firstname} {candidate.contact.lastname}</div>
+                                                            <div className="text-sm text-gray-500">{candidate.contact.email}</div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            {candidatesListPagination && candidatesListPagination.totalPages > 1 && (
+                                                <div className="flex justify-center items-center mt-4 gap-2">
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => setCandidatesListPage(p => p - 1)}
+                                                        disabled={candidatesListPage <= 1}
+                                                    >
+                                                        Précédent
+                                                    </Button>
+                                                    <span className="text-sm">
+                                                        Page {candidatesListPagination.currentPage} / {candidatesListPagination.totalPages}
+                                                    </span>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => setCandidatesListPage(p => p + 1)}
+                                                        disabled={!candidatesListPagination.hasNextPage}
+                                                    >
+                                                        Suivant
+                                                    </Button>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="text-center">
+                                            <span className="text-sm text-gray-500">ou</span>
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="w-full"
+                                            onClick={() => setIsAddingNew(true)}
+                                        >
+                                            <UserPlus className="w-4 h-4 mr-2" />
+                                            Ajouter un nouveau candidat
+                                        </Button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="firstname">Prénom</Label>
+                                            <Input
+                                                id="firstname"
+                                                value={newCandidate.contact.firstname}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, firstname: e.target.value }
+                                                })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="lastname">Nom</Label>
+                                            <Input
+                                                id="lastname"
+                                                value={newCandidate.contact.lastname}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, lastname: e.target.value }
+                                                })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="email">Email</Label>
+                                            <Input
+                                                id="email"
+                                                type="email"
+                                                value={newCandidate.contact.email}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, email: e.target.value }
+                                                })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="phone">Téléphone</Label>
+                                            <Input
+                                                id="phone"
+                                                value={newCandidate.contact.phone}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, phone: e.target.value }
+                                                })}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="linkedin">LinkedIn</Label>
+                                            <Input
+                                                id="linkedin"
+                                                value={newCandidate.contact.linkedin}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, linkedin: e.target.value }
+                                                })}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="city">Ville</Label>
+                                            <Input
+                                                id="city"
+                                                value={newCandidate.contact.city}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    contact: { ...newCandidate.contact, city: e.target.value }
+                                                })}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="experienceLevel">Niveau d'expérience</Label>
+                                            <Select
+                                                value={newCandidate.experienceLevel}
+                                                onValueChange={(value) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    experienceLevel: value as "JUNIOR" | "CONFIRMED" | "SENIOR"
+                                                })}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Sélectionner un niveau d'expérience" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="JUNIOR">Junior</SelectItem>
+                                                    <SelectItem value="CONFIRMED">Confirmé</SelectItem>
+                                                    <SelectItem value="SENIOR">Senior</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="yearsOfExperience">Années d'expérience</Label>
+                                            <Input
+                                                id="yearsOfExperience"
+                                                type="number"
+                                                value={newCandidate.yearsOfExperience}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    yearsOfExperience: parseInt(e.target.value)
+                                                })}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="skills">Compétences</Label>
+                                            <Textarea
+                                                id="skills"
+                                                value={newCandidate.skills.join('\n')}
+                                                onChange={(e) => setNewCandidate({
+                                                    ...newCandidate,
+                                                    skills: e.target.value.split('\n').filter(skill => skill.trim())
+                                                })}
+                                                placeholder="Une compétence par ligne"
+                                                required
+                                            />
+                                        </div>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="w-full"
+                                            onClick={() => setIsAddingNew(false)}
+                                        >
+                                            Retour à la recherche
+                                        </Button>
+                                    </>
+                                )}
+                                <DialogFooter>
+                                    <Button type="submit" disabled={!isAddingNew && !selectedCandidate}>
+                                        Inviter
+                                    </Button>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="outline">Annuler</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin de confirmation de réinvitation */}
+                    <Dialog open={openReinviteDialog} onOpenChange={setOpenReinviteDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Confirmer la réinvitation</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4">
+                                <p>Voulez-vous renvoyer un lien d'invitation au candidat ?</p>
                             </div>
                             <DialogFooter>
-                                <Button type="submit">Enregistrer la correction</Button>
+                                <Button onClick={handleReinvite}>
+                                    Renvoyer l'invitation
+                                </Button>
                                 <DialogClose asChild>
-                                    <Button type="button" variant="outline">Annuler</Button>
+                                    <Button variant="outline">Annuler</Button>
                                 </DialogClose>
                             </DialogFooter>
-                        </form>
-                    </DialogContent>
-                </Dialog>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin de visualisation du détail du test */}
+                    <Dialog open={openViewDialog} onOpenChange={setOpenViewDialog}>
+                        <DialogContent className="max-w-2xl">
+                            <DialogHeader>
+                                <DialogTitle>Détail du test</DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+                                {selectedResult?.responses && selectedResult.responses.length > 0 ? (
+                                    selectedResult.responses.map((resp, idx) => {
+                                        const question = questions.find(q => q._id === resp.questionId);
+                                        let correctionColor = "text-gray-700";
+                                        if (typeof resp.score === "number" && question?.maxScore !== undefined) {
+                                            if (resp.score === 0) correctionColor = "text-red-600";
+                                            else if (resp.score === question.maxScore) correctionColor = "text-green-600";
+                                            else correctionColor = "text-orange-500";
+                                        }
+                                        return (
+                                            <div key={resp.questionId} className="border-b pb-4 mb-4">
+                                                <div className="font-semibold mb-1">Question {idx + 1}</div>
+                                                <div className="mb-1"><span className="font-medium">Énoncé :</span> <span className="text-gray-700">{question?.instruction || <span className="italic text-gray-400">Non disponible</span>}</span></div>
+                                                <div className="mb-1"><span className="font-medium">Réponse du candidat :</span> <span className="text-gray-700">{resp.response || <span className="italic text-gray-400">Aucune réponse</span>}</span></div>
+                                                <div className="mb-1"><span className="font-medium">Score obtenu :</span> <span className="text-gray-700">{typeof resp.score === "number" && question?.maxScore !== undefined ? `${resp.score} / ${question.maxScore}` : "-"}</span></div>
+                                                <div className="mb-2"><span className="font-medium">Correction :</span> <span className={correctionColor}>{resp.comment || <span className="italic text-gray-400">Aucune correction</span>}</span></div>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleOpenManualCorrection(resp, question)}
+                                                >
+                                                    <Pencil className="w-4 h-4 mr-2" />
+                                                    Corriger manuellement
+                                                </Button>
+                                            </div>
+                                        );
+                                    })
+                                ) : (
+                                    <div className="text-gray-500">Aucune réponse enregistrée pour ce test.</div>
+                                )}
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild>
+                                    <Button variant="outline">Fermer</Button>
+                                </DialogClose>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Popin de correction manuelle */}
+                    <Dialog open={openManualCorrectionDialog} onOpenChange={setOpenManualCorrectionDialog}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Correction manuelle</DialogTitle>
+                            </DialogHeader>
+                            <form onSubmit={handleManualCorrection} className="space-y-4">
+                                <div>
+                                    <label className="block mb-1 font-medium">Score</label>
+                                    <input
+                                        type="number"
+                                        className="w-full border rounded px-3 py-2"
+                                        min={0}
+                                        max={selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
+                                        value={correctionForm.score}
+                                        onChange={e => setCorrectionForm(f => ({ ...f, score: Number(e.target.value) }))}
+                                        required
+                                    />
+                                    <p className="text-sm text-gray-500 mt-1">
+                                        Score maximum : {selectedResponse && questions.find(q => q._id === selectedResponse.questionId)?.maxScore}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label className="block mb-1 font-medium">Commentaire</label>
+                                    <textarea
+                                        className="w-full border rounded px-3 py-2"
+                                        rows={4}
+                                        value={correctionForm.comment}
+                                        onChange={e => setCorrectionForm(f => ({ ...f, comment: e.target.value }))}
+                                    />
+                                </div>
+                                <DialogFooter>
+                                    <Button type="submit">Enregistrer la correction</Button>
+                                    <DialogClose asChild>
+                                        <Button type="button" variant="outline">Annuler</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                </SidebarProvider>
             </AuthGuard>
-        </SidebarProvider>
+        </div >
     );
 } 

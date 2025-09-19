@@ -329,384 +329,386 @@ export default function ProjectUsersPage({ params }: ProjectUsersPageProps) {
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-            <SidebarProvider>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des projets", href: "/admin/projects" },
-                            { label: project.title, href: `/admin/projects/${project._id}` },
-                            { label: "Équipe", href: `/admin/projects/${project._id}/users` }
-                        ]}
-                    />
-                    <ProjectNavbar projectId={project._id} projectTitle={project.title} />
-                    <div className="flex flex-1 flex-col gap-4 p-4 pt-6">
-                        <Card>
-                            <CardHeader>
-                                <div className="flex items-center justify-between">
-                                    <CardTitle>Équipe du projet</CardTitle>
-                                    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                                        <DialogTrigger asChild>
-                                            <Button>
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des projets", href: "/admin/projects" },
+                                { label: project.title, href: `/admin/projects/${project._id}` },
+                                { label: "Équipe", href: `/admin/projects/${project._id}/users` }
+                            ]}
+                        />
+                        <ProjectNavbar projectId={project._id} projectTitle={project.title} />
+                        <div className="flex-1 overflow-auto p-4 pt-6 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <CardTitle>Équipe du projet</CardTitle>
+                                        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                            <DialogTrigger asChild>
+                                                <Button>
+                                                    <Plus className="h-4 w-4 mr-2" />
+                                                    Assigner un utilisateur
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent className="max-w-md">
+                                                <DialogHeader>
+                                                    <DialogTitle>Assigner un utilisateur au projet</DialogTitle>
+                                                    <DialogDescription>
+                                                        Ajoutez un nouvel utilisateur à l'équipe du projet
+                                                    </DialogDescription>
+                                                </DialogHeader>
+                                                <div className="grid gap-4 py-4">
+                                                    <div className="space-y-2">
+                                                        <SearchSelect
+                                                            label="Utilisateur"
+                                                            required
+                                                            options={availableUsers.map(user => ({
+                                                                value: user._id,
+                                                                label: `${user.firstname} ${user.lastname}`
+                                                            }))}
+                                                            value={newProjectUser.user}
+                                                            onValueChange={(value) => setNewProjectUser(prev => ({ ...prev, user: value }))}
+                                                            placeholder="Sélectionner un utilisateur"
+                                                            searchPlaceholder="Rechercher un utilisateur..."
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="dailyRate">TJM (€) *</Label>
+                                                            <Input
+                                                                id="dailyRate"
+                                                                type="number"
+                                                                value={newProjectUser.dailyRate}
+                                                                onChange={(e) => setNewProjectUser(prev => ({ ...prev, dailyRate: Number(e.target.value) }))}
+                                                            />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="allocation">Allocation (%)</Label>
+                                                            <Input
+                                                                id="allocation"
+                                                                type="number"
+                                                                min="0"
+                                                                max="100"
+                                                                value={newProjectUser.allocation}
+                                                                onChange={(e) => setNewProjectUser(prev => ({ ...prev, allocation: Number(e.target.value) }))}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="space-y-2">
+                                                            <DatePicker
+                                                                label="Date de début"
+                                                                required
+                                                                value={newProjectUser.startDate ? new Date(newProjectUser.startDate) : undefined}
+                                                                onChange={(date) => setNewProjectUser(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                                placeholder="Date de début"
+                                                            />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <DatePicker
+                                                                label="Date de fin"
+                                                                value={newProjectUser.endDate ? new Date(newProjectUser.endDate) : undefined}
+                                                                onChange={(date) => setNewProjectUser(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                                placeholder="Date de fin"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="role">Rôle</Label>
+                                                        <Input
+                                                            id="role"
+                                                            value={newProjectUser.role}
+                                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, role: e.target.value }))}
+                                                            placeholder="Ex: Développeur, Chef de projet..."
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="notes">Notes</Label>
+                                                        <Textarea
+                                                            id="notes"
+                                                            value={newProjectUser.notes}
+                                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, notes: e.target.value }))}
+                                                            placeholder="Notes additionnelles..."
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <DialogFooter>
+                                                    <Button variant="outline" onClick={() => setIsOpen(false)}>
+                                                        Annuler
+                                                    </Button>
+                                                    <Button onClick={handleAssignUser}>
+                                                        Assigner
+                                                    </Button>
+                                                </DialogFooter>
+                                            </DialogContent>
+                                        </Dialog>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-4 mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex-1">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Rechercher un utilisateur..."
+                                                    value={filters.search}
+                                                    onChange={(e) => handleFilterChange('search', e.target.value)}
+                                                    className="pl-8"
+                                                />
+                                            </div>
+                                            <Select
+                                                value={filters.status}
+                                                onValueChange={(value) => handleFilterChange('status', value)}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Filtrer par statut" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les statuts</SelectItem>
+                                                    <SelectItem value="ACTIVE">Actif</SelectItem>
+                                                    <SelectItem value="INACTIVE">Inactif</SelectItem>
+                                                    <SelectItem value="COMPLETED">Terminé</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={filters.role}
+                                                onValueChange={(value) => handleFilterChange('role', value)}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Filtrer par rôle" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les rôles</SelectItem>
+                                                    <SelectItem value="Développeur">Développeur</SelectItem>
+                                                    <SelectItem value="Chef de projet">Chef de projet</SelectItem>
+                                                    <SelectItem value="Designer">Designer</SelectItem>
+                                                    <SelectItem value="Consultant">Consultant</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                                onValueChange={(value) => {
+                                                    const [sortBy, sortOrder] = value.split('-')
+                                                    setFilters(prev => ({ ...prev, sortBy, sortOrder: sortOrder as 'asc' | 'desc' }))
+                                                }}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="startDate-desc">Date de début (récent)</SelectItem>
+                                                    <SelectItem value="startDate-asc">Date de début (ancien)</SelectItem>
+                                                    <SelectItem value="name-asc">Nom (A-Z)</SelectItem>
+                                                    <SelectItem value="name-desc">Nom (Z-A)</SelectItem>
+                                                    <SelectItem value="role-asc">Rôle (A-Z)</SelectItem>
+                                                    <SelectItem value="role-desc">Rôle (Z-A)</SelectItem>
+                                                    <SelectItem value="dailyRate-desc">TJM (élevé)</SelectItem>
+                                                    <SelectItem value="dailyRate-asc">TJM (faible)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    {filteredProjectUsers.length === 0 ? (
+                                        <div className="flex flex-col items-center justify-center py-8">
+                                            <User className="h-12 w-12 text-muted-foreground mb-4" />
+                                            <h3 className="text-lg font-medium mb-2">Aucun utilisateur assigné</h3>
+                                            <p className="text-muted-foreground text-center mb-4">
+                                                Commencez par assigner des utilisateurs à ce projet pour constituer l'équipe.
+                                            </p>
+                                            <Button onClick={() => setIsOpen(true)}>
                                                 <Plus className="h-4 w-4 mr-2" />
                                                 Assigner un utilisateur
                                             </Button>
-                                        </DialogTrigger>
-                                        <DialogContent className="max-w-md">
-                                            <DialogHeader>
-                                                <DialogTitle>Assigner un utilisateur au projet</DialogTitle>
-                                                <DialogDescription>
-                                                    Ajoutez un nouvel utilisateur à l'équipe du projet
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <div className="grid gap-4 py-4">
-                                                <div className="space-y-2">
-                                                    <SearchSelect
-                                                        label="Utilisateur"
-                                                        required
-                                                        options={availableUsers.map(user => ({
-                                                            value: user._id,
-                                                            label: `${user.firstname} ${user.lastname}`
-                                                        }))}
-                                                        value={newProjectUser.user}
-                                                        onValueChange={(value) => setNewProjectUser(prev => ({ ...prev, user: value }))}
-                                                        placeholder="Sélectionner un utilisateur"
-                                                        searchPlaceholder="Rechercher un utilisateur..."
-                                                    />
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="dailyRate">TJM (€) *</Label>
-                                                        <Input
-                                                            id="dailyRate"
-                                                            type="number"
-                                                            value={newProjectUser.dailyRate}
-                                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, dailyRate: Number(e.target.value) }))}
-                                                        />
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="allocation">Allocation (%)</Label>
-                                                        <Input
-                                                            id="allocation"
-                                                            type="number"
-                                                            min="0"
-                                                            max="100"
-                                                            value={newProjectUser.allocation}
-                                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, allocation: Number(e.target.value) }))}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div className="space-y-2">
-                                                        <DatePicker
-                                                            label="Date de début"
-                                                            required
-                                                            value={newProjectUser.startDate ? new Date(newProjectUser.startDate) : undefined}
-                                                            onChange={(date) => setNewProjectUser(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                                            placeholder="Date de début"
-                                                        />
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <DatePicker
-                                                            label="Date de fin"
-                                                            value={newProjectUser.endDate ? new Date(newProjectUser.endDate) : undefined}
-                                                            onChange={(date) => setNewProjectUser(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                                            placeholder="Date de fin"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="role">Rôle</Label>
-                                                    <Input
-                                                        id="role"
-                                                        value={newProjectUser.role}
-                                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, role: e.target.value }))}
-                                                        placeholder="Ex: Développeur, Chef de projet..."
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="notes">Notes</Label>
-                                                    <Textarea
-                                                        id="notes"
-                                                        value={newProjectUser.notes}
-                                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, notes: e.target.value }))}
-                                                        placeholder="Notes additionnelles..."
-                                                    />
-                                                </div>
-                                            </div>
-                                            <DialogFooter>
-                                                <Button variant="outline" onClick={() => setIsOpen(false)}>
-                                                    Annuler
-                                                </Button>
-                                                <Button onClick={handleAssignUser}>
-                                                    Assigner
-                                                </Button>
-                                            </DialogFooter>
-                                        </DialogContent>
-                                    </Dialog>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-4 mb-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                placeholder="Rechercher un utilisateur..."
-                                                value={filters.search}
-                                                onChange={(e) => handleFilterChange('search', e.target.value)}
-                                                className="pl-8"
-                                            />
                                         </div>
-                                        <Select
-                                            value={filters.status}
-                                            onValueChange={(value) => handleFilterChange('status', value)}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Filtrer par statut" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                                <SelectItem value="ACTIVE">Actif</SelectItem>
-                                                <SelectItem value="INACTIVE">Inactif</SelectItem>
-                                                <SelectItem value="COMPLETED">Terminé</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={filters.role}
-                                            onValueChange={(value) => handleFilterChange('role', value)}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Filtrer par rôle" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les rôles</SelectItem>
-                                                <SelectItem value="Développeur">Développeur</SelectItem>
-                                                <SelectItem value="Chef de projet">Chef de projet</SelectItem>
-                                                <SelectItem value="Designer">Designer</SelectItem>
-                                                <SelectItem value="Consultant">Consultant</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                                            onValueChange={(value) => {
-                                                const [sortBy, sortOrder] = value.split('-')
-                                                setFilters(prev => ({ ...prev, sortBy, sortOrder: sortOrder as 'asc' | 'desc' }))
-                                            }}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="startDate-desc">Date de début (récent)</SelectItem>
-                                                <SelectItem value="startDate-asc">Date de début (ancien)</SelectItem>
-                                                <SelectItem value="name-asc">Nom (A-Z)</SelectItem>
-                                                <SelectItem value="name-desc">Nom (Z-A)</SelectItem>
-                                                <SelectItem value="role-asc">Rôle (A-Z)</SelectItem>
-                                                <SelectItem value="role-desc">Rôle (Z-A)</SelectItem>
-                                                <SelectItem value="dailyRate-desc">TJM (élevé)</SelectItem>
-                                                <SelectItem value="dailyRate-asc">TJM (faible)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
-                                {filteredProjectUsers.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center py-8">
-                                        <User className="h-12 w-12 text-muted-foreground mb-4" />
-                                        <h3 className="text-lg font-medium mb-2">Aucun utilisateur assigné</h3>
-                                        <p className="text-muted-foreground text-center mb-4">
-                                            Commencez par assigner des utilisateurs à ce projet pour constituer l'équipe.
-                                        </p>
-                                        <Button onClick={() => setIsOpen(true)}>
-                                            <Plus className="h-4 w-4 mr-2" />
-                                            Assigner un utilisateur
-                                        </Button>
-                                    </div>
-                                ) : (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Utilisateur</TableHead>
-                                                <TableHead>Statut</TableHead>
-                                                <TableHead>Rôle</TableHead>
-                                                <TableHead>TJM</TableHead>
-                                                <TableHead>Allocation</TableHead>
-                                                <TableHead>Période</TableHead>
-                                                <TableHead>Actions</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredProjectUsers.map((projectUser) => (
-                                                <TableRow key={projectUser._id}>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-2">
-                                                            <User className="h-4 w-4" />
-                                                            <span className="font-medium">
-                                                                {projectUser.user.firstname} {projectUser.user.lastname}
-                                                            </span>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {getStatusBadge(projectUser.status)}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {projectUser.role ? (
-                                                            <Badge variant="outline">{projectUser.role}</Badge>
-                                                        ) : (
-                                                            <span className="text-muted-foreground">-</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-1">
-                                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                                            <span>{projectUser.dailyRate} €</span>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-1">
-                                                            <Percent className="h-4 w-4 text-muted-foreground" />
-                                                            <span>{projectUser.allocation}%</span>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-1">
-                                                            <Calendar className="h-4 w-4 text-muted-foreground" />
-                                                            <div>
-                                                                <div className="text-sm">{formatDate(projectUser.startDate)}</div>
-                                                                {projectUser.endDate && (
-                                                                    <div className="text-sm text-muted-foreground">
-                                                                        au {formatDate(projectUser.endDate)}
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <div className="flex items-center gap-1">
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => openEditDialog(projectUser)}
-                                                            >
-                                                                <Pencil className="h-4 w-4" />
-                                                            </Button>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => {
-                                                                    setSelectedProjectUser(projectUser)
-                                                                    setIsDeleteOpen(true)
-                                                                }}
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </Button>
-                                                        </div>
-                                                    </TableCell>
+                                    ) : (
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Utilisateur</TableHead>
+                                                    <TableHead>Statut</TableHead>
+                                                    <TableHead>Rôle</TableHead>
+                                                    <TableHead>TJM</TableHead>
+                                                    <TableHead>Allocation</TableHead>
+                                                    <TableHead>Période</TableHead>
+                                                    <TableHead>Actions</TableHead>
                                                 </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-
-                {/* Dialog d'édition */}
-                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-                    <DialogContent className="max-w-md">
-                        <DialogHeader>
-                            <DialogTitle>Modifier l'assignation</DialogTitle>
-                            <DialogDescription>
-                                Modifiez les informations de l'utilisateur dans le projet
-                            </DialogDescription>
-                        </DialogHeader>
-                        <div className="grid gap-4 py-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="edit-dailyRate">TJM (€)</Label>
-                                    <Input
-                                        id="edit-dailyRate"
-                                        type="number"
-                                        value={newProjectUser.dailyRate}
-                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, dailyRate: Number(e.target.value) }))}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="edit-allocation">Allocation (%)</Label>
-                                    <Input
-                                        id="edit-allocation"
-                                        type="number"
-                                        min="0"
-                                        max="100"
-                                        value={newProjectUser.allocation}
-                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, allocation: Number(e.target.value) }))}
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <DatePicker
-                                    label="Date de fin"
-                                    value={newProjectUser.endDate ? new Date(newProjectUser.endDate) : undefined}
-                                    onChange={(date) => setNewProjectUser(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                    placeholder="Date de fin"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="edit-role">Rôle</Label>
-                                <Input
-                                    id="edit-role"
-                                    value={newProjectUser.role}
-                                    onChange={(e) => setNewProjectUser(prev => ({ ...prev, role: e.target.value }))}
-                                    placeholder="Ex: Développeur, Chef de projet..."
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="edit-notes">Notes</Label>
-                                <Textarea
-                                    id="edit-notes"
-                                    value={newProjectUser.notes}
-                                    onChange={(e) => setNewProjectUser(prev => ({ ...prev, notes: e.target.value }))}
-                                    placeholder="Notes additionnelles..."
-                                />
-                            </div>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {filteredProjectUsers.map((projectUser) => (
+                                                    <TableRow key={projectUser._id}>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-2">
+                                                                <User className="h-4 w-4" />
+                                                                <span className="font-medium">
+                                                                    {projectUser.user.firstname} {projectUser.user.lastname}
+                                                                </span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {getStatusBadge(projectUser.status)}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {projectUser.role ? (
+                                                                <Badge variant="outline">{projectUser.role}</Badge>
+                                                            ) : (
+                                                                <span className="text-muted-foreground">-</span>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-1">
+                                                                <DollarSign className="h-4 w-4 text-muted-foreground" />
+                                                                <span>{projectUser.dailyRate} €</span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-1">
+                                                                <Percent className="h-4 w-4 text-muted-foreground" />
+                                                                <span>{projectUser.allocation}%</span>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-1">
+                                                                <Calendar className="h-4 w-4 text-muted-foreground" />
+                                                                <div>
+                                                                    <div className="text-sm">{formatDate(projectUser.startDate)}</div>
+                                                                    {projectUser.endDate && (
+                                                                        <div className="text-sm text-muted-foreground">
+                                                                            au {formatDate(projectUser.endDate)}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <div className="flex items-center gap-1">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() => openEditDialog(projectUser)}
+                                                                >
+                                                                    <Pencil className="h-4 w-4" />
+                                                                </Button>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() => {
+                                                                        setSelectedProjectUser(projectUser)
+                                                                        setIsDeleteOpen(true)
+                                                                    }}
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    )}
+                                </CardContent>
+                            </Card>
                         </div>
-                        <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
-                                Annuler
-                            </Button>
-                            <Button onClick={handleUpdateProjectUser}>
-                                Mettre à jour
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
+                    </SidebarInset>
 
-                {/* Dialog de suppression */}
-                <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-                    <DialogContent>
-                        <DialogHeader>
-                            <DialogTitle>Retirer l'utilisateur du projet</DialogTitle>
-                            <DialogDescription>
-                                Êtes-vous sûr de vouloir retirer {selectedProjectUser?.user.firstname} {selectedProjectUser?.user.lastname} du projet ? Cette action est irréversible.
-                            </DialogDescription>
-                        </DialogHeader>
-                        <DialogFooter>
-                            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                                Annuler
-                            </Button>
-                            <Button variant="destructive" onClick={handleRemoveUser}>
-                                Retirer
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
-            </SidebarProvider>
-        </AuthGuard>
+                    {/* Dialog d'édition */}
+                    <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                        <DialogContent className="max-w-md">
+                            <DialogHeader>
+                                <DialogTitle>Modifier l'assignation</DialogTitle>
+                                <DialogDescription>
+                                    Modifiez les informations de l'utilisateur dans le projet
+                                </DialogDescription>
+                            </DialogHeader>
+                            <div className="grid gap-4 py-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="edit-dailyRate">TJM (€)</Label>
+                                        <Input
+                                            id="edit-dailyRate"
+                                            type="number"
+                                            value={newProjectUser.dailyRate}
+                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, dailyRate: Number(e.target.value) }))}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="edit-allocation">Allocation (%)</Label>
+                                        <Input
+                                            id="edit-allocation"
+                                            type="number"
+                                            min="0"
+                                            max="100"
+                                            value={newProjectUser.allocation}
+                                            onChange={(e) => setNewProjectUser(prev => ({ ...prev, allocation: Number(e.target.value) }))}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date de fin"
+                                        value={newProjectUser.endDate ? new Date(newProjectUser.endDate) : undefined}
+                                        onChange={(date) => setNewProjectUser(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                        placeholder="Date de fin"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="edit-role">Rôle</Label>
+                                    <Input
+                                        id="edit-role"
+                                        value={newProjectUser.role}
+                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, role: e.target.value }))}
+                                        placeholder="Ex: Développeur, Chef de projet..."
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="edit-notes">Notes</Label>
+                                    <Textarea
+                                        id="edit-notes"
+                                        value={newProjectUser.notes}
+                                        onChange={(e) => setNewProjectUser(prev => ({ ...prev, notes: e.target.value }))}
+                                        placeholder="Notes additionnelles..."
+                                    />
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+                                    Annuler
+                                </Button>
+                                <Button onClick={handleUpdateProjectUser}>
+                                    Mettre à jour
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+
+                    {/* Dialog de suppression */}
+                    <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>Retirer l'utilisateur du projet</DialogTitle>
+                                <DialogDescription>
+                                    Êtes-vous sûr de vouloir retirer {selectedProjectUser?.user.firstname} {selectedProjectUser?.user.lastname} du projet ? Cette action est irréversible.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <DialogFooter>
+                                <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                                    Annuler
+                                </Button>
+                                <Button variant="destructive" onClick={handleRemoveUser}>
+                                    Retirer
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                </SidebarProvider>
+            </AuthGuard>
+        </div>
     )
 }

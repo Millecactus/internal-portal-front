@@ -135,171 +135,173 @@ export default function WorkContractsPage() {
 
     return (
         <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_WORK_CONTRACTS_ACCESS]}>
-            <SidebarProvider>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Contrats de travail", href: "/admin/work-contracts" }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Gestion des contrats de travail</CardTitle>
-                                <Button onClick={() => router.push('/admin/work-contracts/new')}>
-                                    <Plus className="mr-2 h-4 w-4" />
-                                    Nouveau contrat
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-4 mb-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                placeholder="Rechercher un employé..."
-                                                className="pl-8"
-                                                value={searchTerm}
-                                                onChange={(e) => handleSearch(e.target.value)}
+            <div className="h-screen flex overflow-hidden">
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Contrats de travail", href: "/admin/work-contracts" }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Gestion des contrats de travail</CardTitle>
+                                    <Button onClick={() => router.push('/admin/work-contracts/new')}>
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Nouveau contrat
+                                    </Button>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-4 mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex-1">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Rechercher un employé..."
+                                                    className="pl-8"
+                                                    value={searchTerm}
+                                                    onChange={(e) => handleSearch(e.target.value)}
+                                                />
+                                            </div>
+                                            <Select
+                                                value={statusFilter}
+                                                onValueChange={handleStatusFilterChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <SelectValue placeholder="Statut" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les statuts</SelectItem>
+                                                    <SelectItem value="active">Actifs</SelectItem>
+                                                    <SelectItem value="inactive">Inactifs</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${sortBy}-${sortOrder}`}
+                                                onValueChange={handleSortChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                                    <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                                    <SelectItem value="lastname-asc">Nom (A-Z)</SelectItem>
+                                                    <SelectItem value="lastname-desc">Nom (Z-A)</SelectItem>
+                                                    <SelectItem value="firstname-asc">Prénom (A-Z)</SelectItem>
+                                                    <SelectItem value="firstname-desc">Prénom (Z-A)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Employé</TableHead>
+                                                <TableHead>Type de contrat</TableHead>
+                                                <TableHead>Début</TableHead>
+                                                <TableHead>Fin</TableHead>
+                                                <TableHead>Coût mensuel</TableHead>
+                                                <TableHead>Statut</TableHead>
+                                                <TableHead>Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {users.map((user) => {
+                                                const activeContract = getActiveContract(user);
+                                                const contractInfo = formatContractInfo(activeContract);
+                                                const userStatus = getUserStatus(user);
+
+                                                return (
+                                                    <TableRow key={user._id}>
+                                                        <TableCell>
+                                                            <div>
+                                                                <div className="font-medium">
+                                                                    {user.firstname} {user.lastname}
+                                                                </div>
+                                                                <div className="text-sm text-muted-foreground">
+                                                                    {userStatus.status}
+                                                                </div>
+                                                            </div>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {activeContract ? (
+                                                                <Badge variant="outline">
+                                                                    {activeContract.contractType}
+                                                                </Badge>
+                                                            ) : (
+                                                                <span className="text-muted-foreground">Aucun</span>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {activeContract ? (
+                                                                workContractUtils.formatDate(activeContract.startDate)
+                                                            ) : (
+                                                                <span className="text-muted-foreground">-</span>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {activeContract?.endDate ? (
+                                                                workContractUtils.formatDate(activeContract.endDate)
+                                                            ) : (
+                                                                <span className="text-muted-foreground">-</span>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {activeContract ? (
+                                                                workContractUtils.formatAmount(activeContract.monthlyCost)
+                                                            ) : (
+                                                                <span className="text-muted-foreground">-</span>
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <Badge className={contractInfo.status}>
+                                                                {workContractUtils.getContractStatus(activeContract || {} as WorkContract)}
+                                                            </Badge>
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => router.push(`/admin/work-contracts/user/${user._id}`)}
+                                                            >
+                                                                <Eye className="h-4 w-4" />
+                                                            </Button>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                );
+                                            })}
+                                        </TableBody>
+                                    </Table>
+
+                                    {/* Pagination */}
+                                    {totalPages > 1 && (
+                                        <div className="mt-4">
+                                            <Pagination
+                                                pagination={{
+                                                    currentPage,
+                                                    totalPages,
+                                                    totalItems,
+                                                    itemsPerPage,
+                                                    hasNextPage: currentPage < totalPages,
+                                                    hasPreviousPage: currentPage > 1
+                                                }}
+                                                onPageChange={handlePageChange}
+                                                onItemsPerPageChange={() => { }} // Pas de changement d'items par page pour l'instant
                                             />
                                         </div>
-                                        <Select
-                                            value={statusFilter}
-                                            onValueChange={handleStatusFilterChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <SelectValue placeholder="Statut" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                                <SelectItem value="active">Actifs</SelectItem>
-                                                <SelectItem value="inactive">Inactifs</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${sortBy}-${sortOrder}`}
-                                            onValueChange={handleSortChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
-                                                <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
-                                                <SelectItem value="lastname-asc">Nom (A-Z)</SelectItem>
-                                                <SelectItem value="lastname-desc">Nom (Z-A)</SelectItem>
-                                                <SelectItem value="firstname-asc">Prénom (A-Z)</SelectItem>
-                                                <SelectItem value="firstname-desc">Prénom (Z-A)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
-
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Employé</TableHead>
-                                            <TableHead>Type de contrat</TableHead>
-                                            <TableHead>Début</TableHead>
-                                            <TableHead>Fin</TableHead>
-                                            <TableHead>Coût mensuel</TableHead>
-                                            <TableHead>Statut</TableHead>
-                                            <TableHead>Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {users.map((user) => {
-                                            const activeContract = getActiveContract(user);
-                                            const contractInfo = formatContractInfo(activeContract);
-                                            const userStatus = getUserStatus(user);
-
-                                            return (
-                                                <TableRow key={user._id}>
-                                                    <TableCell>
-                                                        <div>
-                                                            <div className="font-medium">
-                                                                {user.firstname} {user.lastname}
-                                                            </div>
-                                                            <div className="text-sm text-muted-foreground">
-                                                                {userStatus.status}
-                                                            </div>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {activeContract ? (
-                                                            <Badge variant="outline">
-                                                                {activeContract.contractType}
-                                                            </Badge>
-                                                        ) : (
-                                                            <span className="text-muted-foreground">Aucun</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {activeContract ? (
-                                                            workContractUtils.formatDate(activeContract.startDate)
-                                                        ) : (
-                                                            <span className="text-muted-foreground">-</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {activeContract?.endDate ? (
-                                                            workContractUtils.formatDate(activeContract.endDate)
-                                                        ) : (
-                                                            <span className="text-muted-foreground">-</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        {activeContract ? (
-                                                            workContractUtils.formatAmount(activeContract.monthlyCost)
-                                                        ) : (
-                                                            <span className="text-muted-foreground">-</span>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={contractInfo.status}>
-                                                            {workContractUtils.getContractStatus(activeContract || {} as WorkContract)}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="sm"
-                                                            onClick={() => router.push(`/admin/work-contracts/user/${user._id}`)}
-                                                        >
-                                                            <Eye className="h-4 w-4" />
-                                                        </Button>
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })}
-                                    </TableBody>
-                                </Table>
-
-                                {/* Pagination */}
-                                {totalPages > 1 && (
-                                    <div className="mt-4">
-                                        <Pagination
-                                            pagination={{
-                                                currentPage,
-                                                totalPages,
-                                                totalItems,
-                                                itemsPerPage,
-                                                hasNextPage: currentPage < totalPages,
-                                                hasPreviousPage: currentPage > 1
-                                            }}
-                                            onPageChange={handlePageChange}
-                                            onItemsPerPageChange={() => { }} // Pas de changement d'items par page pour l'instant
-                                        />
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </SidebarProvider>
+            </div>
         </AuthGuard>
     );
 }

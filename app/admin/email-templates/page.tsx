@@ -141,165 +141,167 @@ export default function AdminEmailTemplatesPage() {
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
-            <SidebarProvider defaultOpen={true}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Templates de mail", href: "/admin/email-templates" }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Gestion des templates de mail</CardTitle>
-                                <Button asChild>
-                                    <a href="/admin/email-templates/new">
-                                        <Plus className="mr-2 h-4 w-4" />
-                                        Nouveau template
-                                    </a>
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                {/* Filtres */}
-                                <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                                    <div className="flex-1">
-                                        <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                                            <Input
-                                                placeholder="Rechercher un template..."
-                                                value={filters.search}
-                                                onChange={(e) => handleFilterChange('search', e.target.value)}
-                                                className="pl-10"
-                                            />
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
+                <SidebarProvider defaultOpen={true}>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Templates de mail", href: "/admin/email-templates" }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Gestion des templates de mail</CardTitle>
+                                    <Button asChild>
+                                        <a href="/admin/email-templates/new">
+                                            <Plus className="mr-2 h-4 w-4" />
+                                            Nouveau template
+                                        </a>
+                                    </Button>
+                                </CardHeader>
+                                <CardContent>
+                                    {/* Filtres */}
+                                    <div className="flex flex-col sm:flex-row gap-4 mb-6">
+                                        <div className="flex-1">
+                                            <div className="relative">
+                                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                                                <Input
+                                                    placeholder="Rechercher un template..."
+                                                    value={filters.search}
+                                                    onChange={(e) => handleFilterChange('search', e.target.value)}
+                                                    className="pl-10"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <Select
+                                                value={filters.category}
+                                                onValueChange={(value) => handleFilterChange('category', value)}
+                                            >
+                                                <SelectTrigger className="w-[150px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Catégorie" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Toutes les catégories</SelectItem>
+                                                    <SelectItem value="welcome">Bienvenue</SelectItem>
+                                                    <SelectItem value="notification">Notification</SelectItem>
+                                                    <SelectItem value="reminder">Rappel</SelectItem>
+                                                    <SelectItem value="custom">Personnalisé</SelectItem>
+                                                    <SelectItem value="global">Global</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                                onValueChange={(value) => {
+                                                    const [sortBy, sortOrder] = value.split('-')
+                                                    handleFilterChange('sortBy', sortBy)
+                                                    handleFilterChange('sortOrder', sortOrder)
+                                                }}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="updatedAt-desc">Modifié récemment</SelectItem>
+                                                    <SelectItem value="updatedAt-asc">Modifié anciennement</SelectItem>
+                                                    <SelectItem value="createdAt-desc">Créé récemment</SelectItem>
+                                                    <SelectItem value="createdAt-asc">Créé anciennement</SelectItem>
+                                                    <SelectItem value="name-asc">Nom A-Z</SelectItem>
+                                                    <SelectItem value="name-desc">Nom Z-A</SelectItem>
+                                                    <SelectItem value="type-asc">Type A-Z</SelectItem>
+                                                    <SelectItem value="type-desc">Type Z-A</SelectItem>
+                                                </SelectContent>
+                                            </Select>
                                         </div>
                                     </div>
-                                    <div className="flex gap-2">
-                                        <Select
-                                            value={filters.category}
-                                            onValueChange={(value) => handleFilterChange('category', value)}
-                                        >
-                                            <SelectTrigger className="w-[150px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Catégorie" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Toutes les catégories</SelectItem>
-                                                <SelectItem value="welcome">Bienvenue</SelectItem>
-                                                <SelectItem value="notification">Notification</SelectItem>
-                                                <SelectItem value="reminder">Rappel</SelectItem>
-                                                <SelectItem value="custom">Personnalisé</SelectItem>
-                                                <SelectItem value="global">Global</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                                            onValueChange={(value) => {
-                                                const [sortBy, sortOrder] = value.split('-')
-                                                handleFilterChange('sortBy', sortBy)
-                                                handleFilterChange('sortOrder', sortOrder)
-                                            }}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="updatedAt-desc">Modifié récemment</SelectItem>
-                                                <SelectItem value="updatedAt-asc">Modifié anciennement</SelectItem>
-                                                <SelectItem value="createdAt-desc">Créé récemment</SelectItem>
-                                                <SelectItem value="createdAt-asc">Créé anciennement</SelectItem>
-                                                <SelectItem value="name-asc">Nom A-Z</SelectItem>
-                                                <SelectItem value="name-desc">Nom Z-A</SelectItem>
-                                                <SelectItem value="type-asc">Type A-Z</SelectItem>
-                                                <SelectItem value="type-desc">Type Z-A</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
 
-                                {/* Tableau */}
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Nom</TableHead>
-                                            <TableHead>Sujet</TableHead>
-                                            <TableHead>Catégorie</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {templates.map((template) => (
-                                            <TableRow key={template._id}>
-                                                <TableCell className="font-medium">
-                                                    <div className="flex items-center gap-2">
-                                                        <Mail className="h-4 w-4 text-muted-foreground" />
-                                                        {template.name}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="max-w-xs truncate">
-                                                    {template.subject}
-                                                </TableCell>
-                                                <TableCell>
-                                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                                        {getCategoryLabel(template.category)}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    <div className="flex justify-end gap-2">
-                                                        <Button variant="ghost" size="icon" asChild>
-                                                            <a href={`/admin/email-templates/${template._id}/edit`}>
-                                                                <Pencil className="h-4 w-4" />
-                                                            </a>
-                                                        </Button>
-                                                        <Dialog open={isDeleteOpen && selectedTemplate?._id === template._id} onOpenChange={(open) => {
-                                                            if (open) {
-                                                                setSelectedTemplate(template)
-                                                            } else {
-                                                                setSelectedTemplate(null)
-                                                            }
-                                                            setIsDeleteOpen(open)
-                                                        }}>
-                                                            <DialogTrigger asChild>
-                                                                <Button variant="ghost" size="icon">
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                </Button>
-                                                            </DialogTrigger>
-                                                            <DialogContent>
-                                                                <DialogHeader>
-                                                                    <DialogTitle>Supprimer le template</DialogTitle>
-                                                                    <DialogDescription>
-                                                                        Êtes-vous sûr de vouloir supprimer le template "{template.name}" ? Cette action est irréversible.
-                                                                    </DialogDescription>
-                                                                </DialogHeader>
-                                                                <DialogFooter>
-                                                                    <Button type="button" variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                                                                        Annuler
-                                                                    </Button>
-                                                                    <Button type="button" variant="destructive" onClick={handleDelete}>
-                                                                        Supprimer
-                                                                    </Button>
-                                                                </DialogFooter>
-                                                            </DialogContent>
-                                                        </Dialog>
-                                                    </div>
-                                                </TableCell>
+                                    {/* Tableau */}
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Nom</TableHead>
+                                                <TableHead>Sujet</TableHead>
+                                                <TableHead>Catégorie</TableHead>
+                                                <TableHead className="text-right">Actions</TableHead>
                                             </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination
-                                    pagination={pagination}
-                                    onPageChange={handlePageChange}
-                                    onItemsPerPageChange={handleItemsPerPageChange}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
-        </AuthGuard>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {templates.map((template) => (
+                                                <TableRow key={template._id}>
+                                                    <TableCell className="font-medium">
+                                                        <div className="flex items-center gap-2">
+                                                            <Mail className="h-4 w-4 text-muted-foreground" />
+                                                            {template.name}
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="max-w-xs truncate">
+                                                        {template.subject}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                            {getCategoryLabel(template.category)}
+                                                        </span>
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button variant="ghost" size="icon" asChild>
+                                                                <a href={`/admin/email-templates/${template._id}/edit`}>
+                                                                    <Pencil className="h-4 w-4" />
+                                                                </a>
+                                                            </Button>
+                                                            <Dialog open={isDeleteOpen && selectedTemplate?._id === template._id} onOpenChange={(open) => {
+                                                                if (open) {
+                                                                    setSelectedTemplate(template)
+                                                                } else {
+                                                                    setSelectedTemplate(null)
+                                                                }
+                                                                setIsDeleteOpen(open)
+                                                            }}>
+                                                                <DialogTrigger asChild>
+                                                                    <Button variant="ghost" size="icon">
+                                                                        <Trash2 className="h-4 w-4" />
+                                                                    </Button>
+                                                                </DialogTrigger>
+                                                                <DialogContent>
+                                                                    <DialogHeader>
+                                                                        <DialogTitle>Supprimer le template</DialogTitle>
+                                                                        <DialogDescription>
+                                                                            Êtes-vous sûr de vouloir supprimer le template "{template.name}" ? Cette action est irréversible.
+                                                                        </DialogDescription>
+                                                                    </DialogHeader>
+                                                                    <DialogFooter>
+                                                                        <Button type="button" variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                                                                            Annuler
+                                                                        </Button>
+                                                                        <Button type="button" variant="destructive" onClick={handleDelete}>
+                                                                            Supprimer
+                                                                        </Button>
+                                                                    </DialogFooter>
+                                                                </DialogContent>
+                                                            </Dialog>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                    <Pagination
+                                        pagination={pagination}
+                                        onPageChange={handlePageChange}
+                                        onItemsPerPageChange={handleItemsPerPageChange}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </SidebarProvider>
+            </AuthGuard>
+        </div>
     )
 }

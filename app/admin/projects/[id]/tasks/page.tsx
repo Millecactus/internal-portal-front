@@ -521,655 +521,657 @@ export default function ProjectTasksPage({ params }: ProjectTasksPageProps) {
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-            <SidebarProvider>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des projets", href: "/admin/projects" },
-                            { label: project.title, href: `/admin/projects/${project._id}` },
-                            { label: "Tâches", href: `/admin/projects/${project._id}/tasks` }
-                        ]}
-                    />
-                    <ProjectNavbar projectId={project._id} projectTitle={project.title} />
-                    <div className="flex flex-1 flex-col gap-4 p-4 pt-6">
-                        <Card>
-                            <CardHeader>
-                                <div className="flex items-center justify-between">
-                                    <CardTitle>Tâches du projet</CardTitle>
-                                    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                                        <DialogTrigger asChild>
-                                            <Button>
-                                                <Plus className="h-4 w-4 mr-2" />
-                                                Nouvelle tâche
-                                            </Button>
-                                        </DialogTrigger>
-                                        <DialogContent className="max-w-2xl">
-                                            <DialogHeader>
-                                                <DialogTitle>Créer une nouvelle tâche</DialogTitle>
-                                                <DialogDescription>
-                                                    Ajoutez une nouvelle tâche au projet
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <div className="grid gap-4 py-4">
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="title">Titre *</Label>
-                                                    <Input
-                                                        id="title"
-                                                        value={newTask.title}
-                                                        onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
-                                                    />
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="description">Description *</Label>
-                                                    <Textarea
-                                                        id="description"
-                                                        value={newTask.description}
-                                                        onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
-                                                    />
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-4">
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des projets", href: "/admin/projects" },
+                                { label: project.title, href: `/admin/projects/${project._id}` },
+                                { label: "Tâches", href: `/admin/projects/${project._id}/tasks` }
+                            ]}
+                        />
+                        <ProjectNavbar projectId={project._id} projectTitle={project.title} />
+                        <div className="flex-1 overflow-auto p-4 pt-6 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader>
+                                    <div className="flex items-center justify-between">
+                                        <CardTitle>Tâches du projet</CardTitle>
+                                        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                            <DialogTrigger asChild>
+                                                <Button>
+                                                    <Plus className="h-4 w-4 mr-2" />
+                                                    Nouvelle tâche
+                                                </Button>
+                                            </DialogTrigger>
+                                            <DialogContent className="max-w-2xl">
+                                                <DialogHeader>
+                                                    <DialogTitle>Créer une nouvelle tâche</DialogTitle>
+                                                    <DialogDescription>
+                                                        Ajoutez une nouvelle tâche au projet
+                                                    </DialogDescription>
+                                                </DialogHeader>
+                                                <div className="grid gap-4 py-4">
                                                     <div className="space-y-2">
-                                                        <DatePicker
-                                                            label="Date de début"
-                                                            required
-                                                            value={newTask.startDate ? new Date(newTask.startDate) : undefined}
-                                                            onChange={(date) => setNewTask(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                                            placeholder="Date de début"
-                                                        />
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <DatePicker
-                                                            label="Date de fin"
-                                                            value={newTask.endDate ? new Date(newTask.endDate) : undefined}
-                                                            onChange={(date) => setNewTask(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                                            placeholder="Date de fin"
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="estimatedHours">Heures estimées</Label>
+                                                        <Label htmlFor="title">Titre *</Label>
                                                         <Input
-                                                            id="estimatedHours"
-                                                            type="number"
-                                                            value={newTask.estimatedHours}
-                                                            onChange={(e) => setNewTask(prev => ({ ...prev, estimatedHours: Number(e.target.value) }))}
+                                                            id="title"
+                                                            value={newTask.title}
+                                                            onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <Label htmlFor="priority">Priorité</Label>
-                                                        <Select
-                                                            value={newTask.priority}
-                                                            onValueChange={(value: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL') => setNewTask(prev => ({ ...prev, priority: value }))}
-                                                        >
-                                                            <SelectTrigger>
-                                                                <SelectValue />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value="LOW">Faible</SelectItem>
-                                                                <SelectItem value="MEDIUM">Moyenne</SelectItem>
-                                                                <SelectItem value="HIGH">Élevée</SelectItem>
-                                                                <SelectItem value="CRITICAL">Critique</SelectItem>
-                                                            </SelectContent>
-                                                        </Select>
+                                                        <Label htmlFor="description">Description *</Label>
+                                                        <Textarea
+                                                            id="description"
+                                                            value={newTask.description}
+                                                            onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="space-y-2">
+                                                            <DatePicker
+                                                                label="Date de début"
+                                                                required
+                                                                value={newTask.startDate ? new Date(newTask.startDate) : undefined}
+                                                                onChange={(date) => setNewTask(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                                placeholder="Date de début"
+                                                            />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <DatePicker
+                                                                label="Date de fin"
+                                                                value={newTask.endDate ? new Date(newTask.endDate) : undefined}
+                                                                onChange={(date) => setNewTask(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                                placeholder="Date de fin"
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-4">
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="estimatedHours">Heures estimées</Label>
+                                                            <Input
+                                                                id="estimatedHours"
+                                                                type="number"
+                                                                value={newTask.estimatedHours}
+                                                                onChange={(e) => setNewTask(prev => ({ ...prev, estimatedHours: Number(e.target.value) }))}
+                                                            />
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            <Label htmlFor="priority">Priorité</Label>
+                                                            <Select
+                                                                value={newTask.priority}
+                                                                onValueChange={(value: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL') => setNewTask(prev => ({ ...prev, priority: value }))}
+                                                            >
+                                                                <SelectTrigger>
+                                                                    <SelectValue />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectItem value="LOW">Faible</SelectItem>
+                                                                    <SelectItem value="MEDIUM">Moyenne</SelectItem>
+                                                                    <SelectItem value="HIGH">Élevée</SelectItem>
+                                                                    <SelectItem value="CRITICAL">Critique</SelectItem>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <SearchSelect
+                                                            label="Assigné à"
+                                                            options={users.map(user => ({
+                                                                value: user._id,
+                                                                label: `${user.firstname} ${user.lastname}`
+                                                            }))}
+                                                            value={newTask.assignedTo || ""}
+                                                            onValueChange={(value) => setNewTask(prev => ({ ...prev, assignedTo: value }))}
+                                                            placeholder="Sélectionner un utilisateur"
+                                                            searchPlaceholder="Rechercher un utilisateur..."
+                                                        />
                                                     </div>
                                                 </div>
-                                                <div className="space-y-2">
-                                                    <SearchSelect
-                                                        label="Assigné à"
-                                                        options={users.map(user => ({
-                                                            value: user._id,
-                                                            label: `${user.firstname} ${user.lastname}`
-                                                        }))}
-                                                        value={newTask.assignedTo || ""}
-                                                        onValueChange={(value) => setNewTask(prev => ({ ...prev, assignedTo: value }))}
-                                                        placeholder="Sélectionner un utilisateur"
-                                                        searchPlaceholder="Rechercher un utilisateur..."
-                                                    />
-                                                </div>
+                                                <DialogFooter>
+                                                    <Button variant="outline" onClick={() => setIsOpen(false)}>
+                                                        Annuler
+                                                    </Button>
+                                                    <Button onClick={handleCreateTask}>
+                                                        Créer la tâche
+                                                    </Button>
+                                                </DialogFooter>
+                                            </DialogContent>
+                                        </Dialog>
+                                    </div>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-4 mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex-1">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Rechercher une tâche..."
+                                                    value={filters.search}
+                                                    onChange={(e) => handleFilterChange('search', e.target.value)}
+                                                    className="pl-8"
+                                                />
                                             </div>
-                                            <DialogFooter>
-                                                <Button variant="outline" onClick={() => setIsOpen(false)}>
-                                                    Annuler
-                                                </Button>
-                                                <Button onClick={handleCreateTask}>
-                                                    Créer la tâche
-                                                </Button>
-                                            </DialogFooter>
-                                        </DialogContent>
-                                    </Dialog>
-                                </div>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-4 mb-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                placeholder="Rechercher une tâche..."
-                                                value={filters.search}
-                                                onChange={(e) => handleFilterChange('search', e.target.value)}
-                                                className="pl-8"
-                                            />
+                                            <Select
+                                                value={filters.status}
+                                                onValueChange={(value) => handleFilterChange('status', value)}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Filtrer par statut" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les statuts</SelectItem>
+                                                    <SelectItem value="TODO">À faire</SelectItem>
+                                                    <SelectItem value="IN_PROGRESS">En cours</SelectItem>
+                                                    <SelectItem value="REVIEW">En révision</SelectItem>
+                                                    <SelectItem value="TESTING">En test</SelectItem>
+                                                    <SelectItem value="COMPLETED">Terminé</SelectItem>
+                                                    <SelectItem value="CANCELLED">Annulé</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={filters.priority}
+                                                onValueChange={(value) => handleFilterChange('priority', value)}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Filtrer par priorité" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Toutes les priorités</SelectItem>
+                                                    <SelectItem value="LOW">Faible</SelectItem>
+                                                    <SelectItem value="MEDIUM">Moyenne</SelectItem>
+                                                    <SelectItem value="HIGH">Élevée</SelectItem>
+                                                    <SelectItem value="CRITICAL">Critique</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={filters.assignedTo}
+                                                onValueChange={(value) => handleFilterChange('assignedTo', value)}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <Filter className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Filtrer par assigné" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les utilisateurs</SelectItem>
+                                                    {users.map((user) => (
+                                                        <SelectItem key={user._id} value={user._id}>
+                                                            {user.firstname} {user.lastname}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                                onValueChange={(value) => {
+                                                    const [sortBy, sortOrder] = value.split('-')
+                                                    setFilters(prev => ({ ...prev, sortBy, sortOrder: sortOrder as 'asc' | 'desc' }))
+                                                }}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="startDate-desc">Date de début (récent)</SelectItem>
+                                                    <SelectItem value="startDate-asc">Date de début (ancien)</SelectItem>
+                                                    <SelectItem value="endDate-desc">Date de fin (récent)</SelectItem>
+                                                    <SelectItem value="endDate-asc">Date de fin (ancien)</SelectItem>
+                                                    <SelectItem value="title-asc">Titre (A-Z)</SelectItem>
+                                                    <SelectItem value="title-desc">Titre (Z-A)</SelectItem>
+                                                    <SelectItem value="status-asc">Statut (A-Z)</SelectItem>
+                                                    <SelectItem value="status-desc">Statut (Z-A)</SelectItem>
+                                                    <SelectItem value="priority-asc">Priorité (A-Z)</SelectItem>
+                                                    <SelectItem value="priority-desc">Priorité (Z-A)</SelectItem>
+                                                    <SelectItem value="estimatedHours-desc">Heures estimées (élevé)</SelectItem>
+                                                    <SelectItem value="estimatedHours-asc">Heures estimées (faible)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
                                         </div>
-                                        <Select
-                                            value={filters.status}
-                                            onValueChange={(value) => handleFilterChange('status', value)}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Filtrer par statut" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                                <SelectItem value="TODO">À faire</SelectItem>
-                                                <SelectItem value="IN_PROGRESS">En cours</SelectItem>
-                                                <SelectItem value="REVIEW">En révision</SelectItem>
-                                                <SelectItem value="TESTING">En test</SelectItem>
-                                                <SelectItem value="COMPLETED">Terminé</SelectItem>
-                                                <SelectItem value="CANCELLED">Annulé</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={filters.priority}
-                                            onValueChange={(value) => handleFilterChange('priority', value)}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Filtrer par priorité" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Toutes les priorités</SelectItem>
-                                                <SelectItem value="LOW">Faible</SelectItem>
-                                                <SelectItem value="MEDIUM">Moyenne</SelectItem>
-                                                <SelectItem value="HIGH">Élevée</SelectItem>
-                                                <SelectItem value="CRITICAL">Critique</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={filters.assignedTo}
-                                            onValueChange={(value) => handleFilterChange('assignedTo', value)}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <Filter className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Filtrer par assigné" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les utilisateurs</SelectItem>
-                                                {users.map((user) => (
-                                                    <SelectItem key={user._id} value={user._id}>
-                                                        {user.firstname} {user.lastname}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                                            onValueChange={(value) => {
-                                                const [sortBy, sortOrder] = value.split('-')
-                                                setFilters(prev => ({ ...prev, sortBy, sortOrder: sortOrder as 'asc' | 'desc' }))
-                                            }}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="startDate-desc">Date de début (récent)</SelectItem>
-                                                <SelectItem value="startDate-asc">Date de début (ancien)</SelectItem>
-                                                <SelectItem value="endDate-desc">Date de fin (récent)</SelectItem>
-                                                <SelectItem value="endDate-asc">Date de fin (ancien)</SelectItem>
-                                                <SelectItem value="title-asc">Titre (A-Z)</SelectItem>
-                                                <SelectItem value="title-desc">Titre (Z-A)</SelectItem>
-                                                <SelectItem value="status-asc">Statut (A-Z)</SelectItem>
-                                                <SelectItem value="status-desc">Statut (Z-A)</SelectItem>
-                                                <SelectItem value="priority-asc">Priorité (A-Z)</SelectItem>
-                                                <SelectItem value="priority-desc">Priorité (Z-A)</SelectItem>
-                                                <SelectItem value="estimatedHours-desc">Heures estimées (élevé)</SelectItem>
-                                                <SelectItem value="estimatedHours-asc">Heures estimées (faible)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
                                     </div>
-                                </div>
 
-                                {filteredTasks.length === 0 ? (
-                                    <div className="flex flex-col items-center justify-center py-8">
-                                        <Target className="h-12 w-12 text-muted-foreground mb-4" />
-                                        <h3 className="text-lg font-medium mb-2">Aucune tâche trouvée</h3>
-                                        <p className="text-muted-foreground text-center mb-4">
-                                            {projectTasks.length === 0
-                                                ? "Commencez par créer des tâches pour ce projet."
-                                                : "Aucune tâche ne correspond aux filtres sélectionnés."
-                                            }
-                                        </p>
-                                        {projectTasks.length === 0 && (
-                                            <Button onClick={() => setIsOpen(true)}>
-                                                <Plus className="h-4 w-4 mr-2" />
-                                                Créer une tâche
-                                            </Button>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <div className="grid gap-4">
-                                        {filteredTasks.map((task) => (
-                                            <Card key={task._id}>
-                                                <CardContent className="p-6">
-                                                    <div className="flex items-start justify-between">
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center gap-2 mb-2">
-                                                                <h3 className="font-medium">{task.title}</h3>
-                                                                {getStatusBadge(task.status)}
-                                                                {getPriorityBadge(task.priority)}
-                                                            </div>
-                                                            <p className="text-sm text-muted-foreground mb-3">
-                                                                {task.description}
-                                                            </p>
-                                                            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-                                                                <div className="flex items-center gap-1">
-                                                                    <Calendar className="h-4 w-4" />
-                                                                    <span>
-                                                                        {formatDate(task.startDate)} - {task.endDate ? formatDate(task.endDate) : 'En cours'}
-                                                                    </span>
+                                    {filteredTasks.length === 0 ? (
+                                        <div className="flex flex-col items-center justify-center py-8">
+                                            <Target className="h-12 w-12 text-muted-foreground mb-4" />
+                                            <h3 className="text-lg font-medium mb-2">Aucune tâche trouvée</h3>
+                                            <p className="text-muted-foreground text-center mb-4">
+                                                {projectTasks.length === 0
+                                                    ? "Commencez par créer des tâches pour ce projet."
+                                                    : "Aucune tâche ne correspond aux filtres sélectionnés."
+                                                }
+                                            </p>
+                                            {projectTasks.length === 0 && (
+                                                <Button onClick={() => setIsOpen(true)}>
+                                                    <Plus className="h-4 w-4 mr-2" />
+                                                    Créer une tâche
+                                                </Button>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="grid gap-4">
+                                            {filteredTasks.map((task) => (
+                                                <Card key={task._id}>
+                                                    <CardContent className="p-6">
+                                                        <div className="flex items-start justify-between">
+                                                            <div className="flex-1">
+                                                                <div className="flex items-center gap-2 mb-2">
+                                                                    <h3 className="font-medium">{task.title}</h3>
+                                                                    {getStatusBadge(task.status)}
+                                                                    {getPriorityBadge(task.priority)}
                                                                 </div>
-                                                                {task.estimatedHours && (
+                                                                <p className="text-sm text-muted-foreground mb-3">
+                                                                    {task.description}
+                                                                </p>
+                                                                <div className="flex items-center gap-6 text-sm text-muted-foreground">
+                                                                    <div className="flex items-center gap-1">
+                                                                        <Calendar className="h-4 w-4" />
+                                                                        <span>
+                                                                            {formatDate(task.startDate)} - {task.endDate ? formatDate(task.endDate) : 'En cours'}
+                                                                        </span>
+                                                                    </div>
+                                                                    {task.estimatedHours && (
+                                                                        <div className="flex items-center gap-1">
+                                                                            <Clock className="h-4 w-4" />
+                                                                            <span>Estimé: {task.estimatedHours}h</span>
+                                                                        </div>
+                                                                    )}
                                                                     <div className="flex items-center gap-1">
                                                                         <Clock className="h-4 w-4" />
-                                                                        <span>Estimé: {task.estimatedHours}h</span>
+                                                                        <span>Réel: {task.actualHours}h</span>
                                                                     </div>
-                                                                )}
-                                                                <div className="flex items-center gap-1">
-                                                                    <Clock className="h-4 w-4" />
-                                                                    <span>Réel: {task.actualHours}h</span>
+                                                                    {task.assignedTo && (
+                                                                        <div className="flex items-center gap-1">
+                                                                            <User className="h-4 w-4" />
+                                                                            <span>{task.assignedTo.firstname} {task.assignedTo.lastname}</span>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
-                                                                {task.assignedTo && (
-                                                                    <div className="flex items-center gap-1">
-                                                                        <User className="h-4 w-4" />
-                                                                        <span>{task.assignedTo.firstname} {task.assignedTo.lastname}</span>
-                                                                    </div>
-                                                                )}
                                                             </div>
-                                                        </div>
-                                                        <div className="flex items-center gap-2">
                                                             <div className="flex items-center gap-2">
-                                                                <Progress value={task.progress} className="w-16" />
-                                                                <span className="text-sm font-medium">{task.progress}%</span>
-                                                            </div>
-                                                            <div className="flex items-center gap-1">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => openTimeTrackingDialog(task)}
-                                                                >
-                                                                    <Clock className="h-4 w-4" />
-                                                                </Button>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => openEditDialog(task)}
-                                                                >
-                                                                    <Pencil className="h-4 w-4" />
-                                                                </Button>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() => {
-                                                                        setSelectedTask(task)
-                                                                        setIsDeleteOpen(true)
-                                                                    }}
-                                                                >
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                </Button>
+                                                                <div className="flex items-center gap-2">
+                                                                    <Progress value={task.progress} className="w-16" />
+                                                                    <span className="text-sm font-medium">{task.progress}%</span>
+                                                                </div>
+                                                                <div className="flex items-center gap-1">
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() => openTimeTrackingDialog(task)}
+                                                                    >
+                                                                        <Clock className="h-4 w-4" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() => openEditDialog(task)}
+                                                                    >
+                                                                        <Pencil className="h-4 w-4" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        onClick={() => {
+                                                                            setSelectedTask(task)
+                                                                            setIsDeleteOpen(true)
+                                                                        }}
+                                                                    >
+                                                                        <Trash2 className="h-4 w-4" />
+                                                                    </Button>
+                                                                </div>
                                                             </div>
                                                         </div>
+                                                    </CardContent>
+                                                </Card>
+                                            ))}
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </SidebarProvider>
+
+                {/* Dialog d'édition */}
+                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                    <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                            <DialogTitle>Modifier la tâche</DialogTitle>
+                            <DialogDescription>
+                                Modifiez les informations de la tâche
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="edit-title">Titre *</Label>
+                                <Input
+                                    id="edit-title"
+                                    value={newTask.title}
+                                    onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="edit-description">Description *</Label>
+                                <Textarea
+                                    id="edit-description"
+                                    value={newTask.description}
+                                    onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date de début"
+                                        required
+                                        value={newTask.startDate ? new Date(newTask.startDate) : undefined}
+                                        onChange={(date) => setNewTask(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                        placeholder="Date de début"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date de fin"
+                                        value={newTask.endDate ? new Date(newTask.endDate) : undefined}
+                                        onChange={(date) => setNewTask(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                        placeholder="Date de fin"
+                                    />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="edit-estimatedHours">Heures estimées</Label>
+                                    <Input
+                                        id="edit-estimatedHours"
+                                        type="number"
+                                        value={newTask.estimatedHours}
+                                        onChange={(e) => setNewTask(prev => ({ ...prev, estimatedHours: Number(e.target.value) }))}
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="edit-priority">Priorité</Label>
+                                    <Select
+                                        value={newTask.priority}
+                                        onValueChange={(value: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL') => setNewTask(prev => ({ ...prev, priority: value }))}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="LOW">Faible</SelectItem>
+                                            <SelectItem value="MEDIUM">Moyenne</SelectItem>
+                                            <SelectItem value="HIGH">Élevée</SelectItem>
+                                            <SelectItem value="CRITICAL">Critique</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+                            <div className="space-y-2">
+                                <SearchSelect
+                                    label="Assigné à"
+                                    options={users.map(user => ({
+                                        value: user._id,
+                                        label: `${user.firstname} ${user.lastname}`
+                                    }))}
+                                    value={newTask.assignedTo || ""}
+                                    onValueChange={(value) => setNewTask(prev => ({ ...prev, assignedTo: value }))}
+                                    placeholder="Sélectionner un utilisateur"
+                                    searchPlaceholder="Rechercher un utilisateur..."
+                                />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button onClick={handleUpdateTask}>
+                                Mettre à jour
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                {/* Dialog de suppression */}
+                <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Supprimer la tâche</DialogTitle>
+                            <DialogDescription>
+                                Êtes-vous sûr de vouloir supprimer la tâche "{selectedTask?.title}" ? Cette action est irréversible.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button variant="destructive" onClick={handleDeleteTask}>
+                                Supprimer
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                {/* Dialog Time Tracking */}
+                <Dialog open={isTimeTrackingOpen} onOpenChange={setIsTimeTrackingOpen}>
+                    <DialogContent className="max-w-4xl">
+                        <DialogHeader>
+                            <DialogTitle>Time Tracking - {selectedTask?.title}</DialogTitle>
+                            <DialogDescription>
+                                Gérez les entrées de temps pour cette tâche
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-6">
+                            {/* Formulaire d'ajout */}
+                            <div className="border rounded-lg p-4">
+                                <h3 className="text-lg font-medium mb-4">Ajouter une entrée de temps</h3>
+                                {timeTrackingError && (
+                                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                                        <p className="text-sm text-red-600">{timeTrackingError}</p>
+                                    </div>
+                                )}
+                                <div className="grid gap-4">
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <SearchSelect
+                                                label="Utilisateur"
+                                                required
+                                                options={users.map(user => ({
+                                                    value: user._id,
+                                                    label: `${user.firstname} ${user.lastname}`
+                                                }))}
+                                                value={newTimeEntry.user}
+                                                onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
+                                                placeholder="Sélectionner un utilisateur"
+                                                searchPlaceholder="Rechercher un utilisateur..."
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <DatePicker
+                                                label="Date"
+                                                required
+                                                value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
+                                                onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
+                                                placeholder="Date"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="hours">Heures</Label>
+                                            <Input
+                                                id="hours"
+                                                type="number"
+                                                step="0.5"
+                                                min="0"
+                                                value={newTimeEntry.hours}
+                                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="description">Description</Label>
+                                            <Input
+                                                id="description"
+                                                value={newTimeEntry.description}
+                                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
+                                                placeholder="Description de l'activité..."
+                                            />
+                                        </div>
+                                    </div>
+                                    <Button onClick={handleCreateTimeEntry}>
+                                        <Plus className="h-4 w-4 mr-2" />
+                                        Ajouter l'entrée
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Liste des entrées */}
+                            <div className="border rounded-lg p-4">
+                                <h3 className="text-lg font-medium mb-4">Entrées de temps</h3>
+                                {timeTrackingEntries.length === 0 ? (
+                                    <p className="text-muted-foreground text-center py-4">Aucune entrée de temps</p>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {timeTrackingEntries.map((entry) => (
+                                            <div key={entry._id} className="flex items-center justify-between p-3 border rounded-lg">
+                                                <div className="flex items-center gap-4">
+                                                    <div>
+                                                        <p className="font-medium">{entry.user.firstname} {entry.user.lastname}</p>
+                                                        <p className="text-sm text-muted-foreground">{formatDate(entry.date)}</p>
                                                     </div>
-                                                </CardContent>
-                                            </Card>
+                                                    <div>
+                                                        <p className="font-medium">{entry.hours}h</p>
+                                                        {entry.description && (
+                                                            <p className="text-sm text-muted-foreground">{entry.description}</p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => openTimeTrackingEditDialog(entry)}
+                                                    >
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        onClick={() => {
+                                                            setSelectedTimeEntry(entry)
+                                                            setIsTimeTrackingDeleteOpen(true)
+                                                        }}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
                                         ))}
                                     </div>
                                 )}
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
+                            </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
 
-            {/* Dialog d'édition */}
-            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Modifier la tâche</DialogTitle>
-                        <DialogDescription>
-                            Modifiez les informations de la tâche
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-title">Titre *</Label>
-                            <Input
-                                id="edit-title"
-                                value={newTask.title}
-                                onChange={(e) => setNewTask(prev => ({ ...prev, title: e.target.value }))}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-description">Description *</Label>
-                            <Textarea
-                                id="edit-description"
-                                value={newTask.description}
-                                onChange={(e) => setNewTask(prev => ({ ...prev, description: e.target.value }))}
-                            />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <DatePicker
-                                    label="Date de début"
-                                    required
-                                    value={newTask.startDate ? new Date(newTask.startDate) : undefined}
-                                    onChange={(date) => setNewTask(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                    placeholder="Date de début"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <DatePicker
-                                    label="Date de fin"
-                                    value={newTask.endDate ? new Date(newTask.endDate) : undefined}
-                                    onChange={(date) => setNewTask(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                    placeholder="Date de fin"
-                                />
-                            </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="edit-estimatedHours">Heures estimées</Label>
-                                <Input
-                                    id="edit-estimatedHours"
-                                    type="number"
-                                    value={newTask.estimatedHours}
-                                    onChange={(e) => setNewTask(prev => ({ ...prev, estimatedHours: Number(e.target.value) }))}
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="edit-priority">Priorité</Label>
-                                <Select
-                                    value={newTask.priority}
-                                    onValueChange={(value: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL') => setNewTask(prev => ({ ...prev, priority: value }))}
-                                >
-                                    <SelectTrigger>
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="LOW">Faible</SelectItem>
-                                        <SelectItem value="MEDIUM">Moyenne</SelectItem>
-                                        <SelectItem value="HIGH">Élevée</SelectItem>
-                                        <SelectItem value="CRITICAL">Critique</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-                        <div className="space-y-2">
-                            <SearchSelect
-                                label="Assigné à"
-                                options={users.map(user => ({
-                                    value: user._id,
-                                    label: `${user.firstname} ${user.lastname}`
-                                }))}
-                                value={newTask.assignedTo || ""}
-                                onValueChange={(value) => setNewTask(prev => ({ ...prev, assignedTo: value }))}
-                                placeholder="Sélectionner un utilisateur"
-                                searchPlaceholder="Rechercher un utilisateur..."
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsEditOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button onClick={handleUpdateTask}>
-                            Mettre à jour
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Dialog de suppression */}
-            <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Supprimer la tâche</DialogTitle>
-                        <DialogDescription>
-                            Êtes-vous sûr de vouloir supprimer la tâche "{selectedTask?.title}" ? Cette action est irréversible.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button variant="destructive" onClick={handleDeleteTask}>
-                            Supprimer
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Dialog Time Tracking */}
-            <Dialog open={isTimeTrackingOpen} onOpenChange={setIsTimeTrackingOpen}>
-                <DialogContent className="max-w-4xl">
-                    <DialogHeader>
-                        <DialogTitle>Time Tracking - {selectedTask?.title}</DialogTitle>
-                        <DialogDescription>
-                            Gérez les entrées de temps pour cette tâche
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-6">
-                        {/* Formulaire d'ajout */}
-                        <div className="border rounded-lg p-4">
-                            <h3 className="text-lg font-medium mb-4">Ajouter une entrée de temps</h3>
+                {/* Dialog d'édition Time Tracking */}
+                <Dialog open={isTimeTrackingEditOpen} onOpenChange={setIsTimeTrackingEditOpen}>
+                    <DialogContent className="max-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Modifier l'entrée de temps</DialogTitle>
+                            <DialogDescription>
+                                Modifiez les informations de l'entrée de temps
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
                             {timeTrackingError && (
-                                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-md">
+                                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
                                     <p className="text-sm text-red-600">{timeTrackingError}</p>
                                 </div>
                             )}
-                            <div className="grid gap-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <SearchSelect
-                                            label="Utilisateur"
-                                            required
-                                            options={users.map(user => ({
-                                                value: user._id,
-                                                label: `${user.firstname} ${user.lastname}`
-                                            }))}
-                                            value={newTimeEntry.user}
-                                            onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
-                                            placeholder="Sélectionner un utilisateur"
-                                            searchPlaceholder="Rechercher un utilisateur..."
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <DatePicker
-                                            label="Date"
-                                            required
-                                            value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
-                                            onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
-                                            placeholder="Date"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="hours">Heures</Label>
-                                        <Input
-                                            id="hours"
-                                            type="number"
-                                            step="0.5"
-                                            min="0"
-                                            value={newTimeEntry.hours}
-                                            onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="description">Description</Label>
-                                        <Input
-                                            id="description"
-                                            value={newTimeEntry.description}
-                                            onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
-                                            placeholder="Description de l'activité..."
-                                        />
-                                    </div>
-                                </div>
-                                <Button onClick={handleCreateTimeEntry}>
-                                    <Plus className="h-4 w-4 mr-2" />
-                                    Ajouter l'entrée
-                                </Button>
+                            <div className="space-y-2">
+                                <SearchSelect
+                                    label="Utilisateur"
+                                    required
+                                    options={users.map(user => ({
+                                        value: user._id,
+                                        label: `${user.firstname} ${user.lastname}`
+                                    }))}
+                                    value={newTimeEntry.user}
+                                    onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
+                                    placeholder="Sélectionner un utilisateur"
+                                    searchPlaceholder="Rechercher un utilisateur..."
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <DatePicker
+                                    label="Date"
+                                    required
+                                    value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
+                                    onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
+                                    placeholder="Date"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="edit-hours">Heures</Label>
+                                <Input
+                                    id="edit-hours"
+                                    type="number"
+                                    step="0.5"
+                                    min="0"
+                                    value={newTimeEntry.hours}
+                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="edit-description">Description</Label>
+                                <Input
+                                    id="edit-description"
+                                    value={newTimeEntry.description}
+                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
+                                    placeholder="Description de l'activité..."
+                                />
                             </div>
                         </div>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsTimeTrackingEditOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button onClick={handleUpdateTimeEntry}>
+                                Modifier
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
-                        {/* Liste des entrées */}
-                        <div className="border rounded-lg p-4">
-                            <h3 className="text-lg font-medium mb-4">Entrées de temps</h3>
-                            {timeTrackingEntries.length === 0 ? (
-                                <p className="text-muted-foreground text-center py-4">Aucune entrée de temps</p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {timeTrackingEntries.map((entry) => (
-                                        <div key={entry._id} className="flex items-center justify-between p-3 border rounded-lg">
-                                            <div className="flex items-center gap-4">
-                                                <div>
-                                                    <p className="font-medium">{entry.user.firstname} {entry.user.lastname}</p>
-                                                    <p className="text-sm text-muted-foreground">{formatDate(entry.date)}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="font-medium">{entry.hours}h</p>
-                                                    {entry.description && (
-                                                        <p className="text-sm text-muted-foreground">{entry.description}</p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => openTimeTrackingEditDialog(entry)}
-                                                >
-                                                    <Pencil className="h-4 w-4" />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => {
-                                                        setSelectedTimeEntry(entry)
-                                                        setIsTimeTrackingDeleteOpen(true)
-                                                    }}
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
-
-            {/* Dialog d'édition Time Tracking */}
-            <Dialog open={isTimeTrackingEditOpen} onOpenChange={setIsTimeTrackingEditOpen}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Modifier l'entrée de temps</DialogTitle>
-                        <DialogDescription>
-                            Modifiez les informations de l'entrée de temps
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
+                {/* Dialog de suppression Time Tracking */}
+                <Dialog open={isTimeTrackingDeleteOpen} onOpenChange={setIsTimeTrackingDeleteOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Supprimer l'entrée de temps</DialogTitle>
+                            <DialogDescription>
+                                Êtes-vous sûr de vouloir supprimer cette entrée de temps ? Cette action est irréversible.
+                            </DialogDescription>
+                        </DialogHeader>
                         {timeTrackingError && (
                             <div className="p-3 bg-red-50 border border-red-200 rounded-md">
                                 <p className="text-sm text-red-600">{timeTrackingError}</p>
                             </div>
                         )}
-                        <div className="space-y-2">
-                            <SearchSelect
-                                label="Utilisateur"
-                                required
-                                options={users.map(user => ({
-                                    value: user._id,
-                                    label: `${user.firstname} ${user.lastname}`
-                                }))}
-                                value={newTimeEntry.user}
-                                onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
-                                placeholder="Sélectionner un utilisateur"
-                                searchPlaceholder="Rechercher un utilisateur..."
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <DatePicker
-                                label="Date"
-                                required
-                                value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
-                                onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
-                                placeholder="Date"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-hours">Heures</Label>
-                            <Input
-                                id="edit-hours"
-                                type="number"
-                                step="0.5"
-                                min="0"
-                                value={newTimeEntry.hours}
-                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-description">Description</Label>
-                            <Input
-                                id="edit-description"
-                                value={newTimeEntry.description}
-                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
-                                placeholder="Description de l'activité..."
-                            />
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsTimeTrackingEditOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button onClick={handleUpdateTimeEntry}>
-                            Modifier
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-
-            {/* Dialog de suppression Time Tracking */}
-            <Dialog open={isTimeTrackingDeleteOpen} onOpenChange={setIsTimeTrackingDeleteOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Supprimer l'entrée de temps</DialogTitle>
-                        <DialogDescription>
-                            Êtes-vous sûr de vouloir supprimer cette entrée de temps ? Cette action est irréversible.
-                        </DialogDescription>
-                    </DialogHeader>
-                    {timeTrackingError && (
-                        <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                            <p className="text-sm text-red-600">{timeTrackingError}</p>
-                        </div>
-                    )}
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsTimeTrackingDeleteOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button variant="destructive" onClick={handleDeleteTimeEntry}>
-                            Supprimer
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </AuthGuard>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsTimeTrackingDeleteOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button variant="destructive" onClick={handleDeleteTimeEntry}>
+                                Supprimer
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </AuthGuard >
+        </div >
     )
 }

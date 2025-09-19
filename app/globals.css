@@ -137,3 +137,51 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+/* Scrollbar personnalisée pour la sidebar admin */
+.admin-sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(251, 191, 36) transparent;
+}
+
+.admin-sidebar-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 3px;
+}
+
+.admin-sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(251, 191, 36) !important;
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.admin-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.8) !important;
+}
+
+.admin-sidebar-scrollbar::-webkit-scrollbar-thumb:active {
+  background: rgba(251, 191, 36, 0.9) !important;
+}
+
+/* Scrollbar pour le thème sombre */
+.dark .admin-sidebar-scrollbar {
+  scrollbar-color: rgb(75, 85, 99) transparent;
+}
+
+.dark .admin-sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(75, 85, 99) !important;
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+.dark .admin-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgb(107, 114, 128) !important;
+}
+
+.dark .admin-sidebar-scrollbar::-webkit-scrollbar-thumb:active {
+  background: rgb(55, 65, 81) !important;
+}

@@ -326,349 +326,351 @@ export default function TestsPage() {
     };
 
     return (
-        <SidebarProvider defaultOpen={true}>
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_TESTS_ACCESS]}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Tests techniques", href: "/admin/tests" }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Tests techniques</CardTitle>
-                                <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-                                    <DialogTrigger asChild>
-                                        <Button className="ml-auto" variant="default" onClick={handleOpenAdd}>
-                                            + Ajouter un test
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>{editTest ? "Modifier un test" : "Ajouter un test"}</DialogTitle>
-                                        </DialogHeader>
-                                        <form onSubmit={handleSubmit} className="space-y-4">
-                                            <div>
-                                                <label className="block mb-1 font-medium">Titre</label>
-                                                <Input
-                                                    value={form.title}
-                                                    onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                                                    placeholder="Titre du test"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block mb-1 font-medium">Description</label>
-                                                <Input
-                                                    value={form.description}
-                                                    onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                                                    placeholder="Description du test"
-                                                    required
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block mb-1 font-medium">Métier ciblé</label>
-                                                <div className="flex flex-wrap gap-2 mb-2 items-center">
-                                                    <select
-                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                        value={form.targetJob}
-                                                        onChange={e => setForm(f => ({ ...f, targetJob: e.target.value }))}
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={true}>
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_TESTS_ACCESS]}>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Tests techniques", href: "/admin/tests" }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Tests techniques</CardTitle>
+                                    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+                                        <DialogTrigger asChild>
+                                            <Button className="ml-auto" variant="default" onClick={handleOpenAdd}>
+                                                + Ajouter un test
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>{editTest ? "Modifier un test" : "Ajouter un test"}</DialogTitle>
+                                            </DialogHeader>
+                                            <form onSubmit={handleSubmit} className="space-y-4">
+                                                <div>
+                                                    <label className="block mb-1 font-medium">Titre</label>
+                                                    <Input
+                                                        value={form.title}
+                                                        onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+                                                        placeholder="Titre du test"
                                                         required
-                                                    >
-                                                        <option value="">-- Sélectionner --</option>
-                                                        {jobsList.map(job => (
-                                                            <option key={job._id} value={job.name}>{job.name}</option>
-                                                        ))}
-                                                    </select>
-                                                    <span className="text-muted-foreground">ou</span>
-                                                    <input
-                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                        placeholder="Nouveau métier"
-                                                        value={newJobName}
-                                                        onChange={e => setNewJobName(e.target.value)}
                                                     />
-                                                    <Button type="button" onClick={async () => {
-                                                        if (!newJobName) return;
-                                                        if (jobsList.some(job => job.name === newJobName)) return;
-                                                        // Création côté API
-                                                        try {
-                                                            const res = await fetchAPI("/exams/jobs", {
-                                                                method: "POST",
-                                                                headers: { "Content-Type": "application/json" },
-                                                                body: JSON.stringify({ name: newJobName }),
-                                                            });
-                                                            const data = await res.json();
-                                                            if (data.job) {
-                                                                setJobsList(prev => [...prev, data.job]);
-                                                                setForm(f => ({ ...f, targetJob: newJobName }));
-                                                            }
-                                                        } catch (e) {
-                                                            // Optionnel : afficher une erreur
-                                                        }
-                                                        setNewJobName("");
-                                                    }}>Ajouter</Button>
                                                 </div>
-                                            </div>
-                                            <div>
-                                                <label className="block mb-1 font-medium">Niveau</label>
-                                                <select
-                                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                    value={form.seniorityLevel}
-                                                    onChange={e => setForm(f => ({ ...f, seniorityLevel: e.target.value }))}
-                                                    required
-                                                >
-                                                    {SENIORITY_OPTIONS.map(opt => (
-                                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label className="block mb-1 font-medium">État</label>
-                                                <select
-                                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                    value={form.state || 'draft'}
-                                                    onChange={e => setForm(f => ({ ...f, state: e.target.value }))}
-                                                    required
-                                                >
-                                                    <option value="draft">Brouillon</option>
-                                                    <option value="published">Publié</option>
-                                                    <option value="archived">Archivé</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label className="block mb-1 font-medium">Catégories</label>
-                                                <div className="flex flex-wrap gap-2 mb-2 items-center">
-                                                    <select
-                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                        value={newCategoryName}
-                                                        onChange={e => setNewCategoryName(e.target.value)}
-                                                    >
-                                                        <option value="">-- Sélectionner --</option>
-                                                        {categoriesList.map(cat => (
-                                                            <option key={cat._id} value={cat.name}>{cat.name}</option>
-                                                        ))}
-                                                    </select>
-                                                    <span className="text-muted-foreground">ou</span>
-                                                    <input
-                                                        className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                        placeholder="Nouvelle catégorie"
-                                                        value={newCategoryName}
-                                                        onChange={e => setNewCategoryName(e.target.value)}
+                                                <div>
+                                                    <label className="block mb-1 font-medium">Description</label>
+                                                    <Input
+                                                        value={form.description}
+                                                        onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+                                                        placeholder="Description du test"
+                                                        required
                                                     />
-                                                    <select
-                                                        className="flex h-9 w-32 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                                        value={newCategoryLevel}
-                                                        onChange={e => setNewCategoryLevel(e.target.value)}
-                                                    >
-                                                        {EXPERTISE_LEVELS.map(lvl => (
-                                                            <option key={lvl.value} value={lvl.value}>{lvl.label}</option>
-                                                        ))}
-                                                    </select>
-                                                    <Button type="button" onClick={async () => {
-                                                        if (!newCategoryName) return;
-                                                        if (selectedCategories.some(cat => cat.name === newCategoryName)) return;
-                                                        let categoryExists = categoriesList.some(cat => cat.name === newCategoryName);
-                                                        if (!categoryExists) {
+                                                </div>
+                                                <div>
+                                                    <label className="block mb-1 font-medium">Métier ciblé</label>
+                                                    <div className="flex flex-wrap gap-2 mb-2 items-center">
+                                                        <select
+                                                            className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                            value={form.targetJob}
+                                                            onChange={e => setForm(f => ({ ...f, targetJob: e.target.value }))}
+                                                            required
+                                                        >
+                                                            <option value="">-- Sélectionner --</option>
+                                                            {jobsList.map(job => (
+                                                                <option key={job._id} value={job.name}>{job.name}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="text-muted-foreground">ou</span>
+                                                        <input
+                                                            className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                            placeholder="Nouveau métier"
+                                                            value={newJobName}
+                                                            onChange={e => setNewJobName(e.target.value)}
+                                                        />
+                                                        <Button type="button" onClick={async () => {
+                                                            if (!newJobName) return;
+                                                            if (jobsList.some(job => job.name === newJobName)) return;
                                                             // Création côté API
                                                             try {
-                                                                const res = await fetchAPI("/exams/categories", {
+                                                                const res = await fetchAPI("/exams/jobs", {
                                                                     method: "POST",
                                                                     headers: { "Content-Type": "application/json" },
-                                                                    body: JSON.stringify({ name: newCategoryName }),
+                                                                    body: JSON.stringify({ name: newJobName }),
                                                                 });
                                                                 const data = await res.json();
-                                                                if (data.category) {
-                                                                    setCategoriesList(prev => [...prev, data.category]);
+                                                                if (data.job) {
+                                                                    setJobsList(prev => [...prev, data.job]);
+                                                                    setForm(f => ({ ...f, targetJob: newJobName }));
                                                                 }
                                                             } catch (e) {
                                                                 // Optionnel : afficher une erreur
                                                             }
-                                                        }
-                                                        setSelectedCategories([...selectedCategories, { name: newCategoryName, expertiseLevel: newCategoryLevel }]);
-                                                        setNewCategoryName("");
-                                                        setNewCategoryLevel(EXPERTISE_LEVELS[0].value);
-                                                    }}>Ajouter</Button>
+                                                            setNewJobName("");
+                                                        }}>Ajouter</Button>
+                                                    </div>
                                                 </div>
-                                                <ul className="mb-2">
-                                                    {selectedCategories.map((cat, idx) => (
-                                                        <li key={`${cat.name}-${cat.expertiseLevel}-${idx}`} className="flex items-center gap-2">
-                                                            <span className="font-medium">{cat.name}</span>
-                                                            <span className="text-xs text-muted-foreground">({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label})</span>
-                                                            <Button type="button" size="sm" variant="outline" onClick={() => setSelectedCategories(selectedCategories.filter((_, i) => i !== idx))}>Supprimer</Button>
-                                                        </li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                            {formError && <div className="text-red-600 text-sm">{formError}</div>}
-                                            <DialogFooter>
-                                                <Button type="submit" disabled={formLoading}>
-                                                    {formLoading ? "Enregistrement..." : editTest ? "Enregistrer" : "Ajouter"}
-                                                </Button>
-                                                <DialogClose asChild>
-                                                    <Button type="button" variant="outline">Annuler</Button>
-                                                </DialogClose>
-                                            </DialogFooter>
-                                        </form>
-                                    </DialogContent>
-                                </Dialog>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex items-center gap-4 mb-4">
-                                    <div className="relative flex-1">
-                                        <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                        <Input
-                                            placeholder="Rechercher un test..."
-                                            value={search}
-                                            onChange={e => { setSearch(e.target.value); setPage(1); }}
-                                            className="pl-8"
-                                        />
+                                                <div>
+                                                    <label className="block mb-1 font-medium">Niveau</label>
+                                                    <select
+                                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                        value={form.seniorityLevel}
+                                                        onChange={e => setForm(f => ({ ...f, seniorityLevel: e.target.value }))}
+                                                        required
+                                                    >
+                                                        {SENIORITY_OPTIONS.map(opt => (
+                                                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block mb-1 font-medium">État</label>
+                                                    <select
+                                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                        value={form.state || 'draft'}
+                                                        onChange={e => setForm(f => ({ ...f, state: e.target.value }))}
+                                                        required
+                                                    >
+                                                        <option value="draft">Brouillon</option>
+                                                        <option value="published">Publié</option>
+                                                        <option value="archived">Archivé</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block mb-1 font-medium">Catégories</label>
+                                                    <div className="flex flex-wrap gap-2 mb-2 items-center">
+                                                        <select
+                                                            className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                            value={newCategoryName}
+                                                            onChange={e => setNewCategoryName(e.target.value)}
+                                                        >
+                                                            <option value="">-- Sélectionner --</option>
+                                                            {categoriesList.map(cat => (
+                                                                <option key={cat._id} value={cat.name}>{cat.name}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="text-muted-foreground">ou</span>
+                                                        <input
+                                                            className="flex h-9 w-40 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                            placeholder="Nouvelle catégorie"
+                                                            value={newCategoryName}
+                                                            onChange={e => setNewCategoryName(e.target.value)}
+                                                        />
+                                                        <select
+                                                            className="flex h-9 w-32 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                                            value={newCategoryLevel}
+                                                            onChange={e => setNewCategoryLevel(e.target.value)}
+                                                        >
+                                                            {EXPERTISE_LEVELS.map(lvl => (
+                                                                <option key={lvl.value} value={lvl.value}>{lvl.label}</option>
+                                                            ))}
+                                                        </select>
+                                                        <Button type="button" onClick={async () => {
+                                                            if (!newCategoryName) return;
+                                                            if (selectedCategories.some(cat => cat.name === newCategoryName)) return;
+                                                            let categoryExists = categoriesList.some(cat => cat.name === newCategoryName);
+                                                            if (!categoryExists) {
+                                                                // Création côté API
+                                                                try {
+                                                                    const res = await fetchAPI("/exams/categories", {
+                                                                        method: "POST",
+                                                                        headers: { "Content-Type": "application/json" },
+                                                                        body: JSON.stringify({ name: newCategoryName }),
+                                                                    });
+                                                                    const data = await res.json();
+                                                                    if (data.category) {
+                                                                        setCategoriesList(prev => [...prev, data.category]);
+                                                                    }
+                                                                } catch (e) {
+                                                                    // Optionnel : afficher une erreur
+                                                                }
+                                                            }
+                                                            setSelectedCategories([...selectedCategories, { name: newCategoryName, expertiseLevel: newCategoryLevel }]);
+                                                            setNewCategoryName("");
+                                                            setNewCategoryLevel(EXPERTISE_LEVELS[0].value);
+                                                        }}>Ajouter</Button>
+                                                    </div>
+                                                    <ul className="mb-2">
+                                                        {selectedCategories.map((cat, idx) => (
+                                                            <li key={`${cat.name}-${cat.expertiseLevel}-${idx}`} className="flex items-center gap-2">
+                                                                <span className="font-medium">{cat.name}</span>
+                                                                <span className="text-xs text-muted-foreground">({EXPERTISE_LEVELS.find(lvl => lvl.value === cat.expertiseLevel)?.label})</span>
+                                                                <Button type="button" size="sm" variant="outline" onClick={() => setSelectedCategories(selectedCategories.filter((_, i) => i !== idx))}>Supprimer</Button>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                                {formError && <div className="text-red-600 text-sm">{formError}</div>}
+                                                <DialogFooter>
+                                                    <Button type="submit" disabled={formLoading}>
+                                                        {formLoading ? "Enregistrement..." : editTest ? "Enregistrer" : "Ajouter"}
+                                                    </Button>
+                                                    <DialogClose asChild>
+                                                        <Button type="button" variant="outline">Annuler</Button>
+                                                    </DialogClose>
+                                                </DialogFooter>
+                                            </form>
+                                        </DialogContent>
+                                    </Dialog>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex items-center gap-4 mb-4">
+                                        <div className="relative flex-1">
+                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                            <Input
+                                                placeholder="Rechercher un test..."
+                                                value={search}
+                                                onChange={e => { setSearch(e.target.value); setPage(1); }}
+                                                className="pl-8"
+                                            />
+                                        </div>
+                                        <Select value={status} onValueChange={value => { setStatus(value); setPage(1); }}>
+                                            <SelectTrigger className="w-[180px]">
+                                                <SelectValue placeholder="Filtrer par état" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {STATUS_OPTIONS.map(opt => (
+                                                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Select value={sort} onValueChange={value => { setSort(value); setPage(1); }}>
+                                            <SelectTrigger className="w-[180px]">
+                                                <SortAsc className="mr-2 h-4 w-4" />
+                                                <SelectValue placeholder="Trier par" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {SORT_OPTIONS.map(opt => (
+                                                    <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                     </div>
-                                    <Select value={status} onValueChange={value => { setStatus(value); setPage(1); }}>
-                                        <SelectTrigger className="w-[180px]">
-                                            <SelectValue placeholder="Filtrer par état" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {STATUS_OPTIONS.map(opt => (
-                                                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <Select value={sort} onValueChange={value => { setSort(value); setPage(1); }}>
-                                        <SelectTrigger className="w-[180px]">
-                                            <SortAsc className="mr-2 h-4 w-4" />
-                                            <SelectValue placeholder="Trier par" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {SORT_OPTIONS.map(opt => (
-                                                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="min-w-[180px] font-bold px-4 py-3">Titre</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">Description</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">Métier ciblé</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">Niveau</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">Nombre de questions</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">Date de création</TableHead>
-                                            <TableHead className="font-bold px-4 py-3">État</TableHead>
-                                            <TableHead className="font-bold text-right px-4 py-3">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {loading ? (
+                                    <Table>
+                                        <TableHeader>
                                             <TableRow>
-                                                <TableCell colSpan={8} className="text-center py-8">Chargement...</TableCell>
+                                                <TableHead className="min-w-[180px] font-bold px-4 py-3">Titre</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Description</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Métier ciblé</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Niveau</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Nombre de questions</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Date de création</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">État</TableHead>
+                                                <TableHead className="font-bold text-right px-4 py-3">Actions</TableHead>
                                             </TableRow>
-                                        ) : tests.length === 0 ? (
-                                            <TableRow>
-                                                <TableCell colSpan={8} className="text-center py-8">Aucun test trouvé</TableCell>
-                                            </TableRow>
-                                        ) : (
-                                            tests.map(test => {
-                                                let date = "-";
-                                                if (test.createdAt) {
-                                                    if (typeof test.createdAt === "string") {
-                                                        date = new Date(test.createdAt).toLocaleDateString();
-                                                    } else if (typeof test.createdAt === "object" && test.createdAt.$date) {
-                                                        date = new Date(Number(test.createdAt.$date.$numberLong)).toLocaleDateString();
+                                        </TableHeader>
+                                        <TableBody>
+                                            {loading ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={8} className="text-center py-8">Chargement...</TableCell>
+                                                </TableRow>
+                                            ) : tests.length === 0 ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={8} className="text-center py-8">Aucun test trouvé</TableCell>
+                                                </TableRow>
+                                            ) : (
+                                                tests.map(test => {
+                                                    let date = "-";
+                                                    if (test.createdAt) {
+                                                        if (typeof test.createdAt === "string") {
+                                                            date = new Date(test.createdAt).toLocaleDateString();
+                                                        } else if (typeof test.createdAt === "object" && test.createdAt.$date) {
+                                                            date = new Date(Number(test.createdAt.$date.$numberLong)).toLocaleDateString();
+                                                        }
                                                     }
-                                                }
-                                                return (
-                                                    <TableRow key={test._id}>
-                                                        <TableCell className="font-medium px-4 py-3">{test.title}</TableCell>
-                                                        <TableCell className="px-4 py-3">{test.description}</TableCell>
-                                                        <TableCell className="px-4 py-3">{test.targetJobName}</TableCell>
-                                                        <TableCell className="px-4 py-3">{test.seniorityLevel}</TableCell>
-                                                        <TableCell className="px-4 py-3">{test.questions?.length ?? 0}</TableCell>
-                                                        <TableCell className="px-4 py-3">{date}</TableCell>
-                                                        <TableCell className="px-4 py-3">
-                                                            <span className={`px-2 py-1 rounded text-xs font-semibold ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
-                                                                {STATUS_LABELS[test.state] || test.state}
-                                                            </span>
-                                                        </TableCell>
-                                                        <TableCell className="text-right px-4 py-3">
-                                                            <div className="flex justify-end gap-2">
-                                                                <Button variant="ghost" size="icon" aria-label="Voir les détails" onClick={() => handleViewDetails(test._id)}>
-                                                                    <Eye className="w-4 h-4" />
-                                                                </Button>
-                                                                <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEdit(test)}>
-                                                                    <Pencil className="w-4 h-4" />
-                                                                </Button>
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="icon"
-                                                                    aria-label="Supprimer"
-                                                                    onClick={() => {
-                                                                        if (test.state === "archived") {
-                                                                            setTestToDelete(test);
-                                                                            setOpenDeleteDialog(true);
-                                                                        } else {
-                                                                            setTestToArchive(test);
-                                                                            setOpenArchiveDialog(true);
-                                                                        }
-                                                                    }}
-                                                                >
-                                                                    <Trash2 className="w-4 h-4" />
-                                                                </Button>
-                                                            </div>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                );
-                                            })
-                                        )}
-                                    </TableBody>
-                                </Table>
-                                {pagination && (
-                                    <Pagination
-                                        pagination={pagination}
-                                        onPageChange={handlePageChange}
-                                        onItemsPerPageChange={handleItemsPerPageChange}
-                                    />
-                                )}
-                                <Dialog open={openArchiveDialog} onOpenChange={setOpenArchiveDialog}>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>Archiver le test</DialogTitle>
-                                        </DialogHeader>
-                                        <p>Êtes-vous sûr de vouloir archiver ce test ?</p>
-                                        <DialogFooter>
-                                            <Button variant="outline" onClick={() => setOpenArchiveDialog(false)}>
-                                                Annuler
-                                            </Button>
-                                            <Button variant="destructive" onClick={handleArchiveTest}>
-                                                Archiver
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                                <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>Supprimer définitivement le test</DialogTitle>
-                                        </DialogHeader>
-                                        <p>Êtes-vous sûr de vouloir supprimer définitivement ce test ? Cette action est irréversible.</p>
-                                        <DialogFooter>
-                                            <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
-                                                Annuler
-                                            </Button>
-                                            <Button variant="destructive" onClick={handleDeleteTest}>
-                                                Supprimer définitivement
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </AuthGuard>
-        </SidebarProvider>
+                                                    return (
+                                                        <TableRow key={test._id}>
+                                                            <TableCell className="font-medium px-4 py-3">{test.title}</TableCell>
+                                                            <TableCell className="px-4 py-3">{test.description}</TableCell>
+                                                            <TableCell className="px-4 py-3">{test.targetJobName}</TableCell>
+                                                            <TableCell className="px-4 py-3">{test.seniorityLevel}</TableCell>
+                                                            <TableCell className="px-4 py-3">{test.questions?.length ?? 0}</TableCell>
+                                                            <TableCell className="px-4 py-3">{date}</TableCell>
+                                                            <TableCell className="px-4 py-3">
+                                                                <span className={`px-2 py-1 rounded text-xs font-semibold ${STATUS_COLORS[test.state] || "bg-muted text-muted-foreground"}`}>
+                                                                    {STATUS_LABELS[test.state] || test.state}
+                                                                </span>
+                                                            </TableCell>
+                                                            <TableCell className="text-right px-4 py-3">
+                                                                <div className="flex justify-end gap-2">
+                                                                    <Button variant="ghost" size="icon" aria-label="Voir les détails" onClick={() => handleViewDetails(test._id)}>
+                                                                        <Eye className="w-4 h-4" />
+                                                                    </Button>
+                                                                    <Button variant="ghost" size="icon" aria-label="Éditer" onClick={() => handleOpenEdit(test)}>
+                                                                        <Pencil className="w-4 h-4" />
+                                                                    </Button>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="icon"
+                                                                        aria-label="Supprimer"
+                                                                        onClick={() => {
+                                                                            if (test.state === "archived") {
+                                                                                setTestToDelete(test);
+                                                                                setOpenDeleteDialog(true);
+                                                                            } else {
+                                                                                setTestToArchive(test);
+                                                                                setOpenArchiveDialog(true);
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" />
+                                                                    </Button>
+                                                                </div>
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    );
+                                                })
+                                            )}
+                                        </TableBody>
+                                    </Table>
+                                    {pagination && (
+                                        <Pagination
+                                            pagination={pagination}
+                                            onPageChange={handlePageChange}
+                                            onItemsPerPageChange={handleItemsPerPageChange}
+                                        />
+                                    )}
+                                    <Dialog open={openArchiveDialog} onOpenChange={setOpenArchiveDialog}>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Archiver le test</DialogTitle>
+                                            </DialogHeader>
+                                            <p>Êtes-vous sûr de vouloir archiver ce test ?</p>
+                                            <DialogFooter>
+                                                <Button variant="outline" onClick={() => setOpenArchiveDialog(false)}>
+                                                    Annuler
+                                                </Button>
+                                                <Button variant="destructive" onClick={handleArchiveTest}>
+                                                    Archiver
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                    <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Supprimer définitivement le test</DialogTitle>
+                                            </DialogHeader>
+                                            <p>Êtes-vous sûr de vouloir supprimer définitivement ce test ? Cette action est irréversible.</p>
+                                            <DialogFooter>
+                                                <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
+                                                    Annuler
+                                                </Button>
+                                                <Button variant="destructive" onClick={handleDeleteTest}>
+                                                    Supprimer définitivement
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </AuthGuard>
+            </SidebarProvider>
+        </div>
     );
 } 

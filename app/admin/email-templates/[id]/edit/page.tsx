@@ -223,16 +223,18 @@ export default function AdminEmailTemplateEditPage() {
 
     if (isLoading) {
         return (
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
-                <SidebarProvider defaultOpen={true}>
-                    <AdminSidebar />
-                    <SidebarInset>
-                        <div className="flex items-center justify-center h-full">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                        </div>
-                    </SidebarInset>
-                </SidebarProvider>
-            </AuthGuard>
+            <div className="h-screen flex overflow-hidden">
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
+                    <SidebarProvider>
+                        <AdminSidebar />
+                        <SidebarInset className="flex flex-col h-screen">
+                            <div className="flex items-center justify-center h-full">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                            </div>
+                        </SidebarInset>
+                    </SidebarProvider>
+                </AuthGuard>
+            </div>
         )
     }
 
@@ -241,237 +243,239 @@ export default function AdminEmailTemplateEditPage() {
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
-            <SidebarProvider defaultOpen={true}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Templates de mail", href: "/admin/email-templates" },
-                            { label: template.name, href: `/admin/email-templates/${templateId}/edit` }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <div className="flex items-center justify-between">
-                            <Button variant="outline" onClick={() => router.push('/admin/email-templates')}>
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Retour
-                            </Button>
-                            <div className="flex gap-2">
-                                <Dialog open={isTestModalOpen} onOpenChange={setIsTestModalOpen}>
-                                    <DialogTrigger asChild>
-                                        <Button variant="outline">
-                                            <Send className="mr-2 h-4 w-4" />
-                                            Envoyer un test
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>Envoyer un email de test</DialogTitle>
-                                            <DialogDescription>
-                                                Entrez l'adresse email du destinataire pour envoyer un test de ce template.
-                                            </DialogDescription>
-                                        </DialogHeader>
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS]}>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Templates de mail", href: "/admin/email-templates" },
+                                { label: template.name, href: `/admin/email-templates/${templateId}/edit` }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <div className="flex items-center justify-between">
+                                <Button variant="outline" onClick={() => router.push('/admin/email-templates')}>
+                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    Retour
+                                </Button>
+                                <div className="flex gap-2">
+                                    <Dialog open={isTestModalOpen} onOpenChange={setIsTestModalOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button variant="outline">
+                                                <Send className="mr-2 h-4 w-4" />
+                                                Envoyer un test
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Envoyer un email de test</DialogTitle>
+                                                <DialogDescription>
+                                                    Entrez l'adresse email du destinataire pour envoyer un test de ce template.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <div className="space-y-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="test-email">Adresse email</Label>
+                                                    <Input
+                                                        id="test-email"
+                                                        type="email"
+                                                        value={testEmail}
+                                                        onChange={(e) => setTestEmail(e.target.value)}
+                                                        placeholder="destinataire@example.com"
+                                                    />
+                                                </div>
+                                            </div>
+                                            <DialogFooter>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={() => setIsTestModalOpen(false)}
+                                                >
+                                                    Annuler
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    onClick={handleSendTest}
+                                                    disabled={!testEmail || isSendingTest}
+                                                >
+                                                    {isSendingTest ? 'Envoi...' : 'Envoyer le test'}
+                                                </Button>
+                                            </DialogFooter>
+                                        </DialogContent>
+                                    </Dialog>
+                                    <Button onClick={handleSubmit} disabled={isSaving}>
+                                        <Save className="mr-2 h-4 w-4" />
+                                        {isSaving ? 'Enregistrement...' : 'Enregistrer'}
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                                {/* Formulaire d'édition */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Édition du template</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="name">Nom du template</Label>
+                                            <Input
+                                                id="name"
+                                                value={formData.name}
+                                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                                placeholder="Nom du template"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="category">Catégorie</Label>
+                                            <Select
+                                                value={formData.category}
+                                                onValueChange={(value) => setFormData({ ...formData, category: value })}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Sélectionner une catégorie" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="welcome">Bienvenue</SelectItem>
+                                                    <SelectItem value="notification">Notification</SelectItem>
+                                                    <SelectItem value="reminder">Rappel</SelectItem>
+                                                    <SelectItem value="custom">Personnalisé</SelectItem>
+                                                    <SelectItem value="global">Global</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="subject">Sujet de l'email</Label>
+                                            <Input
+                                                id="subject"
+                                                value={formData.subject}
+                                                onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                                                placeholder="Sujet de l'email"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="body">Contenu de l'email</Label>
+                                            <div className="border border-border rounded-md overflow-hidden">
+                                                <Editor
+                                                    height="800px"
+                                                    language="html"
+                                                    value={formData.body}
+                                                    onChange={(value) => setFormData({ ...formData, body: value || '' })}
+                                                    options={{
+                                                        minimap: { enabled: false },
+                                                        fontSize: 14,
+                                                        lineNumbers: 'on',
+                                                        roundedSelection: false,
+                                                        scrollBeyondLastLine: false,
+                                                        automaticLayout: true,
+                                                        wordWrap: 'on',
+                                                        theme: 'vs-light',
+                                                        suggestOnTriggerCharacters: true,
+                                                        quickSuggestions: true,
+                                                        acceptSuggestionOnEnter: 'on',
+                                                        tabCompletion: 'on',
+                                                        wordBasedSuggestions: 'currentDocument',
+                                                        parameterHints: {
+                                                            enabled: true
+                                                        },
+                                                        suggest: {
+                                                            showKeywords: true,
+                                                            showSnippets: true,
+                                                            showClasses: true,
+                                                            showFunctions: true,
+                                                            showVariables: true,
+                                                            showConstants: true,
+                                                            showEnums: true,
+                                                            showEnumMembers: true,
+                                                            showColors: true,
+                                                            showFiles: true,
+                                                            showReferences: true,
+                                                            showFolders: true,
+                                                            showTypeParameters: true,
+                                                            showWords: true,
+                                                            showUsers: true,
+                                                            showIssues: true
+                                                        }
+                                                    }}
+                                                />
+                                            </div>
+                                            <p className="text-sm text-gray-500">
+                                                Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
+                                            </p>
+                                        </div>
+
+                                        {/* Variables détectées */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">Variables détectées (test pour visualiser les variables)</Label>
+                                            {Object.keys(variables).length === 0 ? (
+                                                <p className="text-sm text-gray-500">
+                                                    Aucune variable détectée. Utilisez {`{nomVariable}`} dans votre code.
+                                                </p>
+                                            ) : (
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                    {Object.entries(variables).map(([varName, value]) => (
+                                                        <div key={varName} className="space-y-1">
+                                                            <Label className="text-xs font-medium text-gray-600">{`{${varName}}`}</Label>
+                                                            <Input
+                                                                value={value}
+                                                                onChange={(e) => setVariables({
+                                                                    ...variables,
+                                                                    [varName]: e.target.value
+                                                                })}
+                                                                placeholder={`Valeur pour ${varName}`}
+                                                                className="text-sm h-8"
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </CardContent>
+                                </Card>
+
+                                {/* Aperçu */}
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle>Aperçu de l'email</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
                                         <div className="space-y-4">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="test-email">Adresse email</Label>
-                                                <Input
-                                                    id="test-email"
-                                                    type="email"
-                                                    value={testEmail}
-                                                    onChange={(e) => setTestEmail(e.target.value)}
-                                                    placeholder="destinataire@example.com"
+                                            <div>
+                                                <Label className="text-sm font-medium text-gray-700">De :</Label>
+                                                <p className="text-sm text-gray-600">noreply@programisto.fr</p>
+                                            </div>
+                                            <div>
+                                                <Label className="text-sm font-medium text-gray-700">À :</Label>
+                                                <p className="text-sm text-gray-600">destinataire@example.com</p>
+                                            </div>
+                                            <div>
+                                                <Label className="text-sm font-medium text-gray-700">Sujet :</Label>
+                                                <p className="text-sm text-gray-600">{formData.subject || 'Aucun sujet'}</p>
+                                            </div>
+                                            <Separator />
+                                            <div>
+                                                <Label className="text-sm font-medium text-gray-700">Contenu :</Label>
+                                                <div
+                                                    className="mt-2 p-4 border border-border rounded-md bg-card text-base"
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: previewContent
+                                                    }}
                                                 />
                                             </div>
                                         </div>
-                                        <DialogFooter>
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                onClick={() => setIsTestModalOpen(false)}
-                                            >
-                                                Annuler
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                onClick={handleSendTest}
-                                                disabled={!testEmail || isSendingTest}
-                                            >
-                                                {isSendingTest ? 'Envoi...' : 'Envoyer le test'}
-                                            </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
-                                <Button onClick={handleSubmit} disabled={isSaving}>
-                                    <Save className="mr-2 h-4 w-4" />
-                                    {isSaving ? 'Enregistrement...' : 'Enregistrer'}
-                                </Button>
+                                    </CardContent>
+                                </Card>
                             </div>
                         </div>
-
-                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                            {/* Formulaire d'édition */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Édition du template</CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="name">Nom du template</Label>
-                                        <Input
-                                            id="name"
-                                            value={formData.name}
-                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            placeholder="Nom du template"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="category">Catégorie</Label>
-                                        <Select
-                                            value={formData.category}
-                                            onValueChange={(value) => setFormData({ ...formData, category: value })}
-                                        >
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Sélectionner une catégorie" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="welcome">Bienvenue</SelectItem>
-                                                <SelectItem value="notification">Notification</SelectItem>
-                                                <SelectItem value="reminder">Rappel</SelectItem>
-                                                <SelectItem value="custom">Personnalisé</SelectItem>
-                                                <SelectItem value="global">Global</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="subject">Sujet de l'email</Label>
-                                        <Input
-                                            id="subject"
-                                            value={formData.subject}
-                                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                                            placeholder="Sujet de l'email"
-                                        />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="body">Contenu de l'email</Label>
-                                        <div className="border border-border rounded-md overflow-hidden">
-                                            <Editor
-                                                height="800px"
-                                                language="html"
-                                                value={formData.body}
-                                                onChange={(value) => setFormData({ ...formData, body: value || '' })}
-                                                options={{
-                                                    minimap: { enabled: false },
-                                                    fontSize: 14,
-                                                    lineNumbers: 'on',
-                                                    roundedSelection: false,
-                                                    scrollBeyondLastLine: false,
-                                                    automaticLayout: true,
-                                                    wordWrap: 'on',
-                                                    theme: 'vs-light',
-                                                    suggestOnTriggerCharacters: true,
-                                                    quickSuggestions: true,
-                                                    acceptSuggestionOnEnter: 'on',
-                                                    tabCompletion: 'on',
-                                                    wordBasedSuggestions: 'currentDocument',
-                                                    parameterHints: {
-                                                        enabled: true
-                                                    },
-                                                    suggest: {
-                                                        showKeywords: true,
-                                                        showSnippets: true,
-                                                        showClasses: true,
-                                                        showFunctions: true,
-                                                        showVariables: true,
-                                                        showConstants: true,
-                                                        showEnums: true,
-                                                        showEnumMembers: true,
-                                                        showColors: true,
-                                                        showFiles: true,
-                                                        showReferences: true,
-                                                        showFolders: true,
-                                                        showTypeParameters: true,
-                                                        showWords: true,
-                                                        showUsers: true,
-                                                        showIssues: true
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-                                        <p className="text-sm text-gray-500">
-                                            Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
-                                        </p>
-                                    </div>
-
-                                    {/* Variables détectées */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">Variables détectées (test pour visualiser les variables)</Label>
-                                        {Object.keys(variables).length === 0 ? (
-                                            <p className="text-sm text-gray-500">
-                                                Aucune variable détectée. Utilisez {`{nomVariable}`} dans votre code.
-                                            </p>
-                                        ) : (
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                                {Object.entries(variables).map(([varName, value]) => (
-                                                    <div key={varName} className="space-y-1">
-                                                        <Label className="text-xs font-medium text-gray-600">{`{${varName}}`}</Label>
-                                                        <Input
-                                                            value={value}
-                                                            onChange={(e) => setVariables({
-                                                                ...variables,
-                                                                [varName]: e.target.value
-                                                            })}
-                                                            placeholder={`Valeur pour ${varName}`}
-                                                            className="text-sm h-8"
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </CardContent>
-                            </Card>
-
-                            {/* Aperçu */}
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Aperçu de l'email</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="space-y-4">
-                                        <div>
-                                            <Label className="text-sm font-medium text-gray-700">De :</Label>
-                                            <p className="text-sm text-gray-600">noreply@programisto.fr</p>
-                                        </div>
-                                        <div>
-                                            <Label className="text-sm font-medium text-gray-700">À :</Label>
-                                            <p className="text-sm text-gray-600">destinataire@example.com</p>
-                                        </div>
-                                        <div>
-                                            <Label className="text-sm font-medium text-gray-700">Sujet :</Label>
-                                            <p className="text-sm text-gray-600">{formData.subject || 'Aucun sujet'}</p>
-                                        </div>
-                                        <Separator />
-                                        <div>
-                                            <Label className="text-sm font-medium text-gray-700">Contenu :</Label>
-                                            <div
-                                                className="mt-2 p-4 border border-border rounded-md bg-card text-base"
-                                                dangerouslySetInnerHTML={{
-                                                    __html: previewContent
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
-        </AuthGuard>
+                    </SidebarInset>
+                </SidebarProvider>
+            </AuthGuard>
+        </div>
     )
 }

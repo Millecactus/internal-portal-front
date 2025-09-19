@@ -296,432 +296,434 @@ export default function AdminCooptationsPage() {
     }
 
     return (
-        <SidebarProvider defaultOpen={true}>
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_COOPTATIONS_ACCESS]}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des cooptations", href: "/admin/cooptations" }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Gestion des cooptations</CardTitle>
-                                <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                                    <DialogTrigger asChild>
-                                        <Button>
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            Nouvelle cooptation
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                        <DialogHeader>
-                                            <DialogTitle>Créer une nouvelle cooptation</DialogTitle>
-                                            <DialogDescription>
-                                                Remplissez les informations pour créer une nouvelle cooptation.
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <form onSubmit={handleSubmit} className="space-y-4">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="cooptationUserId">Utilisateur cooptant</Label>
-                                                <Popover open={openUserSearch} onOpenChange={setOpenUserSearch}>
-                                                    <PopoverTrigger asChild>
-                                                        <Button
-                                                            variant="outline"
-                                                            role="combobox"
-                                                            aria-expanded={openUserSearch}
-                                                            className="w-full justify-between"
-                                                        >
-                                                            {newCooptation.cooptationUserId
-                                                                ? users.find((user) => user._id === newCooptation.cooptationUserId)?.firstname + ' ' + users.find((user) => user._id === newCooptation.cooptationUserId)?.lastname
-                                                                : "Sélectionner un utilisateur"}
-                                                        </Button>
-                                                    </PopoverTrigger>
-                                                    <PopoverContent className="w-full p-0">
-                                                        <Command>
-                                                            <CommandInput placeholder="Rechercher un utilisateur..." />
-                                                            <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
-                                                            <CommandGroup>
-                                                                {users.map((user) => (
-                                                                    <CommandItem
-                                                                        key={user._id}
-                                                                        onSelect={() => {
-                                                                            setNewCooptation({ ...newCooptation, cooptationUserId: user._id })
-                                                                            setOpenUserSearch(false)
-                                                                        }}
-                                                                    >
-                                                                        <div className="flex items-center gap-2">
-                                                                            <Avatar className="h-6 w-6">
-                                                                                <AvatarImage src={user.avatar} />
-                                                                                <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
-                                                                            </Avatar>
-                                                                            <div className="flex flex-col">
-                                                                                <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
-                                                                                <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={true}>
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_COOPTATIONS_ACCESS]}>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des cooptations", href: "/admin/cooptations" }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Gestion des cooptations</CardTitle>
+                                    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button>
+                                                <Plus className="mr-2 h-4 w-4" />
+                                                Nouvelle cooptation
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
+                                            <DialogHeader>
+                                                <DialogTitle>Créer une nouvelle cooptation</DialogTitle>
+                                                <DialogDescription>
+                                                    Remplissez les informations pour créer une nouvelle cooptation.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <form onSubmit={handleSubmit} className="space-y-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="cooptationUserId">Utilisateur cooptant</Label>
+                                                    <Popover open={openUserSearch} onOpenChange={setOpenUserSearch}>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="outline"
+                                                                role="combobox"
+                                                                aria-expanded={openUserSearch}
+                                                                className="w-full justify-between"
+                                                            >
+                                                                {newCooptation.cooptationUserId
+                                                                    ? users.find((user) => user._id === newCooptation.cooptationUserId)?.firstname + ' ' + users.find((user) => user._id === newCooptation.cooptationUserId)?.lastname
+                                                                    : "Sélectionner un utilisateur"}
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-full p-0">
+                                                            <Command>
+                                                                <CommandInput placeholder="Rechercher un utilisateur..." />
+                                                                <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
+                                                                <CommandGroup>
+                                                                    {users.map((user) => (
+                                                                        <CommandItem
+                                                                            key={user._id}
+                                                                            onSelect={() => {
+                                                                                setNewCooptation({ ...newCooptation, cooptationUserId: user._id })
+                                                                                setOpenUserSearch(false)
+                                                                            }}
+                                                                        >
+                                                                            <div className="flex items-center gap-2">
+                                                                                <Avatar className="h-6 w-6">
+                                                                                    <AvatarImage src={user.avatar} />
+                                                                                    <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                                </Avatar>
+                                                                                <div className="flex flex-col">
+                                                                                    <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
+                                                                                    <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+                                                                                </div>
                                                                             </div>
-                                                                        </div>
-                                                                    </CommandItem>
-                                                                ))}
-                                                            </CommandGroup>
-                                                        </Command>
-                                                    </PopoverContent>
-                                                </Popover>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="lastname">Nom</Label>
+                                                                        </CommandItem>
+                                                                    ))}
+                                                                </CommandGroup>
+                                                            </Command>
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="lastname">Nom</Label>
+                                                    <Input
+                                                        id="lastname"
+                                                        value={newCooptation.lastname}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, lastname: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="firstname">Prénom</Label>
+                                                    <Input
+                                                        id="firstname"
+                                                        value={newCooptation.firstname}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, firstname: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="email">Email</Label>
+                                                    <Input
+                                                        id="email"
+                                                        type="email"
+                                                        value={newCooptation.email}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, email: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="phone">Téléphone</Label>
+                                                    <Input
+                                                        id="phone"
+                                                        value={newCooptation.phone}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, phone: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="linkedinUrl">URL LinkedIn</Label>
+                                                    <Input
+                                                        id="linkedinUrl"
+                                                        value={newCooptation.linkedinUrl}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, linkedinUrl: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="note">Note</Label>
+                                                    <Textarea
+                                                        id="note"
+                                                        value={newCooptation.note}
+                                                        onChange={(e) => setNewCooptation({ ...newCooptation, note: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="status">Statut</Label>
+                                                    <Select
+                                                        value={newCooptation.status}
+                                                        onValueChange={(value) => setNewCooptation({ ...newCooptation, status: value as CooptationStatus })}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner un statut" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
+                                                            <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
+                                                            <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
+                                                            <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                                                        Annuler
+                                                    </Button>
+                                                    <Button type="submit">
+                                                        Créer
+                                                    </Button>
+                                                </div>
+                                            </form>
+                                        </DialogContent>
+                                    </Dialog>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-4 mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex-1">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                                 <Input
-                                                    id="lastname"
-                                                    value={newCooptation.lastname}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, lastname: e.target.value })}
-                                                    required
+                                                    placeholder="Rechercher une cooptation..."
+                                                    className="pl-8"
+                                                    value={filters.search}
+                                                    onChange={handleSearchChange}
                                                 />
                                             </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="firstname">Prénom</Label>
-                                                <Input
-                                                    id="firstname"
-                                                    value={newCooptation.firstname}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, firstname: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="email">Email</Label>
-                                                <Input
-                                                    id="email"
-                                                    type="email"
-                                                    value={newCooptation.email}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, email: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="phone">Téléphone</Label>
-                                                <Input
-                                                    id="phone"
-                                                    value={newCooptation.phone}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, phone: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="linkedinUrl">URL LinkedIn</Label>
-                                                <Input
-                                                    id="linkedinUrl"
-                                                    value={newCooptation.linkedinUrl}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, linkedinUrl: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="note">Note</Label>
-                                                <Textarea
-                                                    id="note"
-                                                    value={newCooptation.note}
-                                                    onChange={(e) => setNewCooptation({ ...newCooptation, note: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="status">Statut</Label>
-                                                <Select
-                                                    value={newCooptation.status}
-                                                    onValueChange={(value) => setNewCooptation({ ...newCooptation, status: value as CooptationStatus })}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Sélectionner un statut" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
-                                                        <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
-                                                        <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
-                                                        <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="flex justify-end gap-2">
-                                                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                                                    Annuler
-                                                </Button>
-                                                <Button type="submit">
-                                                    Créer
-                                                </Button>
-                                            </div>
-                                        </form>
-                                    </DialogContent>
-                                </Dialog>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-4 mb-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                placeholder="Rechercher une cooptation..."
-                                                className="pl-8"
-                                                value={filters.search}
-                                                onChange={handleSearchChange}
-                                            />
+                                            <Select
+                                                value={filters.status}
+                                                onValueChange={handleStatusChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <SelectValue placeholder="Filtrer par statut" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les statuts</SelectItem>
+                                                    <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
+                                                    <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
+                                                    <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
+                                                    <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                                onValueChange={handleSortByChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                                    <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                                    <SelectItem value="lastname-desc">Nom (Z-A)</SelectItem>
+                                                    <SelectItem value="lastname-asc">Nom (A-Z)</SelectItem>
+                                                    <SelectItem value="firstname-desc">Prénom (Z-A)</SelectItem>
+                                                    <SelectItem value="firstname-asc">Prénom (A-Z)</SelectItem>
+                                                    <SelectItem value="email-desc">Email (Z-A)</SelectItem>
+                                                    <SelectItem value="email-asc">Email (A-Z)</SelectItem>
+                                                    <SelectItem value="status-desc">Statut (Z-A)</SelectItem>
+                                                    <SelectItem value="status-asc">Statut (A-Z)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
                                         </div>
-                                        <Select
-                                            value={filters.status}
-                                            onValueChange={handleStatusChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <SelectValue placeholder="Filtrer par statut" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                                <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
-                                                <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
-                                                <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
-                                                <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                                            onValueChange={handleSortByChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
-                                                <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
-                                                <SelectItem value="lastname-desc">Nom (Z-A)</SelectItem>
-                                                <SelectItem value="lastname-asc">Nom (A-Z)</SelectItem>
-                                                <SelectItem value="firstname-desc">Prénom (Z-A)</SelectItem>
-                                                <SelectItem value="firstname-asc">Prénom (A-Z)</SelectItem>
-                                                <SelectItem value="email-desc">Email (Z-A)</SelectItem>
-                                                <SelectItem value="email-asc">Email (A-Z)</SelectItem>
-                                                <SelectItem value="status-desc">Statut (Z-A)</SelectItem>
-                                                <SelectItem value="status-asc">Statut (A-Z)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
                                     </div>
-                                </div>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Nom</TableHead>
-                                            <TableHead>Prénom</TableHead>
-                                            <TableHead>Email</TableHead>
-                                            <TableHead>Téléphone</TableHead>
-                                            <TableHead>Statut</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {filteredCooptations
-                                            .slice((pagination.currentPage - 1) * pagination.itemsPerPage, pagination.currentPage * pagination.itemsPerPage)
-                                            .map((cooptation) => (
-                                                <TableRow key={cooptation._id}>
-                                                    <TableCell className="font-medium">{cooptation.lastname}</TableCell>
-                                                    <TableCell>{cooptation.firstname}</TableCell>
-                                                    <TableCell>{cooptation.email}</TableCell>
-                                                    <TableCell>{cooptation.phone}</TableCell>
-                                                    <TableCell>{getStatusLabel(cooptation.status)}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <div className="flex justify-end gap-2">
-                                                            <Dialog open={isEditOpen && selectedCooptation?._id === cooptation._id} onOpenChange={(open) => {
-                                                                if (open) {
-                                                                    setSelectedCooptation(cooptation)
-                                                                } else {
-                                                                    setSelectedCooptation(null)
-                                                                }
-                                                                setIsEditOpen(open)
-                                                            }}>
-                                                                <DialogTrigger asChild>
-                                                                    <Button variant="ghost" size="icon">
-                                                                        <Pencil className="h-4 w-4" />
-                                                                    </Button>
-                                                                </DialogTrigger>
-                                                                <DialogContent>
-                                                                    <DialogHeader>
-                                                                        <DialogTitle>Modifier la cooptation</DialogTitle>
-                                                                        <DialogDescription>
-                                                                            Modifiez les informations de la cooptation.
-                                                                        </DialogDescription>
-                                                                    </DialogHeader>
-                                                                    <form onSubmit={handleEdit} className="space-y-4">
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-cooptationUserId">Utilisateur cooptant</Label>
-                                                                            <Popover open={editUserSearch} onOpenChange={setEditUserSearch}>
-                                                                                <PopoverTrigger asChild>
-                                                                                    <Button
-                                                                                        variant="outline"
-                                                                                        role="combobox"
-                                                                                        aria-expanded={editUserSearch}
-                                                                                        className="w-full justify-between"
-                                                                                    >
-                                                                                        {selectedCooptation?.cooptationUserId
-                                                                                            ? users.find((user) => user._id === selectedCooptation.cooptationUserId)?.firstname + ' ' + users.find((user) => user._id === selectedCooptation.cooptationUserId)?.lastname
-                                                                                            : "Sélectionner un utilisateur"}
-                                                                                    </Button>
-                                                                                </PopoverTrigger>
-                                                                                <PopoverContent className="w-full p-0">
-                                                                                    <Command>
-                                                                                        <CommandInput placeholder="Rechercher un utilisateur..." />
-                                                                                        <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
-                                                                                        <CommandGroup>
-                                                                                            {users.map((user) => (
-                                                                                                <CommandItem
-                                                                                                    key={user._id}
-                                                                                                    onSelect={() => {
-                                                                                                        setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, cooptationUserId: user._id } : null)
-                                                                                                        setEditUserSearch(false)
-                                                                                                    }}
-                                                                                                >
-                                                                                                    <div className="flex items-center gap-2">
-                                                                                                        <Avatar className="h-6 w-6">
-                                                                                                            <AvatarImage src={user.avatar} />
-                                                                                                            <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
-                                                                                                        </Avatar>
-                                                                                                        <div className="flex flex-col">
-                                                                                                            <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
-                                                                                                            <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Nom</TableHead>
+                                                <TableHead>Prénom</TableHead>
+                                                <TableHead>Email</TableHead>
+                                                <TableHead>Téléphone</TableHead>
+                                                <TableHead>Statut</TableHead>
+                                                <TableHead className="text-right">Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {filteredCooptations
+                                                .slice((pagination.currentPage - 1) * pagination.itemsPerPage, pagination.currentPage * pagination.itemsPerPage)
+                                                .map((cooptation) => (
+                                                    <TableRow key={cooptation._id}>
+                                                        <TableCell className="font-medium">{cooptation.lastname}</TableCell>
+                                                        <TableCell>{cooptation.firstname}</TableCell>
+                                                        <TableCell>{cooptation.email}</TableCell>
+                                                        <TableCell>{cooptation.phone}</TableCell>
+                                                        <TableCell>{getStatusLabel(cooptation.status)}</TableCell>
+                                                        <TableCell className="text-right">
+                                                            <div className="flex justify-end gap-2">
+                                                                <Dialog open={isEditOpen && selectedCooptation?._id === cooptation._id} onOpenChange={(open) => {
+                                                                    if (open) {
+                                                                        setSelectedCooptation(cooptation)
+                                                                    } else {
+                                                                        setSelectedCooptation(null)
+                                                                    }
+                                                                    setIsEditOpen(open)
+                                                                }}>
+                                                                    <DialogTrigger asChild>
+                                                                        <Button variant="ghost" size="icon">
+                                                                            <Pencil className="h-4 w-4" />
+                                                                        </Button>
+                                                                    </DialogTrigger>
+                                                                    <DialogContent>
+                                                                        <DialogHeader>
+                                                                            <DialogTitle>Modifier la cooptation</DialogTitle>
+                                                                            <DialogDescription>
+                                                                                Modifiez les informations de la cooptation.
+                                                                            </DialogDescription>
+                                                                        </DialogHeader>
+                                                                        <form onSubmit={handleEdit} className="space-y-4">
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-cooptationUserId">Utilisateur cooptant</Label>
+                                                                                <Popover open={editUserSearch} onOpenChange={setEditUserSearch}>
+                                                                                    <PopoverTrigger asChild>
+                                                                                        <Button
+                                                                                            variant="outline"
+                                                                                            role="combobox"
+                                                                                            aria-expanded={editUserSearch}
+                                                                                            className="w-full justify-between"
+                                                                                        >
+                                                                                            {selectedCooptation?.cooptationUserId
+                                                                                                ? users.find((user) => user._id === selectedCooptation.cooptationUserId)?.firstname + ' ' + users.find((user) => user._id === selectedCooptation.cooptationUserId)?.lastname
+                                                                                                : "Sélectionner un utilisateur"}
+                                                                                        </Button>
+                                                                                    </PopoverTrigger>
+                                                                                    <PopoverContent className="w-full p-0">
+                                                                                        <Command>
+                                                                                            <CommandInput placeholder="Rechercher un utilisateur..." />
+                                                                                            <CommandEmpty>Aucun utilisateur trouvé.</CommandEmpty>
+                                                                                            <CommandGroup>
+                                                                                                {users.map((user) => (
+                                                                                                    <CommandItem
+                                                                                                        key={user._id}
+                                                                                                        onSelect={() => {
+                                                                                                            setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, cooptationUserId: user._id } : null)
+                                                                                                            setEditUserSearch(false)
+                                                                                                        }}
+                                                                                                    >
+                                                                                                        <div className="flex items-center gap-2">
+                                                                                                            <Avatar className="h-6 w-6">
+                                                                                                                <AvatarImage src={user.avatar} />
+                                                                                                                <AvatarFallback>{(user.firstname + " " + user.lastname || user.email || '?').charAt(0)}</AvatarFallback>
+                                                                                                            </Avatar>
+                                                                                                            <div className="flex flex-col">
+                                                                                                                <span>{user.firstname + " " + user.lastname || 'Utilisateur'}</span>
+                                                                                                                <span className="text-xs text-muted-foreground">{user.email || ''}</span>
+                                                                                                            </div>
                                                                                                         </div>
-                                                                                                    </div>
-                                                                                                </CommandItem>
-                                                                                            ))}
-                                                                                        </CommandGroup>
-                                                                                    </Command>
-                                                                                </PopoverContent>
-                                                                            </Popover>
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-lastname">Nom</Label>
-                                                                            <Input
-                                                                                id="edit-lastname"
-                                                                                value={selectedCooptation?.lastname || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, lastname: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-firstname">Prénom</Label>
-                                                                            <Input
-                                                                                id="edit-firstname"
-                                                                                value={selectedCooptation?.firstname || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, firstname: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-email">Email</Label>
-                                                                            <Input
-                                                                                id="edit-email"
-                                                                                type="email"
-                                                                                value={selectedCooptation?.email || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, email: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-phone">Téléphone</Label>
-                                                                            <Input
-                                                                                id="edit-phone"
-                                                                                value={selectedCooptation?.phone || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, phone: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-linkedinUrl">URL LinkedIn</Label>
-                                                                            <Input
-                                                                                id="edit-linkedinUrl"
-                                                                                value={selectedCooptation?.linkedinUrl || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, linkedinUrl: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-note">Note</Label>
-                                                                            <Textarea
-                                                                                id="edit-note"
-                                                                                value={selectedCooptation?.note || ''}
-                                                                                onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, note: e.target.value } : null)}
-                                                                                required
-                                                                            />
-                                                                        </div>
-                                                                        <div className="space-y-2">
-                                                                            <Label htmlFor="edit-status">Statut</Label>
-                                                                            <Select
-                                                                                value={selectedCooptation?.status || CooptationStatus.Sent}
-                                                                                onValueChange={(value) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, status: value as CooptationStatus } : null)}
-                                                                            >
-                                                                                <SelectTrigger>
-                                                                                    <SelectValue placeholder="Sélectionner un statut" />
-                                                                                </SelectTrigger>
-                                                                                <SelectContent>
-                                                                                    <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
-                                                                                    <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
-                                                                                    <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
-                                                                                    <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
-                                                                                </SelectContent>
-                                                                            </Select>
-                                                                        </div>
-                                                                        <div className="flex justify-end gap-2">
-                                                                            <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                                                                                    </CommandItem>
+                                                                                                ))}
+                                                                                            </CommandGroup>
+                                                                                        </Command>
+                                                                                    </PopoverContent>
+                                                                                </Popover>
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-lastname">Nom</Label>
+                                                                                <Input
+                                                                                    id="edit-lastname"
+                                                                                    value={selectedCooptation?.lastname || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, lastname: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-firstname">Prénom</Label>
+                                                                                <Input
+                                                                                    id="edit-firstname"
+                                                                                    value={selectedCooptation?.firstname || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, firstname: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-email">Email</Label>
+                                                                                <Input
+                                                                                    id="edit-email"
+                                                                                    type="email"
+                                                                                    value={selectedCooptation?.email || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, email: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-phone">Téléphone</Label>
+                                                                                <Input
+                                                                                    id="edit-phone"
+                                                                                    value={selectedCooptation?.phone || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, phone: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-linkedinUrl">URL LinkedIn</Label>
+                                                                                <Input
+                                                                                    id="edit-linkedinUrl"
+                                                                                    value={selectedCooptation?.linkedinUrl || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, linkedinUrl: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-note">Note</Label>
+                                                                                <Textarea
+                                                                                    id="edit-note"
+                                                                                    value={selectedCooptation?.note || ''}
+                                                                                    onChange={(e) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, note: e.target.value } : null)}
+                                                                                    required
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-status">Statut</Label>
+                                                                                <Select
+                                                                                    value={selectedCooptation?.status || CooptationStatus.Sent}
+                                                                                    onValueChange={(value) => setSelectedCooptation(selectedCooptation ? { ...selectedCooptation, status: value as CooptationStatus } : null)}
+                                                                                >
+                                                                                    <SelectTrigger>
+                                                                                        <SelectValue placeholder="Sélectionner un statut" />
+                                                                                    </SelectTrigger>
+                                                                                    <SelectContent>
+                                                                                        <SelectItem value={CooptationStatus.Sent}>Envoyé</SelectItem>
+                                                                                        <SelectItem value={CooptationStatus.Processing}>En cours</SelectItem>
+                                                                                        <SelectItem value={CooptationStatus.KO}>KO</SelectItem>
+                                                                                        <SelectItem value={CooptationStatus.Hired}>Embauché</SelectItem>
+                                                                                    </SelectContent>
+                                                                                </Select>
+                                                                            </div>
+                                                                            <div className="flex justify-end gap-2">
+                                                                                <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                                                                    Annuler
+                                                                                </Button>
+                                                                                <Button type="submit">
+                                                                                    Enregistrer
+                                                                                </Button>
+                                                                            </div>
+                                                                        </form>
+                                                                    </DialogContent>
+                                                                </Dialog>
+                                                                <Dialog open={isDeleteOpen && selectedCooptation?._id === cooptation._id} onOpenChange={(open: boolean) => {
+                                                                    if (open) {
+                                                                        setSelectedCooptation(cooptation)
+                                                                    } else {
+                                                                        setSelectedCooptation(null)
+                                                                    }
+                                                                    setIsDeleteOpen(open)
+                                                                }}>
+                                                                    <DialogTrigger asChild>
+                                                                        <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
+                                                                            <Trash2 className="h-4 w-4" />
+                                                                        </Button>
+                                                                    </DialogTrigger>
+                                                                    <DialogContent>
+                                                                        <DialogHeader>
+                                                                            <DialogTitle>Supprimer la cooptation</DialogTitle>
+                                                                            <DialogDescription>
+                                                                                Êtes-vous sûr de vouloir supprimer cette cooptation ? Cette action est irréversible.
+                                                                            </DialogDescription>
+                                                                        </DialogHeader>
+                                                                        <DialogFooter>
+                                                                            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
                                                                                 Annuler
                                                                             </Button>
-                                                                            <Button type="submit">
-                                                                                Enregistrer
+                                                                            <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+                                                                                Supprimer
                                                                             </Button>
-                                                                        </div>
-                                                                    </form>
-                                                                </DialogContent>
-                                                            </Dialog>
-                                                            <Dialog open={isDeleteOpen && selectedCooptation?._id === cooptation._id} onOpenChange={(open: boolean) => {
-                                                                if (open) {
-                                                                    setSelectedCooptation(cooptation)
-                                                                } else {
-                                                                    setSelectedCooptation(null)
-                                                                }
-                                                                setIsDeleteOpen(open)
-                                                            }}>
-                                                                <DialogTrigger asChild>
-                                                                    <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
-                                                                        <Trash2 className="h-4 w-4" />
-                                                                    </Button>
-                                                                </DialogTrigger>
-                                                                <DialogContent>
-                                                                    <DialogHeader>
-                                                                        <DialogTitle>Supprimer la cooptation</DialogTitle>
-                                                                        <DialogDescription>
-                                                                            Êtes-vous sûr de vouloir supprimer cette cooptation ? Cette action est irréversible.
-                                                                        </DialogDescription>
-                                                                    </DialogHeader>
-                                                                    <DialogFooter>
-                                                                        <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                                                                            Annuler
-                                                                        </Button>
-                                                                        <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-                                                                            Supprimer
-                                                                        </Button>
-                                                                    </DialogFooter>
-                                                                </DialogContent>
-                                                            </Dialog>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination
-                                    pagination={pagination}
-                                    onPageChange={handlePageChange}
-                                    onItemsPerPageChange={handleItemsPerPageChange}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </AuthGuard>
-        </SidebarProvider>
+                                                                        </DialogFooter>
+                                                                    </DialogContent>
+                                                                </Dialog>
+                                                            </div>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                ))}
+                                        </TableBody>
+                                    </Table>
+                                    <Pagination
+                                        pagination={pagination}
+                                        onPageChange={handlePageChange}
+                                        onItemsPerPageChange={handleItemsPerPageChange}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </AuthGuard>
+            </SidebarProvider>
+        </div>
     )
 } 

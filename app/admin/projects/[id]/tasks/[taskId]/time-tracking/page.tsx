@@ -265,489 +265,495 @@ export default function TimeTrackingPage({ params }: TimeTrackingPageProps) {
 
     if (loading) {
         return (
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-                <SidebarProvider>
-                    <AdminSidebar />
-                    <SidebarInset>
-                        <div className="flex items-center justify-center h-64">
-                            <div className="text-center">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                                <p className="mt-2">Chargement...</p>
+            <div className="h-screen flex overflow-hidden">
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                    <SidebarProvider>
+                        <AdminSidebar />
+                        <SidebarInset className="flex flex-col h-screen">
+                            <div className="flex items-center justify-center h-64">
+                                <div className="text-center">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                                    <p className="mt-2">Chargement...</p>
+                                </div>
                             </div>
-                        </div>
-                    </SidebarInset>
-                </SidebarProvider>
-            </AuthGuard>
+                        </SidebarInset>
+                    </SidebarProvider>
+                </AuthGuard>
+            </div>
         )
     }
 
     if (!project || !task) {
         return (
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-                <SidebarProvider>
-                    <AdminSidebar />
-                    <SidebarInset>
-                        <div className="flex items-center justify-center h-64">
-                            <div className="text-center">
-                                <p className="text-lg">Projet ou tâche non trouvé</p>
-                                <Button asChild className="mt-4">
-                                    <Link href="/admin/projects">Retour aux projets</Link>
-                                </Button>
+            <div className="h-screen flex overflow-hidden">
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                    <SidebarProvider>
+                        <AdminSidebar />
+                        <SidebarInset className="flex flex-col h-screen">
+                            <div className="flex items-center justify-center h-64">
+                                <div className="text-center">
+                                    <p className="text-lg">Projet ou tâche non trouvé</p>
+                                    <Button asChild className="mt-4">
+                                        <Link href="/admin/projects">Retour aux projets</Link>
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
-                    </SidebarInset>
-                </SidebarProvider>
-            </AuthGuard>
+                        </SidebarInset>
+                    </SidebarProvider>
+                </AuthGuard>
+            </div>
         )
     }
 
     return (
-        <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
-            <SidebarProvider>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des projets", href: "/admin/projects" },
-                            { label: project.title, href: `/admin/projects/${project._id}` },
-                            { label: "Tâches", href: `/admin/projects/${project._id}/tasks` },
-                            { label: "Suivi du temps", href: `/admin/projects/${project._id}/tasks/${taskId}/time-tracking` }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-                        <div className="flex items-center gap-4">
-                            <Button variant="ghost" size="sm" asChild>
-                                <Link href={`/admin/projects/${project._id}/tasks`}>
-                                    <ArrowLeft className="h-4 w-4 mr-2" />
-                                    Retour aux tâches
-                                </Link>
-                            </Button>
-                            <div className="flex-1">
-                                <h1 className="text-2xl font-bold">Suivi du temps</h1>
-                                <p className="text-muted-foreground">{task.title}</p>
-                            </div>
-                            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                                <DialogTrigger asChild>
-                                    <Button>
-                                        <Plus className="h-4 w-4 mr-2" />
-                                        Ajouter du temps
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent className="max-w-md">
-                                    <DialogHeader>
-                                        <DialogTitle>Ajouter une entrée de temps</DialogTitle>
-                                        <DialogDescription>
-                                            Enregistrez le temps passé sur cette tâche
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className="grid gap-4 py-4">
-                                        <div className="space-y-2">
-                                            <SearchSelect
-                                                label="Utilisateur"
-                                                required
-                                                options={users.map(user => ({
-                                                    value: user._id,
-                                                    label: `${user.firstname} ${user.lastname}`
-                                                }))}
-                                                value={newTimeEntry.user}
-                                                onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
-                                                placeholder="Sélectionner un utilisateur"
-                                                searchPlaceholder="Rechercher un utilisateur..."
-                                            />
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="space-y-2">
-                                                <DatePicker
-                                                    label="Date"
-                                                    required
-                                                    value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
-                                                    onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
-                                                    placeholder="Date"
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="hours">Heures *</Label>
-                                                <Input
-                                                    id="hours"
-                                                    type="number"
-                                                    step="0.25"
-                                                    min="0"
-                                                    value={newTimeEntry.hours}
-                                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="workType">Type de travail</Label>
-                                            <Select
-                                                value={newTimeEntry.workType}
-                                                onValueChange={(value: 'DEVELOPMENT' | 'TESTING' | 'REVIEW' | 'MEETING' | 'DOCUMENTATION' | 'OTHER') => setNewTimeEntry(prev => ({ ...prev, workType: value }))}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="DEVELOPMENT">Développement</SelectItem>
-                                                    <SelectItem value="TESTING">Test</SelectItem>
-                                                    <SelectItem value="REVIEW">Révision</SelectItem>
-                                                    <SelectItem value="MEETING">Réunion</SelectItem>
-                                                    <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
-                                                    <SelectItem value="OTHER">Autre</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="description">Description</Label>
-                                            <Textarea
-                                                id="description"
-                                                value={newTimeEntry.description}
-                                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
-                                                placeholder="Décrivez le travail effectué..."
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="notes">Notes</Label>
-                                            <Textarea
-                                                id="notes"
-                                                value={newTimeEntry.notes}
-                                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, notes: e.target.value }))}
-                                                placeholder="Notes additionnelles..."
-                                            />
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <Switch
-                                                id="isBillable"
-                                                checked={newTimeEntry.isBillable}
-                                                onCheckedChange={(checked) => setNewTimeEntry(prev => ({ ...prev, isBillable: checked }))}
-                                            />
-                                            <Label htmlFor="isBillable">Temps facturable</Label>
-                                        </div>
-                                    </div>
-                                    <DialogFooter>
-                                        <Button variant="outline" onClick={() => setIsOpen(false)}>
-                                            Annuler
-                                        </Button>
-                                        <Button onClick={handleCreateTimeEntry}>
-                                            Ajouter
-                                        </Button>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-                        </div>
-
-                        {/* Statistiques */}
-                        {timeStats && (
-                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Total heures</CardTitle>
-                                        <Clock className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="text-2xl font-bold">{totalHours}</div>
-                                        <p className="text-xs text-muted-foreground">heures enregistrées</p>
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Heures facturables</CardTitle>
-                                        <DollarSign className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="text-2xl font-bold">{totalBillableHours}</div>
-                                        <p className="text-xs text-muted-foreground">heures facturables</p>
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Heures estimées</CardTitle>
-                                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="text-2xl font-bold">{timeStats.estimatedHours}</div>
-                                        <p className="text-xs text-muted-foreground">heures estimées</p>
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                        <CardTitle className="text-sm font-medium">Écart</CardTitle>
-                                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="text-2xl font-bold">
-                                            {timeStats.estimatedHours > 0 ?
-                                                ((totalHours - timeStats.estimatedHours) / timeStats.estimatedHours * 100).toFixed(1) + '%' :
-                                                '-'
-                                            }
-                                        </div>
-                                        <p className="text-xs text-muted-foreground">
-                                            {totalHours > timeStats.estimatedHours ? 'Dépassement' : 'Sous-estimation'}
-                                        </p>
-                                    </CardContent>
-                                </Card>
-                            </div>
-                        )}
-
-                        {/* Filtres */}
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="flex items-center gap-4">
-                                    <Select
-                                        value={filters.userId}
-                                        onValueChange={(value) => setFilters(prev => ({ ...prev, userId: value }))}
-                                    >
-                                        <SelectTrigger className="w-48">
-                                            <SelectValue placeholder="Utilisateur" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Tous les utilisateurs</SelectItem>
-                                            {users.map((user) => (
-                                                <SelectItem key={user._id} value={user._id}>
-                                                    {user.firstname} {user.lastname}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <Select
-                                        value={filters.workType}
-                                        onValueChange={(value) => setFilters(prev => ({ ...prev, workType: value }))}
-                                    >
-                                        <SelectTrigger className="w-48">
-                                            <SelectValue placeholder="Type de travail" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">Tous les types</SelectItem>
-                                            <SelectItem value="DEVELOPMENT">Développement</SelectItem>
-                                            <SelectItem value="TESTING">Test</SelectItem>
-                                            <SelectItem value="REVIEW">Révision</SelectItem>
-                                            <SelectItem value="MEETING">Réunion</SelectItem>
-                                            <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
-                                            <SelectItem value="OTHER">Autre</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <div className="flex items-center gap-2">
-                                        <DatePicker
-                                            label="Du"
-                                            value={filters.startDate ? new Date(filters.startDate) : undefined}
-                                            onChange={(date) => setFilters(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                            placeholder="Du"
-                                            className="w-40"
-                                        />
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <DatePicker
-                                            label="Au"
-                                            value={filters.endDate ? new Date(filters.endDate) : undefined}
-                                            onChange={(date) => setFilters(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
-                                            placeholder="Au"
-                                            className="w-40"
-                                        />
-                                    </div>
+        <div className="h-screen flex overflow-hidden">
+            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ACCESS]}>
+                <SidebarProvider>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des projets", href: "/admin/projects" },
+                                { label: project.title, href: `/admin/projects/${project._id}` },
+                                { label: "Tâches", href: `/admin/projects/${project._id}/tasks` },
+                                { label: "Suivi du temps", href: `/admin/projects/${project._id}/tasks/${taskId}/time-tracking` }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <div className="flex items-center gap-4">
+                                <Button variant="ghost" size="sm" asChild>
+                                    <Link href={`/admin/projects/${project._id}/tasks`}>
+                                        <ArrowLeft className="h-4 w-4 mr-2" />
+                                        Retour aux tâches
+                                    </Link>
+                                </Button>
+                                <div className="flex-1">
+                                    <h1 className="text-2xl font-bold">Suivi du temps</h1>
+                                    <p className="text-muted-foreground">{task.title}</p>
                                 </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Liste des entrées de temps */}
-                        <div className="space-y-4">
-                            {filteredTimeEntries.length === 0 ? (
-                                <Card>
-                                    <CardContent className="flex flex-col items-center justify-center py-8">
-                                        <Clock className="h-12 w-12 text-muted-foreground mb-4" />
-                                        <h3 className="text-lg font-medium mb-2">Aucune entrée de temps</h3>
-                                        <p className="text-muted-foreground text-center mb-4">
-                                            {timeEntries.length === 0
-                                                ? "Commencez par enregistrer du temps passé sur cette tâche."
-                                                : "Aucune entrée ne correspond aux filtres sélectionnés."
-                                            }
-                                        </p>
-                                        {timeEntries.length === 0 && (
-                                            <Button onClick={() => setIsOpen(true)}>
-                                                <Plus className="h-4 w-4 mr-2" />
-                                                Ajouter du temps
-                                            </Button>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            ) : (
-                                filteredTimeEntries.map((entry) => (
-                                    <Card key={entry._id}>
-                                        <CardContent className="p-6">
-                                            <div className="flex items-start justify-between">
-                                                <div className="flex-1">
-                                                    <div className="flex items-center gap-2 mb-2">
-                                                        <h3 className="font-medium">
-                                                            {entry.user.firstname} {entry.user.lastname}
-                                                        </h3>
-                                                        {getWorkTypeBadge(entry.workType)}
-                                                        {entry.isBillable && (
-                                                            <Badge variant="outline" className="text-green-600">
-                                                                Facturable
-                                                            </Badge>
-                                                        )}
-                                                    </div>
-                                                    {entry.description && (
-                                                        <p className="text-sm text-muted-foreground mb-2">
-                                                            {entry.description}
-                                                        </p>
-                                                    )}
-                                                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                                        <div className="flex items-center gap-1">
-                                                            <Calendar className="h-4 w-4" />
-                                                            <span>{formatDate(entry.date)}</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1">
-                                                            <Clock className="h-4 w-4" />
-                                                            <span>{entry.hours}h</span>
-                                                        </div>
-                                                        <div className="flex items-center gap-1">
-                                                            <FileText className="h-4 w-4" />
-                                                            <span>{formatDateTime(entry.createdAt)}</span>
-                                                        </div>
-                                                    </div>
-                                                    {entry.notes && (
-                                                        <div className="mt-2 p-2 bg-muted rounded text-sm">
-                                                            <strong>Notes:</strong> {entry.notes}
-                                                        </div>
-                                                    )}
+                                <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                    <DialogTrigger asChild>
+                                        <Button>
+                                            <Plus className="h-4 w-4 mr-2" />
+                                            Ajouter du temps
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent className="max-w-md">
+                                        <DialogHeader>
+                                            <DialogTitle>Ajouter une entrée de temps</DialogTitle>
+                                            <DialogDescription>
+                                                Enregistrez le temps passé sur cette tâche
+                                            </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="space-y-2">
+                                                <SearchSelect
+                                                    label="Utilisateur"
+                                                    required
+                                                    options={users.map(user => ({
+                                                        value: user._id,
+                                                        label: `${user.firstname} ${user.lastname}`
+                                                    }))}
+                                                    value={newTimeEntry.user}
+                                                    onValueChange={(value) => setNewTimeEntry(prev => ({ ...prev, user: value }))}
+                                                    placeholder="Sélectionner un utilisateur"
+                                                    searchPlaceholder="Rechercher un utilisateur..."
+                                                />
+                                            </div>
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <DatePicker
+                                                        label="Date"
+                                                        required
+                                                        value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
+                                                        onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
+                                                        placeholder="Date"
+                                                    />
                                                 </div>
-                                                <div className="flex items-center gap-1">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => openEditDialog(entry)}
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => {
-                                                            setSelectedTimeEntry(entry)
-                                                            setIsDeleteOpen(true)
-                                                        }}
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="hours">Heures *</Label>
+                                                    <Input
+                                                        id="hours"
+                                                        type="number"
+                                                        step="0.25"
+                                                        min="0"
+                                                        value={newTimeEntry.hours}
+                                                        onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                                                    />
                                                 </div>
                                             </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="workType">Type de travail</Label>
+                                                <Select
+                                                    value={newTimeEntry.workType}
+                                                    onValueChange={(value: 'DEVELOPMENT' | 'TESTING' | 'REVIEW' | 'MEETING' | 'DOCUMENTATION' | 'OTHER') => setNewTimeEntry(prev => ({ ...prev, workType: value }))}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="DEVELOPMENT">Développement</SelectItem>
+                                                        <SelectItem value="TESTING">Test</SelectItem>
+                                                        <SelectItem value="REVIEW">Révision</SelectItem>
+                                                        <SelectItem value="MEETING">Réunion</SelectItem>
+                                                        <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
+                                                        <SelectItem value="OTHER">Autre</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="description">Description</Label>
+                                                <Textarea
+                                                    id="description"
+                                                    value={newTimeEntry.description}
+                                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
+                                                    placeholder="Décrivez le travail effectué..."
+                                                />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="notes">Notes</Label>
+                                                <Textarea
+                                                    id="notes"
+                                                    value={newTimeEntry.notes}
+                                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, notes: e.target.value }))}
+                                                    placeholder="Notes additionnelles..."
+                                                />
+                                            </div>
+                                            <div className="flex items-center space-x-2">
+                                                <Switch
+                                                    id="isBillable"
+                                                    checked={newTimeEntry.isBillable}
+                                                    onCheckedChange={(checked) => setNewTimeEntry(prev => ({ ...prev, isBillable: checked }))}
+                                                />
+                                                <Label htmlFor="isBillable">Temps facturable</Label>
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <Button variant="outline" onClick={() => setIsOpen(false)}>
+                                                Annuler
+                                            </Button>
+                                            <Button onClick={handleCreateTimeEntry}>
+                                                Ajouter
+                                            </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
+
+                            {/* Statistiques */}
+                            {timeStats && (
+                                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Total heures</CardTitle>
+                                            <Clock className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold">{totalHours}</div>
+                                            <p className="text-xs text-muted-foreground">heures enregistrées</p>
                                         </CardContent>
                                     </Card>
-                                ))
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Heures facturables</CardTitle>
+                                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold">{totalBillableHours}</div>
+                                            <p className="text-xs text-muted-foreground">heures facturables</p>
+                                        </CardContent>
+                                    </Card>
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Heures estimées</CardTitle>
+                                            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold">{timeStats.estimatedHours}</div>
+                                            <p className="text-xs text-muted-foreground">heures estimées</p>
+                                        </CardContent>
+                                    </Card>
+                                    <Card>
+                                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                            <CardTitle className="text-sm font-medium">Écart</CardTitle>
+                                            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold">
+                                                {timeStats.estimatedHours > 0 ?
+                                                    ((totalHours - timeStats.estimatedHours) / timeStats.estimatedHours * 100).toFixed(1) + '%' :
+                                                    '-'
+                                                }
+                                            </div>
+                                            <p className="text-xs text-muted-foreground">
+                                                {totalHours > timeStats.estimatedHours ? 'Dépassement' : 'Sous-estimation'}
+                                            </p>
+                                        </CardContent>
+                                    </Card>
+                                </div>
                             )}
-                        </div>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
 
-            {/* Dialog d'édition */}
-            <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Modifier l'entrée de temps</DialogTitle>
-                        <DialogDescription>
-                            Modifiez les informations de l'entrée de temps
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-2 gap-4">
+                            {/* Filtres */}
+                            <Card>
+                                <CardContent className="pt-6">
+                                    <div className="flex items-center gap-4">
+                                        <Select
+                                            value={filters.userId}
+                                            onValueChange={(value) => setFilters(prev => ({ ...prev, userId: value }))}
+                                        >
+                                            <SelectTrigger className="w-48">
+                                                <SelectValue placeholder="Utilisateur" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">Tous les utilisateurs</SelectItem>
+                                                {users.map((user) => (
+                                                    <SelectItem key={user._id} value={user._id}>
+                                                        {user.firstname} {user.lastname}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Select
+                                            value={filters.workType}
+                                            onValueChange={(value) => setFilters(prev => ({ ...prev, workType: value }))}
+                                        >
+                                            <SelectTrigger className="w-48">
+                                                <SelectValue placeholder="Type de travail" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="all">Tous les types</SelectItem>
+                                                <SelectItem value="DEVELOPMENT">Développement</SelectItem>
+                                                <SelectItem value="TESTING">Test</SelectItem>
+                                                <SelectItem value="REVIEW">Révision</SelectItem>
+                                                <SelectItem value="MEETING">Réunion</SelectItem>
+                                                <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
+                                                <SelectItem value="OTHER">Autre</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        <div className="flex items-center gap-2">
+                                            <DatePicker
+                                                label="Du"
+                                                value={filters.startDate ? new Date(filters.startDate) : undefined}
+                                                onChange={(date) => setFilters(prev => ({ ...prev, startDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                placeholder="Du"
+                                                className="w-40"
+                                            />
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <DatePicker
+                                                label="Au"
+                                                value={filters.endDate ? new Date(filters.endDate) : undefined}
+                                                onChange={(date) => setFilters(prev => ({ ...prev, endDate: date ? date.toISOString().split('T')[0] : '' }))}
+                                                placeholder="Au"
+                                                className="w-40"
+                                            />
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+
+                            {/* Liste des entrées de temps */}
+                            <div className="space-y-4">
+                                {filteredTimeEntries.length === 0 ? (
+                                    <Card>
+                                        <CardContent className="flex flex-col items-center justify-center py-8">
+                                            <Clock className="h-12 w-12 text-muted-foreground mb-4" />
+                                            <h3 className="text-lg font-medium mb-2">Aucune entrée de temps</h3>
+                                            <p className="text-muted-foreground text-center mb-4">
+                                                {timeEntries.length === 0
+                                                    ? "Commencez par enregistrer du temps passé sur cette tâche."
+                                                    : "Aucune entrée ne correspond aux filtres sélectionnés."
+                                                }
+                                            </p>
+                                            {timeEntries.length === 0 && (
+                                                <Button onClick={() => setIsOpen(true)}>
+                                                    <Plus className="h-4 w-4 mr-2" />
+                                                    Ajouter du temps
+                                                </Button>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                ) : (
+                                    filteredTimeEntries.map((entry) => (
+                                        <Card key={entry._id}>
+                                            <CardContent className="p-6">
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center gap-2 mb-2">
+                                                            <h3 className="font-medium">
+                                                                {entry.user.firstname} {entry.user.lastname}
+                                                            </h3>
+                                                            {getWorkTypeBadge(entry.workType)}
+                                                            {entry.isBillable && (
+                                                                <Badge variant="outline" className="text-green-600">
+                                                                    Facturable
+                                                                </Badge>
+                                                            )}
+                                                        </div>
+                                                        {entry.description && (
+                                                            <p className="text-sm text-muted-foreground mb-2">
+                                                                {entry.description}
+                                                            </p>
+                                                        )}
+                                                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                                            <div className="flex items-center gap-1">
+                                                                <Calendar className="h-4 w-4" />
+                                                                <span>{formatDate(entry.date)}</span>
+                                                            </div>
+                                                            <div className="flex items-center gap-1">
+                                                                <Clock className="h-4 w-4" />
+                                                                <span>{entry.hours}h</span>
+                                                            </div>
+                                                            <div className="flex items-center gap-1">
+                                                                <FileText className="h-4 w-4" />
+                                                                <span>{formatDateTime(entry.createdAt)}</span>
+                                                            </div>
+                                                        </div>
+                                                        {entry.notes && (
+                                                            <div className="mt-2 p-2 bg-muted rounded text-sm">
+                                                                <strong>Notes:</strong> {entry.notes}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center gap-1">
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() => openEditDialog(entry)}
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={() => {
+                                                                setSelectedTimeEntry(entry)
+                                                                setIsDeleteOpen(true)
+                                                            }}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </div>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    </SidebarInset>
+                </SidebarProvider>
+
+                {/* Dialog d'édition */}
+                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                    <DialogContent className="max-w-md">
+                        <DialogHeader>
+                            <DialogTitle>Modifier l'entrée de temps</DialogTitle>
+                            <DialogDescription>
+                                Modifiez les informations de l'entrée de temps
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <DatePicker
+                                        label="Date"
+                                        required
+                                        value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
+                                        onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
+                                        placeholder="Date"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="edit-hours">Heures *</Label>
+                                    <Input
+                                        id="edit-hours"
+                                        type="number"
+                                        step="0.25"
+                                        min="0"
+                                        value={newTimeEntry.hours}
+                                        onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                                    />
+                                </div>
+                            </div>
                             <div className="space-y-2">
-                                <DatePicker
-                                    label="Date"
-                                    required
-                                    value={newTimeEntry.date ? new Date(newTimeEntry.date) : undefined}
-                                    onChange={(date) => setNewTimeEntry(prev => ({ ...prev, date: date ? date.toISOString().split('T')[0] : '' }))}
-                                    placeholder="Date"
+                                <Label htmlFor="edit-workType">Type de travail</Label>
+                                <Select
+                                    value={newTimeEntry.workType}
+                                    onValueChange={(value: 'DEVELOPMENT' | 'TESTING' | 'REVIEW' | 'MEETING' | 'DOCUMENTATION' | 'OTHER') => setNewTimeEntry(prev => ({ ...prev, workType: value }))}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="DEVELOPMENT">Développement</SelectItem>
+                                        <SelectItem value="TESTING">Test</SelectItem>
+                                        <SelectItem value="REVIEW">Révision</SelectItem>
+                                        <SelectItem value="MEETING">Réunion</SelectItem>
+                                        <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
+                                        <SelectItem value="OTHER">Autre</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="edit-description">Description</Label>
+                                <Textarea
+                                    id="edit-description"
+                                    value={newTimeEntry.description}
+                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
+                                    placeholder="Décrivez le travail effectué..."
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="edit-hours">Heures *</Label>
-                                <Input
-                                    id="edit-hours"
-                                    type="number"
-                                    step="0.25"
-                                    min="0"
-                                    value={newTimeEntry.hours}
-                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, hours: Number(e.target.value) }))}
+                                <Label htmlFor="edit-notes">Notes</Label>
+                                <Textarea
+                                    id="edit-notes"
+                                    value={newTimeEntry.notes}
+                                    onChange={(e) => setNewTimeEntry(prev => ({ ...prev, notes: e.target.value }))}
+                                    placeholder="Notes additionnelles..."
                                 />
                             </div>
+                            <div className="flex items-center space-x-2">
+                                <Switch
+                                    id="edit-isBillable"
+                                    checked={newTimeEntry.isBillable}
+                                    onCheckedChange={(checked) => setNewTimeEntry(prev => ({ ...prev, isBillable: checked }))}
+                                />
+                                <Label htmlFor="edit-isBillable">Temps facturable</Label>
+                            </div>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-workType">Type de travail</Label>
-                            <Select
-                                value={newTimeEntry.workType}
-                                onValueChange={(value: 'DEVELOPMENT' | 'TESTING' | 'REVIEW' | 'MEETING' | 'DOCUMENTATION' | 'OTHER') => setNewTimeEntry(prev => ({ ...prev, workType: value }))}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="DEVELOPMENT">Développement</SelectItem>
-                                    <SelectItem value="TESTING">Test</SelectItem>
-                                    <SelectItem value="REVIEW">Révision</SelectItem>
-                                    <SelectItem value="MEETING">Réunion</SelectItem>
-                                    <SelectItem value="DOCUMENTATION">Documentation</SelectItem>
-                                    <SelectItem value="OTHER">Autre</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-description">Description</Label>
-                            <Textarea
-                                id="edit-description"
-                                value={newTimeEntry.description}
-                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, description: e.target.value }))}
-                                placeholder="Décrivez le travail effectué..."
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-notes">Notes</Label>
-                            <Textarea
-                                id="edit-notes"
-                                value={newTimeEntry.notes}
-                                onChange={(e) => setNewTimeEntry(prev => ({ ...prev, notes: e.target.value }))}
-                                placeholder="Notes additionnelles..."
-                            />
-                        </div>
-                        <div className="flex items-center space-x-2">
-                            <Switch
-                                id="edit-isBillable"
-                                checked={newTimeEntry.isBillable}
-                                onCheckedChange={(checked) => setNewTimeEntry(prev => ({ ...prev, isBillable: checked }))}
-                            />
-                            <Label htmlFor="edit-isBillable">Temps facturable</Label>
-                        </div>
-                    </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsEditOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button onClick={handleUpdateTimeEntry}>
-                            Mettre à jour
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button onClick={handleUpdateTimeEntry}>
+                                Mettre à jour
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
-            {/* Dialog de suppression */}
-            <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Supprimer l'entrée de temps</DialogTitle>
-                        <DialogDescription>
-                            Êtes-vous sûr de vouloir supprimer cette entrée de temps ? Cette action est irréversible.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                            Annuler
-                        </Button>
-                        <Button variant="destructive" onClick={handleDeleteTimeEntry}>
-                            Supprimer
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </AuthGuard>
+                {/* Dialog de suppression */}
+                <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Supprimer l'entrée de temps</DialogTitle>
+                            <DialogDescription>
+                                Êtes-vous sûr de vouloir supprimer cette entrée de temps ? Cette action est irréversible.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
+                                Annuler
+                            </Button>
+                            <Button variant="destructive" onClick={handleDeleteTimeEntry}>
+                                Supprimer
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            </AuthGuard>
+        </div>
     )
 }

@@ -1,7 +1,7 @@
 'use client'
 import * as React from "react"
 import { usePathname } from "next/navigation"
-import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, ChevronRight, FileText, Mail, Settings, FileCheck, Building2, FolderOpen } from "lucide-react"
+import { BookOpen, Users, Calendar, Command, UserCog, CalendarDays, UsersRound, Briefcase, UserPlus, Trophy, ChevronDown, FileText, Mail, Settings, FileCheck, Building2, FolderOpen, GalleryHorizontalEnd, UserCheck, BookCheck, Handshake, SquareActivity, Signature, CalendarClock, CircleUser, Group, KeyRound, Swords, Award, SquareKanban } from "lucide-react"
 import { PERMISSIONS, hasPermission, getPermissionFromUrl } from "@/lib/roles-utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -41,59 +41,53 @@ type NavigationElement = NavigationItem | NavigationGroup;
 
 const navigationGroups: NavigationGroup[] = [
     {
-        title: "Admin dashboard",
-        url: "/admin",
-        icon: Command,
-        permissions: [PERMISSIONS.ADMIN_ACCESS],
-    },
-    {
         title: "Sourcing",
         icon: UserPlus,
         items: [
             {
                 title: "Pipeline Candidatures",
                 url: "/admin/job-applications",
-                icon: Users,
+                icon: GalleryHorizontalEnd,
                 permissions: [PERMISSIONS.ADMIN_JOBAPPLICATIONS_ACCESS],
             },
             {
-                title: "Gestion des offres d'emploi",
+                title: "Offres d'emploi",
                 url: "/admin/jobs",
                 icon: Briefcase,
                 permissions: [PERMISSIONS.ADMIN_JOBS_ACCESS],
             },
             {
-                title: "Gestion des candidats",
+                title: "Candidats",
                 url: "/admin/candidates",
-                icon: Users,
+                icon: UserCog,
                 permissions: [PERMISSIONS.ADMIN_CANDIDATES_ACCESS],
             },
             {
-                title: "Gestion des cooptations",
+                title: "Cooptations",
                 url: "/admin/cooptations",
-                icon: Users,
+                icon: UserCheck,
                 permissions: [PERMISSIONS.ADMIN_COOPTATIONS_ACCESS],
             },
             {
                 title: "Tests techniques",
                 url: "/admin/tests",
-                icon: FileText,
+                icon: BookCheck,
                 permissions: [PERMISSIONS.ADMIN_TESTS_ACCESS],
             }
         ]
     },
     {
         title: "CRM",
-        icon: Users,
+        icon: Handshake,
         items: [
             {
-                title: "Gestion des contacts",
+                title: "Contacts",
                 url: "/admin/contacts",
                 icon: Users,
                 permissions: [PERMISSIONS.ADMIN_CONTACTS_ACCESS],
             },
             {
-                title: "Gestion des organisations",
+                title: "Organisations",
                 url: "/admin/organizations",
                 icon: Building2,
                 permissions: [PERMISSIONS.ADMIN_ORGANIZATIONS_ACCESS],
@@ -102,42 +96,42 @@ const navigationGroups: NavigationGroup[] = [
     },
     {
         title: "RH",
-        icon: Briefcase,
+        icon: SquareActivity,
         items: [
             {
-                title: "Gestion des absences",
+                title: "Absences",
                 url: "/admin/leaves",
-                icon: Calendar,
+                icon: CalendarClock,
                 permissions: [PERMISSIONS.ADMIN_LEAVES_ACCESS],
             },
             {
                 title: "Contrats de travail",
                 url: "/admin/work-contracts",
-                icon: FileCheck,
+                icon: Signature,
                 permissions: [PERMISSIONS.ADMIN_WORK_CONTRACTS_ACCESS],
             }
         ]
     },
     {
         title: "Utilisateurs",
-        icon: Users,
+        icon: CircleUser,
         items: [
             {
-                title: "Gestion des utilisateurs",
+                title: "Utilisateurs",
                 url: "/admin/users",
                 icon: Users,
                 permissions: [PERMISSIONS.ADMIN_USERS_ACCESS],
             },
             {
-                title: "Gestion des groupes",
+                title: "Groupes",
                 url: "/admin/groups",
-                icon: UsersRound,
+                icon: Group,
                 permissions: [PERMISSIONS.ADMIN_GROUPS_ACCESS],
             },
             {
-                title: "Gestion des rôles",
+                title: "Rôles",
                 url: "/admin/roles",
-                icon: UserCog,
+                icon: KeyRound,
                 permissions: [PERMISSIONS.ADMIN_ROLES_ACCESS],
             }
         ]
@@ -147,21 +141,21 @@ const navigationGroups: NavigationGroup[] = [
         icon: Trophy,
         items: [
             {
-                title: "Gestion des événements",
+                title: "Événements",
                 url: "/admin/events",
                 icon: CalendarDays,
                 permissions: [PERMISSIONS.ADMIN_EVENTS_ACCESS],
             },
             {
-                title: "Gestion des quêtes",
+                title: "Quêtes",
                 url: "/admin/quests",
-                icon: BookOpen,
+                icon: Swords,
                 permissions: [PERMISSIONS.ADMIN_QUEST_ACCESS],
             },
             {
-                title: "Gestion des badges",
+                title: "Badges",
                 url: "/admin/badges",
-                icon: BookOpen,
+                icon: Award,
                 permissions: [PERMISSIONS.ADMIN_BADGES_ACCESS],
             }
         ]
@@ -171,9 +165,15 @@ const navigationGroups: NavigationGroup[] = [
         icon: FolderOpen,
         items: [
             {
-                title: "Gestion des projets",
+                title: "Projets",
                 url: "/admin/projects",
-                icon: FolderOpen,
+                icon: SquareKanban,
+                permissions: [PERMISSIONS.ADMIN_ACCESS],
+            },
+            {
+                title: "Time Tracking",
+                url: "/admin/projects/time-tracking",
+                icon: CalendarClock,
                 permissions: [PERMISSIONS.ADMIN_ACCESS],
             }
         ]
@@ -183,7 +183,7 @@ const navigationGroups: NavigationGroup[] = [
         icon: Settings,
         items: [
             {
-                title: "Gestion des templates de mail",
+                title: "Templates de mail",
                 url: "/admin/email-templates",
                 icon: Mail,
                 permissions: [PERMISSIONS.ADMIN_MAIL_TEMPLATES_ACCESS],
@@ -340,19 +340,17 @@ function AdminSidebarContent({ ...props }: React.ComponentProps<typeof Sidebar>)
         >
             <SidebarHeader>
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild className="md:h-8 md:p-0">
-                            <Link href="/admin">
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
-                                    <Image src="/51.png" width="100" height="100" alt="Logo" className="h-8 w-8" />
-                                </div>
-                                <span className="hidden md:block text-lg font-bold">Administration</span>
-                            </Link>
-                        </SidebarMenuButton>
+                    <SidebarMenuItem className="p-0">
+                        <a href="/admin" className="flex items-center gap-2 px-2 py-2 md:h-[65px] hover:bg-sidebar-accent rounded-md transition-colors w-full">
+                            <div className="flex aspect-square size-8 items-center justify-center rounded-lg text-sidebar-primary-foreground">
+                                <Image src="/51.png" width="100" height="100" alt="Logo" className="h-8 w-8" />
+                            </div>
+                            <span className="hidden md:block text-lg font-bold">Administration</span>
+                        </a>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
-            <SidebarContent className="overflow-x-hidden w-full max-w-full">
+            <SidebarContent className="overflow-x-hidden w-full max-w-full admin-sidebar-scrollbar">
                 {filteredGroups.map((group) => (
                     <SidebarGroup key={group.title} className="w-full max-w-full">
                         <SidebarGroupContent className="px-1.5 md:px-0 w-full max-w-full">

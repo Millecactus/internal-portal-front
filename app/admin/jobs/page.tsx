@@ -269,551 +269,553 @@ export default function AdminJobsPage() {
     }
 
     return (
-        <SidebarProvider defaultOpen={true}>
-            <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_JOBS_ACCESS]}>
-                <AdminSidebar />
-                <SidebarInset>
-                    <AdminHeader
-                        breadcrumbItems={[
-                            { label: "Admin", href: "/admin" },
-                            { label: "Gestion des offres", href: "/admin/jobs" }
-                        ]}
-                    />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between">
-                                <CardTitle>Gestion des offres d'emploi</CardTitle>
-                                <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                                    <DialogTrigger asChild>
-                                        <Button>
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            Nouvelle offre
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
-                                        <DialogHeader>
-                                            <DialogTitle>Créer une nouvelle offre</DialogTitle>
-                                            <DialogDescription>
-                                                Remplissez les informations pour créer une nouvelle offre d'emploi.
-                                            </DialogDescription>
-                                        </DialogHeader>
-                                        <form onSubmit={handleSubmit} className="space-y-4">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="title">Titre</Label>
-                                                <Input
-                                                    id="title"
-                                                    value={newJob.title}
-                                                    onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="description">Description</Label>
-                                                <div className="border border-border rounded-md overflow-hidden">
-                                                    <Editor
-                                                        height="400px"
-                                                        language="html"
-                                                        value={newJob.description}
-                                                        onChange={(value) => setNewJob({ ...newJob, description: value || '' })}
-                                                        options={{
-                                                            minimap: { enabled: false },
-                                                            fontSize: 14,
-                                                            lineNumbers: 'off',
-                                                            roundedSelection: false,
-                                                            scrollBeyondLastLine: false,
-                                                            automaticLayout: true,
-                                                            wordWrap: 'on',
-                                                            theme: 'vs-light',
-                                                            suggestOnTriggerCharacters: true,
-                                                            quickSuggestions: true,
-                                                            acceptSuggestionOnEnter: 'on',
-                                                            tabCompletion: 'on',
-                                                            wordBasedSuggestions: 'currentDocument',
-                                                            parameterHints: {
-                                                                enabled: true
-                                                            },
-                                                            suggest: {
-                                                                showKeywords: true,
-                                                                showSnippets: true,
-                                                                showClasses: true,
-                                                                showFunctions: true,
-                                                                showVariables: true,
-                                                                showConstants: true,
-                                                                showEnums: true,
-                                                                showEnumMembers: true,
-                                                                showColors: true,
-                                                                showFiles: true,
-                                                                showReferences: true,
-                                                                showFolders: true,
-                                                                showTypeParameters: true,
-                                                                showWords: true,
-                                                                showUsers: true,
-                                                                showIssues: true
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-                                                <p className="text-sm text-muted-foreground">
-                                                    Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
-                                                </p>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="location">Lieu</Label>
-                                                <Input
-                                                    id="location"
-                                                    value={newJob.location}
-                                                    onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="contractType">Type de contrat</Label>
-                                                <Select
-                                                    value={newJob.contractType}
-                                                    onValueChange={(value) => setNewJob({ ...newJob, contractType: value as ContractType })}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Sélectionner un type de contrat" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value={ContractType.CDI}>CDI</SelectItem>
-                                                        <SelectItem value={ContractType.CDD}>CDD</SelectItem>
-                                                        <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
-                                                        <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="workMode">Mode de travail</Label>
-                                                <Select
-                                                    value={newJob.workMode}
-                                                    onValueChange={(value) => setNewJob({ ...newJob, workMode: value as WorkMode })}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Sélectionner un mode de travail" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value={WorkMode.ON_SITE}>Présentiel</SelectItem>
-                                                        <SelectItem value={WorkMode.REMOTE}>À distance</SelectItem>
-                                                        <SelectItem value={WorkMode.HYBRID}>Hybride</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="experienceLevel">Niveau d'expérience</Label>
-                                                <Select
-                                                    value={newJob.experienceLevel}
-                                                    onValueChange={(value) => setNewJob({ ...newJob, experienceLevel: value as ExperienceLevel })}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Sélectionner un niveau d'expérience" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
-                                                        <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
-                                                        <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="grid grid-cols-2 gap-4">
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={true}>
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_JOBS_ACCESS]}>
+                    <AdminSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AdminHeader
+                            breadcrumbItems={[
+                                { label: "Admin", href: "/admin" },
+                                { label: "Gestion des offres", href: "/admin/jobs" }
+                            ]}
+                        />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <Card>
+                                <CardHeader className="flex flex-row items-center justify-between">
+                                    <CardTitle>Gestion des offres d'emploi</CardTitle>
+                                    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button>
+                                                <Plus className="mr-2 h-4 w-4" />
+                                                Nouvelle offre
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
+                                            <DialogHeader>
+                                                <DialogTitle>Créer une nouvelle offre</DialogTitle>
+                                                <DialogDescription>
+                                                    Remplissez les informations pour créer une nouvelle offre d'emploi.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <form onSubmit={handleSubmit} className="space-y-4">
                                                 <div className="space-y-2">
-                                                    <Label htmlFor="minSalary">Salaire minimum (€)</Label>
+                                                    <Label htmlFor="title">Titre</Label>
                                                     <Input
-                                                        id="minSalary"
-                                                        type="number"
-                                                        min="0"
-                                                        value={newJob.minSalary || ''}
-                                                        onChange={(e) => setNewJob({ ...newJob, minSalary: e.target.value ? parseInt(e.target.value) : undefined })}
+                                                        id="title"
+                                                        value={newJob.title}
+                                                        onChange={(e) => setNewJob({ ...newJob, title: e.target.value })}
+                                                        required
                                                     />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <Label htmlFor="maxSalary">Salaire maximum (€)</Label>
+                                                    <Label htmlFor="description">Description</Label>
+                                                    <div className="border border-border rounded-md overflow-hidden">
+                                                        <Editor
+                                                            height="400px"
+                                                            language="html"
+                                                            value={newJob.description}
+                                                            onChange={(value) => setNewJob({ ...newJob, description: value || '' })}
+                                                            options={{
+                                                                minimap: { enabled: false },
+                                                                fontSize: 14,
+                                                                lineNumbers: 'off',
+                                                                roundedSelection: false,
+                                                                scrollBeyondLastLine: false,
+                                                                automaticLayout: true,
+                                                                wordWrap: 'on',
+                                                                theme: 'vs-light',
+                                                                suggestOnTriggerCharacters: true,
+                                                                quickSuggestions: true,
+                                                                acceptSuggestionOnEnter: 'on',
+                                                                tabCompletion: 'on',
+                                                                wordBasedSuggestions: 'currentDocument',
+                                                                parameterHints: {
+                                                                    enabled: true
+                                                                },
+                                                                suggest: {
+                                                                    showKeywords: true,
+                                                                    showSnippets: true,
+                                                                    showClasses: true,
+                                                                    showFunctions: true,
+                                                                    showVariables: true,
+                                                                    showConstants: true,
+                                                                    showEnums: true,
+                                                                    showEnumMembers: true,
+                                                                    showColors: true,
+                                                                    showFiles: true,
+                                                                    showReferences: true,
+                                                                    showFolders: true,
+                                                                    showTypeParameters: true,
+                                                                    showWords: true,
+                                                                    showUsers: true,
+                                                                    showIssues: true
+                                                                }
+                                                            }}
+                                                        />
+                                                    </div>
+                                                    <p className="text-sm text-muted-foreground">
+                                                        Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
+                                                    </p>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="location">Lieu</Label>
                                                     <Input
-                                                        id="maxSalary"
-                                                        type="number"
-                                                        min="0"
-                                                        value={newJob.maxSalary || ''}
-                                                        onChange={(e) => setNewJob({ ...newJob, maxSalary: e.target.value ? parseInt(e.target.value) : undefined })}
+                                                        id="location"
+                                                        value={newJob.location}
+                                                        onChange={(e) => setNewJob({ ...newJob, location: e.target.value })}
+                                                        required
                                                     />
                                                 </div>
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="requiredSkills">Compétences requises</Label>
-                                                <Textarea
-                                                    id="requiredSkills"
-                                                    value={newJob.requiredSkills.join('\n')}
-                                                    onChange={(e) => setNewJob({ ...newJob, requiredSkills: e.target.value.split('\n').filter(skill => skill.trim()) })}
-                                                    placeholder="Une compétence par ligne"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="status">Statut</Label>
-                                                <Select
-                                                    value={newJob.status}
-                                                    onValueChange={(value) => setNewJob({ ...newJob, status: value as JobStatus })}
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Sélectionner un statut" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
-                                                        <SelectItem value={JobStatus.Published}>Publié</SelectItem>
-                                                        <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                            <div className="flex justify-end gap-2">
-                                                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                                                    Annuler
-                                                </Button>
-                                                <Button type="submit">
-                                                    Créer
-                                                </Button>
-                                            </div>
-                                        </form>
-                                    </DialogContent>
-                                </Dialog>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex flex-col gap-4 mb-4">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative flex-1">
-                                            <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                            <Input
-                                                placeholder="Rechercher une offre..."
-                                                className="pl-8"
-                                                value={filters.search}
-                                                onChange={handleSearchChange}
-                                            />
-                                        </div>
-                                        <Select
-                                            value={filters.status}
-                                            onValueChange={handleStatusChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <SelectValue placeholder="Statut" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                                <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
-                                                <SelectItem value={JobStatus.Published}>Publié</SelectItem>
-                                                <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <Select
-                                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                                            onValueChange={handleSortByChange}
-                                        >
-                                            <SelectTrigger className="w-[180px]">
-                                                <ArrowUpDown className="mr-2 h-4 w-4" />
-                                                <SelectValue placeholder="Trier par" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
-                                                <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
-                                                <SelectItem value="title-desc">Titre (Z-A)</SelectItem>
-                                                <SelectItem value="title-asc">Titre (A-Z)</SelectItem>
-                                                <SelectItem value="location-desc">Lieu (Z-A)</SelectItem>
-                                                <SelectItem value="location-asc">Lieu (A-Z)</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </div>
-                                </div>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Titre</TableHead>
-                                            <TableHead>Lieu</TableHead>
-                                            <TableHead>Type de contrat</TableHead>
-                                            <TableHead>Mode de travail</TableHead>
-                                            <TableHead>Niveau d'expérience</TableHead>
-                                            <TableHead>Statut</TableHead>
-                                            <TableHead>Candidats</TableHead>
-                                            <TableHead className="text-right">Actions</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {jobs.map((job) => (
-                                            <TableRow key={job._id}>
-                                                <TableCell className="font-medium">{job.title}</TableCell>
-                                                <TableCell>{job.location}</TableCell>
-                                                <TableCell>{formatEnum(job.contractType)}</TableCell>
-                                                <TableCell>{formatEnum(job.workMode)}</TableCell>
-                                                <TableCell>{formatEnum(job.experienceLevel)}</TableCell>
-                                                <TableCell>
-                                                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${job.status === 'PUBLISHED'
-                                                        ? 'bg-green-100 text-green-800'
-                                                        : job.status === 'CLOSED'
-                                                            ? 'bg-red-100 text-red-800'
-                                                            : 'bg-yellow-100 text-yellow-800'
-                                                        }`}>
-                                                        {getStatusLabel(job.status)}
-                                                    </span>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="flex items-center gap-2"
-                                                        onClick={() => window.location.href = `/admin/jobs/${job._id}/candidates`}
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="contractType">Type de contrat</Label>
+                                                    <Select
+                                                        value={newJob.contractType}
+                                                        onValueChange={(value) => setNewJob({ ...newJob, contractType: value as ContractType })}
                                                     >
-                                                        <Users className="h-4 w-4" />
-                                                        {job.applicationsCount?.total || 0}
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner un type de contrat" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={ContractType.CDI}>CDI</SelectItem>
+                                                            <SelectItem value={ContractType.CDD}>CDD</SelectItem>
+                                                            <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
+                                                            <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="workMode">Mode de travail</Label>
+                                                    <Select
+                                                        value={newJob.workMode}
+                                                        onValueChange={(value) => setNewJob({ ...newJob, workMode: value as WorkMode })}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner un mode de travail" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={WorkMode.ON_SITE}>Présentiel</SelectItem>
+                                                            <SelectItem value={WorkMode.REMOTE}>À distance</SelectItem>
+                                                            <SelectItem value={WorkMode.HYBRID}>Hybride</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="experienceLevel">Niveau d'expérience</Label>
+                                                    <Select
+                                                        value={newJob.experienceLevel}
+                                                        onValueChange={(value) => setNewJob({ ...newJob, experienceLevel: value as ExperienceLevel })}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner un niveau d'expérience" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
+                                                            <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
+                                                            <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-4">
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="minSalary">Salaire minimum (€)</Label>
+                                                        <Input
+                                                            id="minSalary"
+                                                            type="number"
+                                                            min="0"
+                                                            value={newJob.minSalary || ''}
+                                                            onChange={(e) => setNewJob({ ...newJob, minSalary: e.target.value ? parseInt(e.target.value) : undefined })}
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <Label htmlFor="maxSalary">Salaire maximum (€)</Label>
+                                                        <Input
+                                                            id="maxSalary"
+                                                            type="number"
+                                                            min="0"
+                                                            value={newJob.maxSalary || ''}
+                                                            onChange={(e) => setNewJob({ ...newJob, maxSalary: e.target.value ? parseInt(e.target.value) : undefined })}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="requiredSkills">Compétences requises</Label>
+                                                    <Textarea
+                                                        id="requiredSkills"
+                                                        value={newJob.requiredSkills.join('\n')}
+                                                        onChange={(e) => setNewJob({ ...newJob, requiredSkills: e.target.value.split('\n').filter(skill => skill.trim()) })}
+                                                        placeholder="Une compétence par ligne"
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="status">Statut</Label>
+                                                    <Select
+                                                        value={newJob.status}
+                                                        onValueChange={(value) => setNewJob({ ...newJob, status: value as JobStatus })}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner un statut" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
+                                                            <SelectItem value={JobStatus.Published}>Publié</SelectItem>
+                                                            <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div className="flex justify-end gap-2">
+                                                    <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                                                        Annuler
                                                     </Button>
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    <div className="flex justify-end gap-2">
+                                                    <Button type="submit">
+                                                        Créer
+                                                    </Button>
+                                                </div>
+                                            </form>
+                                        </DialogContent>
+                                    </Dialog>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="flex flex-col gap-4 mb-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex-1">
+                                                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                                <Input
+                                                    placeholder="Rechercher une offre..."
+                                                    className="pl-8"
+                                                    value={filters.search}
+                                                    onChange={handleSearchChange}
+                                                />
+                                            </div>
+                                            <Select
+                                                value={filters.status}
+                                                onValueChange={handleStatusChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <SelectValue placeholder="Statut" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="all">Tous les statuts</SelectItem>
+                                                    <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
+                                                    <SelectItem value={JobStatus.Published}>Publié</SelectItem>
+                                                    <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <Select
+                                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                                onValueChange={handleSortByChange}
+                                            >
+                                                <SelectTrigger className="w-[180px]">
+                                                    <ArrowUpDown className="mr-2 h-4 w-4" />
+                                                    <SelectValue placeholder="Trier par" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="updatedAt-desc">Modifié le (récent)</SelectItem>
+                                                    <SelectItem value="updatedAt-asc">Modifié le (ancien)</SelectItem>
+                                                    <SelectItem value="title-desc">Titre (Z-A)</SelectItem>
+                                                    <SelectItem value="title-asc">Titre (A-Z)</SelectItem>
+                                                    <SelectItem value="location-desc">Lieu (Z-A)</SelectItem>
+                                                    <SelectItem value="location-asc">Lieu (A-Z)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Titre</TableHead>
+                                                <TableHead>Lieu</TableHead>
+                                                <TableHead>Type de contrat</TableHead>
+                                                <TableHead>Mode de travail</TableHead>
+                                                <TableHead>Niveau d'expérience</TableHead>
+                                                <TableHead>Statut</TableHead>
+                                                <TableHead>Candidats</TableHead>
+                                                <TableHead className="text-right">Actions</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {jobs.map((job) => (
+                                                <TableRow key={job._id}>
+                                                    <TableCell className="font-medium">{job.title}</TableCell>
+                                                    <TableCell>{job.location}</TableCell>
+                                                    <TableCell>{formatEnum(job.contractType)}</TableCell>
+                                                    <TableCell>{formatEnum(job.workMode)}</TableCell>
+                                                    <TableCell>{formatEnum(job.experienceLevel)}</TableCell>
+                                                    <TableCell>
+                                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${job.status === 'PUBLISHED'
+                                                            ? 'bg-green-100 text-green-800'
+                                                            : job.status === 'CLOSED'
+                                                                ? 'bg-red-100 text-red-800'
+                                                                : 'bg-yellow-100 text-yellow-800'
+                                                            }`}>
+                                                            {getStatusLabel(job.status)}
+                                                        </span>
+                                                    </TableCell>
+                                                    <TableCell>
                                                         <Button
                                                             variant="ghost"
-                                                            size="icon"
+                                                            size="sm"
+                                                            className="flex items-center gap-2"
                                                             onClick={() => window.location.href = `/admin/jobs/${job._id}/candidates`}
                                                         >
-                                                            <Eye className="h-4 w-4" />
+                                                            <Users className="h-4 w-4" />
+                                                            {job.applicationsCount?.total || 0}
                                                         </Button>
-                                                        <Dialog open={isEditOpen && selectedJob?._id === job._id} onOpenChange={(open) => {
-                                                            if (open) {
-                                                                setSelectedJob(job)
-                                                            } else {
-                                                                setSelectedJob(null)
-                                                            }
-                                                            setIsEditOpen(open)
-                                                        }}>
-                                                            <DialogTrigger asChild>
-                                                                <Button variant="ghost" size="icon">
-                                                                    <Pencil className="h-4 w-4" />
-                                                                </Button>
-                                                            </DialogTrigger>
-                                                            <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
-                                                                <DialogHeader>
-                                                                    <DialogTitle>Modifier l'offre</DialogTitle>
-                                                                    <DialogDescription>
-                                                                        Modifiez les informations de l'offre d'emploi.
-                                                                    </DialogDescription>
-                                                                </DialogHeader>
-                                                                <form onSubmit={handleEdit} className="space-y-4">
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-title">Titre</Label>
-                                                                        <Input
-                                                                            id="edit-title"
-                                                                            value={selectedJob?.title || ''}
-                                                                            onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, title: e.target.value } : null)}
-                                                                            required
-                                                                        />
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-description">Description</Label>
-                                                                        <div className="border border-border rounded-md overflow-hidden">
-                                                                            <Editor
-                                                                                height="400px"
-                                                                                language="html"
-                                                                                value={selectedJob?.description || ''}
-                                                                                onChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, description: value || '' } : null)}
-                                                                                options={{
-                                                                                    minimap: { enabled: false },
-                                                                                    fontSize: 14,
-                                                                                    lineNumbers: 'off',
-                                                                                    roundedSelection: false,
-                                                                                    scrollBeyondLastLine: false,
-                                                                                    automaticLayout: true,
-                                                                                    wordWrap: 'on',
-                                                                                    theme: 'vs-light',
-                                                                                    suggestOnTriggerCharacters: true,
-                                                                                    quickSuggestions: true,
-                                                                                    acceptSuggestionOnEnter: 'on',
-                                                                                    tabCompletion: 'on',
-                                                                                    wordBasedSuggestions: 'currentDocument',
-                                                                                    parameterHints: {
-                                                                                        enabled: true
-                                                                                    },
-                                                                                    suggest: {
-                                                                                        showKeywords: true,
-                                                                                        showSnippets: true,
-                                                                                        showClasses: true,
-                                                                                        showFunctions: true,
-                                                                                        showVariables: true,
-                                                                                        showConstants: true,
-                                                                                        showEnums: true,
-                                                                                        showEnumMembers: true,
-                                                                                        showColors: true,
-                                                                                        showFiles: true,
-                                                                                        showReferences: true,
-                                                                                        showFolders: true,
-                                                                                        showTypeParameters: true,
-                                                                                        showWords: true,
-                                                                                        showUsers: true,
-                                                                                        showIssues: true
-                                                                                    }
-                                                                                }}
-                                                                            />
-                                                                        </div>
-                                                                        <p className="text-sm text-muted-foreground">
-                                                                            Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
-                                                                        </p>
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-location">Lieu</Label>
-                                                                        <Input
-                                                                            id="edit-location"
-                                                                            value={selectedJob?.location || ''}
-                                                                            onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, location: e.target.value } : null)}
-                                                                            required
-                                                                        />
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-contractType">Type de contrat</Label>
-                                                                        <Select
-                                                                            value={selectedJob?.contractType || ContractType.CDI}
-                                                                            onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, contractType: value as ContractType } : null)}
-                                                                        >
-                                                                            <SelectTrigger>
-                                                                                <SelectValue placeholder="Sélectionner un type de contrat" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent>
-                                                                                <SelectItem value={ContractType.CDI}>CDI</SelectItem>
-                                                                                <SelectItem value={ContractType.CDD}>CDD</SelectItem>
-                                                                                <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
-                                                                                <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-workMode">Mode de travail</Label>
-                                                                        <Select
-                                                                            value={selectedJob?.workMode || WorkMode.HYBRID}
-                                                                            onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, workMode: value as WorkMode } : null)}
-                                                                        >
-                                                                            <SelectTrigger>
-                                                                                <SelectValue placeholder="Sélectionner un mode de travail" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent>
-                                                                                <SelectItem value={WorkMode.ON_SITE}>Présentiel</SelectItem>
-                                                                                <SelectItem value={WorkMode.REMOTE}>À distance</SelectItem>
-                                                                                <SelectItem value={WorkMode.HYBRID}>Hybride</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-experienceLevel">Niveau d'expérience</Label>
-                                                                        <Select
-                                                                            value={selectedJob?.experienceLevel || ExperienceLevel.JUNIOR}
-                                                                            onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, experienceLevel: value as ExperienceLevel } : null)}
-                                                                        >
-                                                                            <SelectTrigger>
-                                                                                <SelectValue placeholder="Sélectionner un niveau d'expérience" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent>
-                                                                                <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
-                                                                                <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
-                                                                                <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
-                                                                    </div>
-                                                                    <div className="grid grid-cols-2 gap-4">
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <div className="flex justify-end gap-2">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => window.location.href = `/admin/jobs/${job._id}/candidates`}
+                                                            >
+                                                                <Eye className="h-4 w-4" />
+                                                            </Button>
+                                                            <Dialog open={isEditOpen && selectedJob?._id === job._id} onOpenChange={(open) => {
+                                                                if (open) {
+                                                                    setSelectedJob(job)
+                                                                } else {
+                                                                    setSelectedJob(null)
+                                                                }
+                                                                setIsEditOpen(open)
+                                                            }}>
+                                                                <DialogTrigger asChild>
+                                                                    <Button variant="ghost" size="icon">
+                                                                        <Pencil className="h-4 w-4" />
+                                                                    </Button>
+                                                                </DialogTrigger>
+                                                                <DialogContent className="max-h-[90vh] max-w-[90vw] w-[1200px] overflow-y-auto">
+                                                                    <DialogHeader>
+                                                                        <DialogTitle>Modifier l'offre</DialogTitle>
+                                                                        <DialogDescription>
+                                                                            Modifiez les informations de l'offre d'emploi.
+                                                                        </DialogDescription>
+                                                                    </DialogHeader>
+                                                                    <form onSubmit={handleEdit} className="space-y-4">
                                                                         <div className="space-y-2">
-                                                                            <Label htmlFor="edit-minSalary">Salaire minimum (€)</Label>
+                                                                            <Label htmlFor="edit-title">Titre</Label>
                                                                             <Input
-                                                                                id="edit-minSalary"
-                                                                                type="number"
-                                                                                min="0"
-                                                                                value={selectedJob?.minSalary || ''}
-                                                                                onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, minSalary: e.target.value ? parseInt(e.target.value) : undefined } : null)}
+                                                                                id="edit-title"
+                                                                                value={selectedJob?.title || ''}
+                                                                                onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, title: e.target.value } : null)}
+                                                                                required
                                                                             />
                                                                         </div>
                                                                         <div className="space-y-2">
-                                                                            <Label htmlFor="edit-maxSalary">Salaire maximum (€)</Label>
+                                                                            <Label htmlFor="edit-description">Description</Label>
+                                                                            <div className="border border-border rounded-md overflow-hidden">
+                                                                                <Editor
+                                                                                    height="400px"
+                                                                                    language="html"
+                                                                                    value={selectedJob?.description || ''}
+                                                                                    onChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, description: value || '' } : null)}
+                                                                                    options={{
+                                                                                        minimap: { enabled: false },
+                                                                                        fontSize: 14,
+                                                                                        lineNumbers: 'off',
+                                                                                        roundedSelection: false,
+                                                                                        scrollBeyondLastLine: false,
+                                                                                        automaticLayout: true,
+                                                                                        wordWrap: 'on',
+                                                                                        theme: 'vs-light',
+                                                                                        suggestOnTriggerCharacters: true,
+                                                                                        quickSuggestions: true,
+                                                                                        acceptSuggestionOnEnter: 'on',
+                                                                                        tabCompletion: 'on',
+                                                                                        wordBasedSuggestions: 'currentDocument',
+                                                                                        parameterHints: {
+                                                                                            enabled: true
+                                                                                        },
+                                                                                        suggest: {
+                                                                                            showKeywords: true,
+                                                                                            showSnippets: true,
+                                                                                            showClasses: true,
+                                                                                            showFunctions: true,
+                                                                                            showVariables: true,
+                                                                                            showConstants: true,
+                                                                                            showEnums: true,
+                                                                                            showEnumMembers: true,
+                                                                                            showColors: true,
+                                                                                            showFiles: true,
+                                                                                            showReferences: true,
+                                                                                            showFolders: true,
+                                                                                            showTypeParameters: true,
+                                                                                            showWords: true,
+                                                                                            showUsers: true,
+                                                                                            showIssues: true
+                                                                                        }
+                                                                                    }}
+                                                                                />
+                                                                            </div>
+                                                                            <p className="text-sm text-muted-foreground">
+                                                                                Éditeur HTML avec autocomplétion et coloration syntaxique. Utilisez Ctrl+Space pour l'autocomplétion.
+                                                                            </p>
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-location">Lieu</Label>
                                                                             <Input
-                                                                                id="edit-maxSalary"
-                                                                                type="number"
-                                                                                min="0"
-                                                                                value={selectedJob?.maxSalary || ''}
-                                                                                onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, maxSalary: e.target.value ? parseInt(e.target.value) : undefined } : null)}
+                                                                                id="edit-location"
+                                                                                value={selectedJob?.location || ''}
+                                                                                onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, location: e.target.value } : null)}
+                                                                                required
                                                                             />
                                                                         </div>
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-requiredSkills">Compétences requises</Label>
-                                                                        <Textarea
-                                                                            id="edit-requiredSkills"
-                                                                            value={selectedJob?.requiredSkills.join('\n') || ''}
-                                                                            onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, requiredSkills: e.target.value.split('\n').filter(skill => skill.trim()) } : null)}
-                                                                            placeholder="Une compétence par ligne"
-                                                                            required
-                                                                        />
-                                                                    </div>
-                                                                    <div className="space-y-2">
-                                                                        <Label htmlFor="edit-status">Statut</Label>
-                                                                        <Select
-                                                                            value={selectedJob?.status || JobStatus.Draft}
-                                                                            onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, status: value as JobStatus } : null)}
-                                                                        >
-                                                                            <SelectTrigger>
-                                                                                <SelectValue placeholder="Sélectionner un statut" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent>
-                                                                                <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
-                                                                                <SelectItem value={JobStatus.Published}>Publié</SelectItem>
-                                                                                <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
-                                                                    </div>
-                                                                    <div className="flex justify-end gap-2">
-                                                                        <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-contractType">Type de contrat</Label>
+                                                                            <Select
+                                                                                value={selectedJob?.contractType || ContractType.CDI}
+                                                                                onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, contractType: value as ContractType } : null)}
+                                                                            >
+                                                                                <SelectTrigger>
+                                                                                    <SelectValue placeholder="Sélectionner un type de contrat" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value={ContractType.CDI}>CDI</SelectItem>
+                                                                                    <SelectItem value={ContractType.CDD}>CDD</SelectItem>
+                                                                                    <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
+                                                                                    <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-workMode">Mode de travail</Label>
+                                                                            <Select
+                                                                                value={selectedJob?.workMode || WorkMode.HYBRID}
+                                                                                onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, workMode: value as WorkMode } : null)}
+                                                                            >
+                                                                                <SelectTrigger>
+                                                                                    <SelectValue placeholder="Sélectionner un mode de travail" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value={WorkMode.ON_SITE}>Présentiel</SelectItem>
+                                                                                    <SelectItem value={WorkMode.REMOTE}>À distance</SelectItem>
+                                                                                    <SelectItem value={WorkMode.HYBRID}>Hybride</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-experienceLevel">Niveau d'expérience</Label>
+                                                                            <Select
+                                                                                value={selectedJob?.experienceLevel || ExperienceLevel.JUNIOR}
+                                                                                onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, experienceLevel: value as ExperienceLevel } : null)}
+                                                                            >
+                                                                                <SelectTrigger>
+                                                                                    <SelectValue placeholder="Sélectionner un niveau d'expérience" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value={ExperienceLevel.JUNIOR}>Junior</SelectItem>
+                                                                                    <SelectItem value={ExperienceLevel.CONFIRMED}>Confirmé</SelectItem>
+                                                                                    <SelectItem value={ExperienceLevel.SENIOR}>Senior</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                        <div className="grid grid-cols-2 gap-4">
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-minSalary">Salaire minimum (€)</Label>
+                                                                                <Input
+                                                                                    id="edit-minSalary"
+                                                                                    type="number"
+                                                                                    min="0"
+                                                                                    value={selectedJob?.minSalary || ''}
+                                                                                    onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, minSalary: e.target.value ? parseInt(e.target.value) : undefined } : null)}
+                                                                                />
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <Label htmlFor="edit-maxSalary">Salaire maximum (€)</Label>
+                                                                                <Input
+                                                                                    id="edit-maxSalary"
+                                                                                    type="number"
+                                                                                    min="0"
+                                                                                    value={selectedJob?.maxSalary || ''}
+                                                                                    onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, maxSalary: e.target.value ? parseInt(e.target.value) : undefined } : null)}
+                                                                                />
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-requiredSkills">Compétences requises</Label>
+                                                                            <Textarea
+                                                                                id="edit-requiredSkills"
+                                                                                value={selectedJob?.requiredSkills.join('\n') || ''}
+                                                                                onChange={(e) => setSelectedJob(selectedJob ? { ...selectedJob, requiredSkills: e.target.value.split('\n').filter(skill => skill.trim()) } : null)}
+                                                                                placeholder="Une compétence par ligne"
+                                                                                required
+                                                                            />
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-status">Statut</Label>
+                                                                            <Select
+                                                                                value={selectedJob?.status || JobStatus.Draft}
+                                                                                onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, status: value as JobStatus } : null)}
+                                                                            >
+                                                                                <SelectTrigger>
+                                                                                    <SelectValue placeholder="Sélectionner un statut" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
+                                                                                    <SelectItem value={JobStatus.Published}>Publié</SelectItem>
+                                                                                    <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                        <div className="flex justify-end gap-2">
+                                                                            <Button type="button" variant="outline" onClick={() => setIsEditOpen(false)}>
+                                                                                Annuler
+                                                                            </Button>
+                                                                            <Button type="submit">
+                                                                                Enregistrer
+                                                                            </Button>
+                                                                        </div>
+                                                                    </form>
+                                                                </DialogContent>
+                                                            </Dialog>
+                                                            <Dialog open={isDeleteOpen && selectedJob?._id === job._id} onOpenChange={(open: boolean) => {
+                                                                if (open) {
+                                                                    setSelectedJob(job)
+                                                                } else {
+                                                                    setSelectedJob(null)
+                                                                }
+                                                                setIsDeleteOpen(open)
+                                                            }}>
+                                                                <DialogTrigger asChild>
+                                                                    <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
+                                                                        <Trash2 className="h-4 w-4" />
+                                                                    </Button>
+                                                                </DialogTrigger>
+                                                                <DialogContent>
+                                                                    <DialogHeader>
+                                                                        <DialogTitle>Supprimer l'offre</DialogTitle>
+                                                                        <DialogDescription>
+                                                                            Êtes-vous sûr de vouloir supprimer cette offre ? Cette action est irréversible.
+                                                                        </DialogDescription>
+                                                                    </DialogHeader>
+                                                                    <DialogFooter>
+                                                                        <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
                                                                             Annuler
                                                                         </Button>
-                                                                        <Button type="submit">
-                                                                            Enregistrer
+                                                                        <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+                                                                            Supprimer
                                                                         </Button>
-                                                                    </div>
-                                                                </form>
-                                                            </DialogContent>
-                                                        </Dialog>
-                                                        <Dialog open={isDeleteOpen && selectedJob?._id === job._id} onOpenChange={(open: boolean) => {
-                                                            if (open) {
-                                                                setSelectedJob(job)
-                                                            } else {
-                                                                setSelectedJob(null)
-                                                            }
-                                                            setIsDeleteOpen(open)
-                                                        }}>
-                                                            <DialogTrigger asChild>
-                                                                <Button variant="ghost" size="icon" className="text-red-600 hover:text-red-700">
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                </Button>
-                                                            </DialogTrigger>
-                                                            <DialogContent>
-                                                                <DialogHeader>
-                                                                    <DialogTitle>Supprimer l'offre</DialogTitle>
-                                                                    <DialogDescription>
-                                                                        Êtes-vous sûr de vouloir supprimer cette offre ? Cette action est irréversible.
-                                                                    </DialogDescription>
-                                                                </DialogHeader>
-                                                                <DialogFooter>
-                                                                    <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
-                                                                        Annuler
-                                                                    </Button>
-                                                                    <Button onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
-                                                                        Supprimer
-                                                                    </Button>
-                                                                </DialogFooter>
-                                                            </DialogContent>
-                                                        </Dialog>
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                <Pagination
-                                    pagination={pagination}
-                                    onPageChange={handlePageChange}
-                                    onItemsPerPageChange={handleItemsPerPageChange}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
-                </SidebarInset>
-            </AuthGuard>
-        </SidebarProvider >
+                                                                    </DialogFooter>
+                                                                </DialogContent>
+                                                            </Dialog>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                    <Pagination
+                                        pagination={pagination}
+                                        onPageChange={handlePageChange}
+                                        onItemsPerPageChange={handleItemsPerPageChange}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
+                    </SidebarInset>
+                </AuthGuard>
+            </SidebarProvider>
+        </div>
     )
 }
