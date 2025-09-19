@@ -92,94 +92,95 @@ export default function Page() {
     const level = userData?.level;
     const xpForNextLevel = userData?.xpForNextLevel;
     return (
-        <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <SidebarInset>
-                <AppHeader currentPage="Levelling" />
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={false}>
+                <AppSidebar />
+                <SidebarInset className="flex flex-col h-screen">
+                    <AppHeader currentPage="Levelling" />
+                    <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
 
-                    <div className="grid grid-cols-1 gap-4">
-                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2 w-full">
-                            <Star className="h-10 w-10 text-yellow-500" />
-                            <div className="flex-1">
-                                <p className="text-lg font-bold">Niveau {level}</p>
-                                <div className="w-full bg-muted rounded-full h-2.5 mt-2">
-                                    <div
-                                        className="bg-primary h-2.5 rounded-full"
-                                        style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
-                                    ></div>
+                        <div className="grid grid-cols-1 gap-4">
+                            <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2 w-full">
+                                <Star className="h-10 w-10 text-yellow-500" />
+                                <div className="flex-1">
+                                    <p className="text-lg font-bold">Niveau {level}</p>
+                                    <div className="w-full bg-muted rounded-full h-2.5 mt-2">
+                                        <div
+                                            className="bg-primary h-2.5 rounded-full"
+                                            style={{ width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100}%` }}
+                                        ></div>
+                                    </div>
+                                    <p className="text-sm mt-1">Progrès vers le niveau suivant : {totalXP}/{xpForNextLevel ? totalXP + xpForNextLevel : 'N/A'} XP</p>
                                 </div>
-                                <p className="text-sm mt-1">Progrès vers le niveau suivant : {totalXP}/{xpForNextLevel ? totalXP + xpForNextLevel : 'N/A'} XP</p>
                             </div>
                         </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
-                            <CheckCircle className="h-10 w-10 text-green-500" />
-                            <div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
+                                <CheckCircle className="h-10 w-10 text-green-500" />
+                                <div>
+                                    <h3 className="text-sm font-medium">Quêtes complétées</h3>
+                                    <p className="text-lg font-bold">{completedQuestsCount}</p>
+                                </div>
+
+                            </div>
+                            <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
+                                <Award className="h-10 w-10 text-blue-500" />
+                                <div>
+                                    <h3 className="text-sm font-medium">Badges</h3>
+                                    <p className="text-lg font-bold">{badgesCount}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
                                 <h3 className="text-sm font-medium">Quêtes complétées</h3>
-                                <p className="text-lg font-bold">{completedQuestsCount}</p>
+                                <ul className="list-disc pl-5">
+                                    {userData?.completedQuests.map((completedQuest, index) => (
+                                        <li key={index} className="text-sm">
+                                            {completedQuest.quest.name} - le {new Date(completedQuest.completionDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
-
-                        </div>
-                        <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
-                            <Award className="h-10 w-10 text-blue-500" />
-                            <div>
-                                <h3 className="text-sm font-medium">Badges</h3>
-                                <p className="text-lg font-bold">{badgesCount}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
-                            <h3 className="text-sm font-medium">Quêtes complétées</h3>
-                            <ul className="list-disc pl-5">
-                                {userData?.completedQuests.map((completedQuest, index) => (
-                                    <li key={index} className="text-sm">
-                                        {completedQuest.quest.name} - le {new Date(completedQuest.completionDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
-                            <h3 className="text-sm font-medium">Badges obtenus</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {userData?.badges.map((badge, index) => (
-                                    <div key={index} className="flex items-center gap-2 p-2 bg-muted rounded-lg">
-                                        <Image
-                                            src={badge.badge.imageUrl || "/badge.png"}
-                                            alt={badge.badge.name}
-                                            width={64}
-                                            height={64}
-                                            className="rounded-md object-cover"
-                                            unoptimized={!!badge.badge.imageUrl}
-                                        />
-                                        <div className="flex-1">
-                                            <p className="text-sm font-bold">{badge.badge.name}</p>
-                                            <p className="text-xs">Obtenu le {new Date(badge.awardedDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                            <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
+                                <h3 className="text-sm font-medium">Badges obtenus</h3>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {userData?.badges.map((badge, index) => (
+                                        <div key={index} className="flex items-center gap-2 p-2 bg-muted rounded-lg">
+                                            <Image
+                                                src={badge.badge.imageUrl || "/badge.png"}
+                                                alt={badge.badge.name}
+                                                width={64}
+                                                height={64}
+                                                className="rounded-md object-cover"
+                                                unoptimized={!!badge.badge.imageUrl}
+                                            />
+                                            <div className="flex-1">
+                                                <p className="text-sm font-bold">{badge.badge.name}</p>
+                                                <p className="text-xs">Obtenu le {new Date(badge.awardedDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit' })}</p>
+                                            </div>
                                         </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
+                            <h3 className="text-sm font-medium">Quêtes disponibles</h3>
+                            <div className="space-y-2">
+                                {availableQuests.map((quest, index) => (
+                                    <div key={index} className="p-4 bg-muted rounded-lg shadow">
+                                        <h4 className="text-md font-semibold">{quest.name}</h4>
+                                        <p className="text-sm">{quest.description}</p>
+                                        <p className="text-sm font-bold">XP: {quest.xpReward}</p>
                                     </div>
                                 ))}
                             </div>
                         </div>
-                    </div>
-
-                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
-                        <h3 className="text-sm font-medium">Quêtes disponibles</h3>
-                        <div className="space-y-2">
-                            {availableQuests.map((quest, index) => (
-                                <div key={index} className="p-4 bg-muted rounded-lg shadow">
-                                    <h4 className="text-md font-semibold">{quest.name}</h4>
-                                    <p className="text-sm">{quest.description}</p>
-                                    <p className="text-sm font-bold">XP: {quest.xpReward}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-            </SidebarInset>
-        </SidebarProvider>
+                    </div>x
+                </SidebarInset>
+            </SidebarProvider>
+        </div >
     );
 }

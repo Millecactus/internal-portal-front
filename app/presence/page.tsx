@@ -8,16 +8,18 @@ import {
 import Presence from "@/components/presence" // Corrected import to default import
 export default function Page() {
   return (
-    <SidebarProvider defaultOpen={false}>
-      <AppSidebar />
-      <SidebarInset>
-        <AppHeader currentPage="Presence" />
-        <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-          <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
-            <Presence></Presence>
+    <div className="h-screen flex overflow-hidden">
+      <SidebarProvider defaultOpen={false}>
+        <AppSidebar />
+        <SidebarInset className="flex flex-col h-screen">
+          <AppHeader currentPage="Presence" />
+          <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+            <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
+              <Presence></Presence>
+            </div>
           </div>
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
   )
 }

@@ -177,201 +177,203 @@ export default function Page() {
   const xpForNextLevel = userData?.xpForNextLevel;
   return (
     <AuthGuard requireAuth={true}>
-      <SidebarProvider defaultOpen={false}>
-        <AppSidebar />
-        <SidebarInset>
-          <AppHeader currentPage="Dashboard" />
-          <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-            {profileData && (
-              <div className="p-4 bg-card rounded-lg shadow mb-4 flex items-center gap-4">
-                <ProfilePhoto
-                  width={64}
-                  height={64}
-                  className="w-16 h-16 rounded-full flex-shrink-0"
-                  alt={`Photo de profil de ${profileData.firstname} ${profileData.lastname}`}
-                />
-                <div>
-                  <h3 className="text-lg font-medium">Bienvenue !</h3>
-                  <p className="text-sm font-bold">
-                    <span className="text-lg">
-                      {profileData.firstname} {profileData.lastname}
-                    </span>
-                  </p>
-                  <p className="text-sm font-bold">
-                    <span className="text-lg">{profileData.email}</span>
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Section Liens utiles */}
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold mb-4 text-foreground">Liens utiles</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <a
-                  href="https://outlook.office.com/mail/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
-                >
-                  <Mail className="h-8 w-8 text-blue-500 group-hover:text-blue-600" />
+      <div className="h-screen flex overflow-hidden">
+        <SidebarProvider defaultOpen={false}>
+          <AppSidebar />
+          <SidebarInset className="flex flex-col h-screen">
+            <AppHeader currentPage="Dashboard" />
+            <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+              {profileData && (
+                <div className="p-4 bg-card rounded-lg shadow mb-4 flex items-center gap-4">
+                  <ProfilePhoto
+                    width={64}
+                    height={64}
+                    className="w-16 h-16 rounded-full flex-shrink-0"
+                    alt={`Photo de profil de ${profileData.firstname} ${profileData.lastname}`}
+                  />
                   <div>
-                    <h3 className="text-sm font-medium">Mail</h3>
-                    <p className="text-xs text-muted-foreground">Accéder à Outlook</p>
+                    <h3 className="text-lg font-medium">Bienvenue !</h3>
+                    <p className="text-sm font-bold">
+                      <span className="text-lg">
+                        {profileData.firstname} {profileData.lastname}
+                      </span>
+                    </p>
+                    <p className="text-sm font-bold">
+                      <span className="text-lg">{profileData.email}</span>
+                    </p>
                   </div>
-                </a>
-
-                <a
-                  href="https://deskrh.fr"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
-                >
-                  <DollarSign className="h-8 w-8 text-green-500 group-hover:text-green-600" />
-                  <div>
-                    <h3 className="text-sm font-medium">DeskRH</h3>
-                    <p className="text-xs text-muted-foreground">Salaires</p>
-                  </div>
-                </a>
-
-                <a
-                  href="https://www.boondmanager.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
-                >
-                  <Calendar className="h-8 w-8 text-purple-500 group-hover:text-purple-600" />
-                  <div>
-                    <h3 className="text-sm font-medium">Boond</h3>
-                    <p className="text-xs text-muted-foreground">CRA et congés</p>
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
-                <Star className="h-10 w-10 text-yellow-500" />
-                <div className="flex-1">
-                  <p className="text-lg font-bold">Niveau {level}</p>
-                  <div className="w-full bg-muted rounded-full h-2.5 mt-2">
-                    <div
-                      className="bg-primary h-2.5 rounded-full"
-                      style={{
-                        width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100
-                          }%`,
-                      }}
-                    ></div>
-                  </div>
-                  <p className="text-sm mt-1">
-                    Progrès vers le niveau suivant : {totalXP}/
-                    {xpForNextLevel ? totalXP + xpForNextLevel : "N/A"} XP
-                  </p>
                 </div>
-              </div>
-              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
-                <CheckCircle className="h-10 w-10 text-green-500" />
-                <div>
-                  <h3 className="text-sm font-medium">Quêtes complétées</h3>
-                  <p className="text-lg font-bold">{completedQuestsCount}</p>
-                </div>
-              </div>
-              <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
-                <Award className="h-10 w-10 text-blue-500" />
-                <div>
-                  <h3 className="text-sm font-medium">Badges</h3>
-                  <p className="text-lg font-bold">{badgesCount}</p>
-                </div>
-              </div>
-              <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
-                <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
-                <ul className="list-disc pl-5">
-                  {peopleAtOfficeToday.length > 0 ? (
-                    peopleAtOfficeToday.map((person, index) => (
-                      <li key={index} className="text-sm font-bold">
-                        {person}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="text-sm font-bold">Personne 😱</li>
-                  )}
-                </ul>
-                <div className="mt-2 flex justify-start">
+              )}
+
+              {/* Section Liens utiles */}
+              <div className="mb-6">
+                <h2 className="text-xl font-semibold mb-4 text-foreground">Liens utiles</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <a
-                    href="/presence"
-                    className="rounded bg-primary px-4 py-2 text-white hover:bg-secondary flex items-center gap-2"
+                    href="https://outlook.office.com/mail/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
                   >
-                    <CircleParking />
-                    Planning de présence
+                    <Mail className="h-8 w-8 text-blue-500 group-hover:text-blue-600" />
+                    <div>
+                      <h3 className="text-sm font-medium">Mail</h3>
+                      <p className="text-xs text-muted-foreground">Accéder à Outlook</p>
+                    </div>
+                  </a>
+
+                  <a
+                    href="https://deskrh.fr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
+                  >
+                    <DollarSign className="h-8 w-8 text-green-500 group-hover:text-green-600" />
+                    <div>
+                      <h3 className="text-sm font-medium">DeskRH</h3>
+                      <p className="text-xs text-muted-foreground">Salaires</p>
+                    </div>
+                  </a>
+
+                  <a
+                    href="https://www.boondmanager.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-4 bg-card rounded-lg shadow hover:shadow-lg transition-shadow flex items-center gap-3 group"
+                  >
+                    <Calendar className="h-8 w-8 text-purple-500 group-hover:text-purple-600" />
+                    <div>
+                      <h3 className="text-sm font-medium">Boond</h3>
+                      <p className="text-xs text-muted-foreground">CRA et congés</p>
+                    </div>
                   </a>
                 </div>
               </div>
-              <div className="p-4 bg-card rounded-lg shadow flex justify-center items-center">
-                <div className="flex flex-col items-center">
-                  <h3 className="text-sm font-medium mb-2">
-                    Rejoindre notre serveur Discord
-                  </h3>
-                  <iframe
-                    src="https://discord.com/widget?id=785522078152392705&theme=dark"
-                    width="350"
-                    height="500"
-                    frameBorder="0"
-                    sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
-                  ></iframe>
-                </div>
-              </div>
-              <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
-                <h3 className="text-sm font-medium">Prochains évènements</h3>
-                <div className="space-y-2">
-                  {events.map((event) => (
-                    <Link
-                      href={`/events/${event._id}`}
-                      key={event._id}
-                      className="block hover:bg-accent transition-colors"
-                    >
-                      <div className="p-2 bg-muted rounded-lg flex items-center gap-4">
-                        <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-card">
-                          <EventImage
-                            imageFileId={event.imageFileId}
-                            imageUrl={event.imageUrl}
-                            eventName={event.name}
-                            width={64}
-                            height={64}
-                            className="object-contain"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-md font-bold truncate">{event.name}</h4>
-                          <p className="text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('fr-FR', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}</p>
-                          {event.location && (
-                            <p className="text-sm text-muted-foreground truncate">{event.location}</p>
-                          )}
-                          {event.maxParticipants && (
-                            <p className="text-sm text-muted-foreground">
-                              {event.registeredUsers.length} / {event.maxParticipants} participants
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                  {events.length === 0 && (
-                    <div className="p-2 bg-muted rounded-lg">
-                      <p className="text-sm text-muted-foreground">Aucun événement à venir</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
+                  <Star className="h-10 w-10 text-yellow-500" />
+                  <div className="flex-1">
+                    <p className="text-lg font-bold">Niveau {level}</p>
+                    <div className="w-full bg-muted rounded-full h-2.5 mt-2">
+                      <div
+                        className="bg-primary h-2.5 rounded-full"
+                        style={{
+                          width: `${(totalXP / (totalXP + (xpForNextLevel || 0))) * 100
+                            }%`,
+                        }}
+                      ></div>
                     </div>
-                  )}
+                    <p className="text-sm mt-1">
+                      Progrès vers le niveau suivant : {totalXP}/
+                      {xpForNextLevel ? totalXP + xpForNextLevel : "N/A"} XP
+                    </p>
+                  </div>
+                </div>
+                <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
+                  <CheckCircle className="h-10 w-10 text-green-500" />
+                  <div>
+                    <h3 className="text-sm font-medium">Quêtes complétées</h3>
+                    <p className="text-lg font-bold">{completedQuestsCount}</p>
+                  </div>
+                </div>
+                <div className="p-4 bg-card rounded-lg shadow flex items-center gap-2">
+                  <Award className="h-10 w-10 text-blue-500" />
+                  <div>
+                    <h3 className="text-sm font-medium">Badges</h3>
+                    <p className="text-lg font-bold">{badgesCount}</p>
+                  </div>
+                </div>
+                <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
+                  <h3 className="text-sm font-medium">Au bureau aujourd&apos;hui</h3>
+                  <ul className="list-disc pl-5">
+                    {peopleAtOfficeToday.length > 0 ? (
+                      peopleAtOfficeToday.map((person, index) => (
+                        <li key={index} className="text-sm font-bold">
+                          {person}
+                        </li>
+                      ))
+                    ) : (
+                      <li className="text-sm font-bold">Personne 😱</li>
+                    )}
+                  </ul>
+                  <div className="mt-2 flex justify-start">
+                    <a
+                      href="/presence"
+                      className="rounded bg-primary px-4 py-2 text-white hover:bg-secondary flex items-center gap-2"
+                    >
+                      <CircleParking />
+                      Planning de présence
+                    </a>
+                  </div>
+                </div>
+                <div className="p-4 bg-card rounded-lg shadow flex justify-center items-center">
+                  <div className="flex flex-col items-center">
+                    <h3 className="text-sm font-medium mb-2">
+                      Rejoindre notre serveur Discord
+                    </h3>
+                    <iframe
+                      src="https://discord.com/widget?id=785522078152392705&theme=dark"
+                      width="350"
+                      height="500"
+                      frameBorder="0"
+                      sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"
+                    ></iframe>
+                  </div>
+                </div>
+                <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-2">
+                  <h3 className="text-sm font-medium">Prochains évènements</h3>
+                  <div className="space-y-2">
+                    {events.map((event) => (
+                      <Link
+                        href={`/events/${event._id}`}
+                        key={event._id}
+                        className="block hover:bg-accent transition-colors"
+                      >
+                        <div className="p-2 bg-muted rounded-lg flex items-center gap-4">
+                          <div className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-card">
+                            <EventImage
+                              imageFileId={event.imageFileId}
+                              imageUrl={event.imageUrl}
+                              eventName={event.name}
+                              width={64}
+                              height={64}
+                              className="object-contain"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-md font-bold truncate">{event.name}</h4>
+                            <p className="text-sm text-muted-foreground">{new Date(event.date).toLocaleDateString('fr-FR', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}</p>
+                            {event.location && (
+                              <p className="text-sm text-muted-foreground truncate">{event.location}</p>
+                            )}
+                            {event.maxParticipants && (
+                              <p className="text-sm text-muted-foreground">
+                                {event.registeredUsers.length} / {event.maxParticipants} participants
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                    {events.length === 0 && (
+                      <div className="p-2 bg-muted rounded-lg">
+                        <p className="text-sm text-muted-foreground">Aucun événement à venir</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
       <DebugTokens />
     </AuthGuard>
   );

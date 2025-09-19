@@ -188,169 +188,172 @@ export default function CooptationPage() {
     }
 
     return (
-        <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <SidebarInset>
-                <AppHeader currentPage="Cooptation" />
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
-                        <div className="flex justify-between items-center">
-                            <h1 className="text-2xl font-bold">Cooptations</h1>
-                            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                <DialogTrigger asChild>
-                                    <Button onClick={() => resetForm()}>
-                                        <Plus className="mr-2 h-4 w-4" />
-                                        Ajouter une cooptation
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>
-                                            {editingCooptation ? 'Modifier une cooptation' : 'Ajouter une cooptation'}
-                                        </DialogTitle>
-                                    </DialogHeader>
-                                    <form onSubmit={handleSubmit} className="space-y-4">
-                                        <div className="grid grid-cols-2 gap-4">
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={false}>
+                <AppSidebar />
+                <SidebarInset className="flex flex-col h-screen">
+                    <AppHeader currentPage="Cooptation" />
+                    <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
+                            <div className="flex justify-between items-center">
+                                <h1 className="text-2xl font-bold">Cooptations</h1>
+                                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                    <DialogTrigger asChild>
+                                        <Button onClick={() => resetForm()}>
+                                            <Plus className="mr-2 h-4 w-4" />
+                                            Ajouter une cooptation
+                                        </Button>
+                                    </DialogTrigger>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>
+                                                {editingCooptation ? 'Modifier une cooptation' : 'Ajouter une cooptation'}
+                                            </DialogTitle>
+                                        </DialogHeader>
+                                        <form onSubmit={handleSubmit} className="space-y-4">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="firstname">Prénom</Label>
+                                                    <Input
+                                                        id="firstname"
+                                                        value={formData.firstname}
+                                                        onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="lastname">Nom</Label>
+                                                    <Input
+                                                        id="lastname"
+                                                        value={formData.lastname}
+                                                        onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="firstname">Prénom</Label>
+                                                <Label htmlFor="email">Email</Label>
                                                 <Input
-                                                    id="firstname"
-                                                    value={formData.firstname}
-                                                    onChange={(e) => setFormData({ ...formData, firstname: e.target.value })}
+                                                    id="email"
+                                                    type="email"
+                                                    value={formData.email}
+                                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                                     required
                                                 />
                                             </div>
                                             <div className="space-y-2">
-                                                <Label htmlFor="lastname">Nom</Label>
+                                                <Label htmlFor="phone">Téléphone</Label>
                                                 <Input
-                                                    id="lastname"
-                                                    value={formData.lastname}
-                                                    onChange={(e) => setFormData({ ...formData, lastname: e.target.value })}
+                                                    id="phone"
+                                                    value={formData.phone}
+                                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                                     required
                                                 />
                                             </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="email">Email</Label>
-                                            <Input
-                                                id="email"
-                                                type="email"
-                                                value={formData.email}
-                                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="phone">Téléphone</Label>
-                                            <Input
-                                                id="phone"
-                                                value={formData.phone}
-                                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="linkedinUrl">URL LinkedIn</Label>
-                                            <Input
-                                                id="linkedinUrl"
-                                                value={formData.linkedinUrl}
-                                                onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
-                                                required
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="note">Note</Label>
-                                            <Textarea
-                                                id="note"
-                                                value={formData.note}
-                                                onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                                                className="min-h-[100px]"
-                                            />
-                                        </div>
-                                        <div className="flex justify-end space-x-2">
-                                            <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                                                Annuler
-                                            </Button>
-                                            <Button type="submit">
-                                                {editingCooptation ? 'Modifier' : 'Ajouter'}
-                                            </Button>
-                                        </div>
-                                    </form>
-                                </DialogContent>
-                            </Dialog>
-                        </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="linkedinUrl">URL LinkedIn</Label>
+                                                <Input
+                                                    id="linkedinUrl"
+                                                    value={formData.linkedinUrl}
+                                                    onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="note">Note</Label>
+                                                <Textarea
+                                                    id="note"
+                                                    value={formData.note}
+                                                    onChange={(e) => setFormData({ ...formData, note: e.target.value })}
+                                                    className="min-h-[100px]"
+                                                />
+                                            </div>
+                                            <div className="flex justify-end space-x-2">
+                                                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                                                    Annuler
+                                                </Button>
+                                                <Button type="submit">
+                                                    {editingCooptation ? 'Modifier' : 'Ajouter'}
+                                                </Button>
+                                            </div>
+                                        </form>
+                                    </DialogContent>
+                                </Dialog>
+                            </div>
 
-                        <div className="rounded-md border">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Statut</TableHead>
-                                        <TableHead>Nom</TableHead>
-                                        <TableHead>Email</TableHead>
-                                        <TableHead>Téléphone</TableHead>
-                                        <TableHead>LinkedIn</TableHead>
-                                        <TableHead>Note</TableHead>
-                                        <TableHead className="w-[100px]">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {cooptations.length === 0 ? (
+                            <div className="rounded-md border">
+                                <Table>
+                                    <TableHeader>
                                         <TableRow>
-                                            <TableCell colSpan={7} className="text-center py-4 text-gray-500">
-                                                Aucune cooptation pour le moment. À toi de te lancer !
-                                            </TableCell>
+                                            <TableHead>Statut</TableHead>
+                                            <TableHead>Nom</TableHead>
+                                            <TableHead>Email</TableHead>
+                                            <TableHead>Téléphone</TableHead>
+                                            <TableHead>LinkedIn</TableHead>
+                                            <TableHead>Note</TableHead>
+                                            <TableHead className="w-[100px]">Actions</TableHead>
                                         </TableRow>
-                                    ) : (
-                                        cooptations.map((cooptation) => (
-                                            <TableRow key={cooptation._id}>
-                                                <TableCell>
-                                                    <div className="flex items-center gap-2">
-                                                        {React.createElement(statusLabels[cooptation.status].icon, {
-                                                            className: statusLabels[cooptation.status].color,
-                                                            size: 16
-                                                        })}
-                                                        <span>{statusLabels[cooptation.status].label}</span>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>{cooptation.firstname} {cooptation.lastname}</TableCell>
-                                                <TableCell>{cooptation.email}</TableCell>
-                                                <TableCell>{cooptation.phone}</TableCell>
-                                                <TableCell>
-                                                    <a href={cooptation.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
-                                                        LinkedIn
-                                                    </a>
-                                                </TableCell>
-                                                <TableCell>{cooptation.note}</TableCell>
-                                                <TableCell>
-                                                    <div className="flex gap-2">
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={() => handleEdit(cooptation)}
-                                                        >
-                                                            <Pencil className="h-4 w-4" />
-                                                        </Button>
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            onClick={() => {
-                                                                setCooptationToDelete(cooptation)
-                                                                setIsDeleteDialogOpen(true)
-                                                            }}
-                                                        >
-                                                            <Trash2 className="h-4 w-4 text-red-500" />
-                                                        </Button>
-                                                    </div>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {cooptations.length === 0 ? (
+                                            <TableRow>
+                                                <TableCell colSpan={7} className="text-center py-4 text-gray-500">
+                                                    Aucune cooptation pour le moment. À toi de te lancer !
                                                 </TableCell>
                                             </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
+                                        ) : (
+                                            cooptations.map((cooptation) => (
+                                                <TableRow key={cooptation._id}>
+                                                    <TableCell>
+                                                        <div className="flex items-center gap-2">
+                                                            {React.createElement(statusLabels[cooptation.status].icon, {
+                                                                className: statusLabels[cooptation.status].color,
+                                                                size: 16
+                                                            })}
+                                                            <span>{statusLabels[cooptation.status].label}</span>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell>{cooptation.firstname} {cooptation.lastname}</TableCell>
+                                                    <TableCell>{cooptation.email}</TableCell>
+                                                    <TableCell>{cooptation.phone}</TableCell>
+                                                    <TableCell>
+                                                        <a href={cooptation.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-blue-500 hover:underline">
+                                                            LinkedIn
+                                                        </a>
+                                                    </TableCell>
+                                                    <TableCell>{cooptation.note}</TableCell>
+                                                    <TableCell>
+                                                        <div className="flex gap-2">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => handleEdit(cooptation)}
+                                                            >
+                                                                <Pencil className="h-4 w-4" />
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                onClick={() => {
+                                                                    setCooptationToDelete(cooptation)
+                                                                    setIsDeleteDialogOpen(true)
+                                                                }}
+                                                            >
+                                                                <Trash2 className="h-4 w-4 text-red-500" />
+                                                            </Button>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </SidebarInset>
+                </SidebarInset>
+            </SidebarProvider>
+
             <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
@@ -387,6 +390,7 @@ export default function CooptationPage() {
                     </div>
                 </DialogContent>
             </Dialog>
-        </SidebarProvider>
+
+        </div>
     )
 } 

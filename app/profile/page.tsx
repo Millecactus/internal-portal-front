@@ -289,232 +289,236 @@ export default function ProfilePage() {
 
     if (!user) {
         return (
-            <SidebarProvider defaultOpen={false}>
-                <AppSidebar />
-                <SidebarInset>
-                    <AppHeader currentPage="Mon Profil" />
-                    <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                        <div className="flex items-center justify-center h-64">
-                            <div className="text-center">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
-                                <p className="mt-2 text-gray-600">Chargement...</p>
+            <div className="h-screen flex overflow-hidden">
+                <SidebarProvider defaultOpen={false}>
+                    <AppSidebar />
+                    <SidebarInset className="flex flex-col h-screen">
+                        <AppHeader currentPage="Mon Profil" />
+                        <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                            <div className="flex items-center justify-center h-64">
+                                <div className="text-center">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                                    <p className="mt-2 text-gray-600">Chargement...</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </SidebarInset>
-            </SidebarProvider>
+                    </SidebarInset>
+                </SidebarProvider>
+            </div>
         )
     }
 
     return (
-        <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <SidebarInset>
-                <AppHeader currentPage="Mon Profil" />
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
-                        <div className="flex justify-between items-center">
-                            <h1 className="text-2xl font-bold">Mon Profil</h1>
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={false}>
+                <AppSidebar />
+                <SidebarInset className="flex flex-col h-screen">
+                    <AppHeader currentPage="Mon Profil" />
+                    <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
+                            <div className="flex justify-between items-center">
+                                <h1 className="text-2xl font-bold">Mon Profil</h1>
+                            </div>
+                            <p className="text-muted-foreground">Gérez vos informations personnelles</p>
                         </div>
-                        <p className="text-muted-foreground">Gérez vos informations personnelles</p>
-                    </div>
 
-                    {/* Card dédiée pour la photo de profil */}
-                    <div className="p-6 bg-card rounded-lg shadow">
-                        <CardHeader className="px-0 pt-0 pb-4">
-                            <CardTitle className="flex items-center gap-2 text-lg">
-                                <Upload className="h-5 w-5" />
-                                Photo de profil
-                            </CardTitle>
-                            <CardDescription>
-                                Personnalisez votre avatar
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="px-0">
-                            <FileUpload
-                                value={user.profilePhoto}
-                                onChange={handleProfilePhotoChange}
-                                accept="image/*"
-                                maxSize={5 * 1024 * 1024} // 5MB
-                                placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
-                                entityName="user-profile"
-                                tenantId="default"
-                            />
-                        </CardContent>
-                    </div>
-
-                    {/* Layout responsive : 2 colonnes sur desktop, 1 colonne sur mobile */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-                        {/* Card 1: Informations de base */}
+                        {/* Card dédiée pour la photo de profil */}
                         <div className="p-6 bg-card rounded-lg shadow">
-                            <CardHeader className="px-0 pt-0 pb-6">
+                            <CardHeader className="px-0 pt-0 pb-4">
                                 <CardTitle className="flex items-center gap-2 text-lg">
-                                    <User className="h-5 w-5" />
-                                    Informations de base
+                                    <Upload className="h-5 w-5" />
+                                    Photo de profil
                                 </CardTitle>
                                 <CardDescription>
-                                    Vos informations principales
+                                    Personnalisez votre avatar
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent className="px-0 space-y-6">
-                                {/* Prénom et Nom */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="firstname">Prénom</Label>
-                                        <Input
-                                            id="firstname"
-                                            value={user.firstname}
-                                            onChange={(e) => handleInputChange('firstname', e.target.value)}
-                                            placeholder="Votre prénom"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="lastname">Nom</Label>
-                                        <Input
-                                            id="lastname"
-                                            value={user.lastname}
-                                            onChange={(e) => handleInputChange('lastname', e.target.value)}
-                                            placeholder="Votre nom"
-                                        />
-                                    </div>
-                                </div>
+                            <CardContent className="px-0">
+                                <FileUpload
+                                    value={user.profilePhoto}
+                                    onChange={handleProfilePhotoChange}
+                                    accept="image/*"
+                                    maxSize={5 * 1024 * 1024} // 5MB
+                                    placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
+                                    entityName="user-profile"
+                                    tenantId="default"
+                                />
+                            </CardContent>
+                        </div>
 
-                                {/* Email professionnel (lecture seule) */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="email">Email professionnel</Label>
-                                    <Input
-                                        id="email"
-                                        value={user.email}
-                                        disabled
-                                        className="bg-muted"
-                                    />
-                                    <p className="text-sm text-muted-foreground">L'email professionnel ne peut pas être modifié</p>
-                                </div>
+                        {/* Layout responsive : 2 colonnes sur desktop, 1 colonne sur mobile */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
-                                {/* Email personnel (éditable) */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="backupEmail">Email personnel</Label>
-                                    <Input
-                                        id="backupEmail"
-                                        value={user.backupEmail || ''}
-                                        onChange={(e) => handleInputChange('backupEmail', e.target.value)}
-                                        placeholder="votre.email@gmail.com"
-                                        type="email"
-                                    />
-                                </div>
-
-                                {/* Date de naissance */}
-                                <div className="space-y-2">
-                                    <Label>Date de naissance</Label>
-                                    <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-                                        <PopoverTrigger asChild>
-                                            <Button
-                                                variant="outline"
-                                                className={cn(
-                                                    "w-full justify-start text-left font-normal",
-                                                    !birthDate && "text-muted-foreground"
-                                                )}
-                                            >
-                                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                                {birthDate ? format(birthDate, "PPP", { locale: fr }) : "Sélectionner une date"}
-                                            </Button>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                            <Calendar
-                                                mode="single"
-                                                selected={birthDate}
-                                                onSelect={handleBirthDateChange}
-                                                disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
-                                                initialFocus
-                                                captionLayout="dropdown"
-                                                fromYear={1900}
-                                                toYear={new Date().getFullYear()}
+                            {/* Card 1: Informations de base */}
+                            <div className="p-6 bg-card rounded-lg shadow">
+                                <CardHeader className="px-0 pt-0 pb-6">
+                                    <CardTitle className="flex items-center gap-2 text-lg">
+                                        <User className="h-5 w-5" />
+                                        Informations de base
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Vos informations principales
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="px-0 space-y-6">
+                                    {/* Prénom et Nom */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="firstname">Prénom</Label>
+                                            <Input
+                                                id="firstname"
+                                                value={user.firstname}
+                                                onChange={(e) => handleInputChange('firstname', e.target.value)}
+                                                placeholder="Votre prénom"
                                             />
-                                        </PopoverContent>
-                                    </Popover>
-                                </div>
-                            </CardContent>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="lastname">Nom</Label>
+                                            <Input
+                                                id="lastname"
+                                                value={user.lastname}
+                                                onChange={(e) => handleInputChange('lastname', e.target.value)}
+                                                placeholder="Votre nom"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Email professionnel (lecture seule) */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="email">Email professionnel</Label>
+                                        <Input
+                                            id="email"
+                                            value={user.email}
+                                            disabled
+                                            className="bg-muted"
+                                        />
+                                        <p className="text-sm text-muted-foreground">L'email professionnel ne peut pas être modifié</p>
+                                    </div>
+
+                                    {/* Email personnel (éditable) */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="backupEmail">Email personnel</Label>
+                                        <Input
+                                            id="backupEmail"
+                                            value={user.backupEmail || ''}
+                                            onChange={(e) => handleInputChange('backupEmail', e.target.value)}
+                                            placeholder="votre.email@gmail.com"
+                                            type="email"
+                                        />
+                                    </div>
+
+                                    {/* Date de naissance */}
+                                    <div className="space-y-2">
+                                        <Label>Date de naissance</Label>
+                                        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                                            <PopoverTrigger asChild>
+                                                <Button
+                                                    variant="outline"
+                                                    className={cn(
+                                                        "w-full justify-start text-left font-normal",
+                                                        !birthDate && "text-muted-foreground"
+                                                    )}
+                                                >
+                                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                                    {birthDate ? format(birthDate, "PPP", { locale: fr }) : "Sélectionner une date"}
+                                                </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="w-auto p-0" align="start">
+                                                <Calendar
+                                                    mode="single"
+                                                    selected={birthDate}
+                                                    onSelect={handleBirthDateChange}
+                                                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                                                    initialFocus
+                                                    captionLayout="dropdown"
+                                                    fromYear={1900}
+                                                    toYear={new Date().getFullYear()}
+                                                />
+                                            </PopoverContent>
+                                        </Popover>
+                                    </div>
+                                </CardContent>
+                            </div>
+
+                            {/* Card 2: Contact et réseaux */}
+                            <div className="p-6 bg-card rounded-lg shadow">
+                                <CardHeader className="px-0 pt-0 pb-6">
+                                    <CardTitle className="flex items-center gap-2 text-lg">
+                                        <Phone className="h-5 w-5" />
+                                        Contact & Réseaux
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Vos informations de contact
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="px-0 space-y-6">
+                                    {/* Téléphone */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="phone" className="flex items-center gap-2">
+                                            <Phone className="h-4 w-4" />
+                                            Téléphone
+                                        </Label>
+                                        <Input
+                                            id="phone"
+                                            value={user.phone || ''}
+                                            onChange={(e) => handleInputChange('phone', e.target.value)}
+                                            placeholder="+33 1 23 45 67 89"
+                                            type="tel"
+                                        />
+                                    </div>
+
+                                    {/* Discord ID */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="discordId" className="flex items-center gap-2">
+                                            <MessageSquare className="h-4 w-4" />
+                                            ID Discord
+                                        </Label>
+                                        <Input
+                                            id="discordId"
+                                            value={user.discordId || ''}
+                                            onChange={(e) => handleInputChange('discordId', e.target.value)}
+                                            placeholder="username#1234"
+                                        />
+                                    </div>
+
+                                    {/* LinkedIn */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="linkedin" className="flex items-center gap-2">
+                                            <Linkedin className="h-4 w-4" />
+                                            LinkedIn
+                                        </Label>
+                                        <Input
+                                            id="linkedin"
+                                            value={user.linkedin || ''}
+                                            onChange={(e) => handleInputChange('linkedin', e.target.value)}
+                                            placeholder="https://linkedin.com/in/votre-profil"
+                                            type="url"
+                                        />
+                                    </div>
+
+                                    {/* Espacement pour équilibrer avec la card de gauche */}
+                                    <div className="h-8"></div>
+                                </CardContent>
+                            </div>
                         </div>
 
-                        {/* Card 2: Contact et réseaux */}
-                        <div className="p-6 bg-card rounded-lg shadow">
-                            <CardHeader className="px-0 pt-0 pb-6">
-                                <CardTitle className="flex items-center gap-2 text-lg">
-                                    <Phone className="h-5 w-5" />
-                                    Contact & Réseaux
-                                </CardTitle>
-                                <CardDescription>
-                                    Vos informations de contact
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="px-0 space-y-6">
-                                {/* Téléphone */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="phone" className="flex items-center gap-2">
-                                        <Phone className="h-4 w-4" />
-                                        Téléphone
-                                    </Label>
-                                    <Input
-                                        id="phone"
-                                        value={user.phone || ''}
-                                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                                        placeholder="+33 1 23 45 67 89"
-                                        type="tel"
-                                    />
-                                </div>
-
-                                {/* Discord ID */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="discordId" className="flex items-center gap-2">
-                                        <MessageSquare className="h-4 w-4" />
-                                        ID Discord
-                                    </Label>
-                                    <Input
-                                        id="discordId"
-                                        value={user.discordId || ''}
-                                        onChange={(e) => handleInputChange('discordId', e.target.value)}
-                                        placeholder="username#1234"
-                                    />
-                                </div>
-
-                                {/* LinkedIn */}
-                                <div className="space-y-2">
-                                    <Label htmlFor="linkedin" className="flex items-center gap-2">
-                                        <Linkedin className="h-4 w-4" />
-                                        LinkedIn
-                                    </Label>
-                                    <Input
-                                        id="linkedin"
-                                        value={user.linkedin || ''}
-                                        onChange={(e) => handleInputChange('linkedin', e.target.value)}
-                                        placeholder="https://linkedin.com/in/votre-profil"
-                                        type="url"
-                                    />
-                                </div>
-
-                                {/* Espacement pour équilibrer avec la card de gauche */}
-                                <div className="h-8"></div>
-                            </CardContent>
+                        {/* Boutons d'action - plus discrets et en bas */}
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button
+                                variant="outline"
+                                onClick={() => router.push('/dashboard')}
+                                disabled={isSaving}
+                            >
+                                Annuler
+                            </Button>
+                            <Button onClick={handleSave} disabled={isSaving}>
+                                <Save className="h-4 w-4 mr-2" />
+                                {isSaving ? 'Sauvegarde...' : 'Sauvegarder'}
+                            </Button>
                         </div>
                     </div>
-
-                    {/* Boutons d'action - plus discrets et en bas */}
-                    <div className="flex justify-end gap-3 pt-2">
-                        <Button
-                            variant="outline"
-                            onClick={() => router.push('/dashboard')}
-                            disabled={isSaving}
-                        >
-                            Annuler
-                        </Button>
-                        <Button onClick={handleSave} disabled={isSaving}>
-                            <Save className="h-4 w-4 mr-2" />
-                            {isSaving ? 'Sauvegarde...' : 'Sauvegarder'}
-                        </Button>
-                    </div>
-                </div>
-            </SidebarInset>
-        </SidebarProvider>
+                </SidebarInset>
+            </SidebarProvider>
+        </div>
     )
 }

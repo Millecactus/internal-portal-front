@@ -169,12 +169,6 @@ const navigationGroups: NavigationGroup[] = [
                 url: "/admin/projects",
                 icon: SquareKanban,
                 permissions: [PERMISSIONS.ADMIN_ACCESS],
-            },
-            {
-                title: "Time Tracking",
-                url: "/admin/projects/time-tracking",
-                icon: CalendarClock,
-                permissions: [PERMISSIONS.ADMIN_ACCESS],
             }
         ]
     },

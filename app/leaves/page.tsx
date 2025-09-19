@@ -320,279 +320,282 @@ export default function LeavesPage() {
     const currentYear = new Date().getFullYear()
 
     return (
-        <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <SidebarInset>
-                <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
-                    <SidebarTrigger className="-ml-1" />
-                    <Separator orientation="vertical" className="mr-2 h-4" />
-                    <Breadcrumb>
-                        <BreadcrumbList>
-                            <BreadcrumbItem className="hidden md:block">
-                                <BreadcrumbLink href="#">Absences</BreadcrumbLink>
-                            </BreadcrumbItem>
-                        </BreadcrumbList>
-                    </Breadcrumb>
-                </header>
-                <div className="flex flex-1 flex-col gap-4 p-4 bg-background">
-                    <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
-                        <div className="flex justify-between items-center">
-                            <h1 className="text-2xl font-bold">Gestion des absences</h1>
-                            {hasActiveContract ? (
-                                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                    <DialogTrigger asChild>
-                                        <Button onClick={() => resetForm()}>
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            Ajouter une absence
-                                        </Button>
-                                    </DialogTrigger>
-                                </Dialog>
-                            ) : (
-                                <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg">
-                                    Aucun contrat actif - Impossible de créer une demande de congés
-                                </div>
-                            )}
-                        </div>
+        <div className="h-screen flex overflow-hidden">
+            <SidebarProvider defaultOpen={false}>
+                <AppSidebar />
+                <SidebarInset className="flex flex-col h-screen">
+                    <header className="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+                        <SidebarTrigger className="-ml-1" />
+                        <Separator orientation="vertical" className="mr-2 h-4" />
+                        <Breadcrumb>
+                            <BreadcrumbList>
+                                <BreadcrumbItem className="hidden md:block">
+                                    <BreadcrumbLink href="#">Absences</BreadcrumbLink>
+                                </BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    </header>
+                    <div className="flex-1 overflow-auto p-4 bg-background admin-sidebar-scrollbar">
+                        <div className="p-4 bg-card rounded-lg shadow flex flex-col gap-4">
+                            <div className="flex justify-between items-center">
+                                <h1 className="text-2xl font-bold">Gestion des absences</h1>
+                                {hasActiveContract ? (
+                                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button onClick={() => resetForm()}>
+                                                <Plus className="mr-2 h-4 w-4" />
+                                                Ajouter une absence
+                                            </Button>
+                                        </DialogTrigger>
+                                    </Dialog>
+                                ) : (
+                                    <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg">
+                                        Aucun contrat actif - Impossible de créer une demande de congés
+                                    </div>
+                                )}
+                            </div>
 
-                        {hasActiveContract && (
-                            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>
-                                            {editingLeave ? 'Modifier une absence' : 'Ajouter une absence'}
-                                        </DialogTitle>
-                                    </DialogHeader>
-                                    <form onSubmit={handleSubmit} className="space-y-4">
-                                        {errorMessage && (
-                                            <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                                                <p className="text-sm text-red-600">{errorMessage}</p>
-                                            </div>
-                                        )}
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="space-y-2">
-                                                <DatePicker
-                                                    label="Date de début"
-                                                    value={formData.startDate}
-                                                    onChange={(date) => {
-                                                        if (date) {
-                                                            setFormData({ ...formData, startDate: date })
-                                                            setErrorMessage('') // Effacer le message d'erreur
-                                                            // Si la date de fin est antérieure à la nouvelle date de début, la mettre à jour
-                                                            if (formData.endDate < date) {
-                                                                setFormData(prev => ({ ...prev, startDate: date, endDate: date }))
+                            {hasActiveContract && (
+                                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                    <DialogContent>
+                                        <DialogHeader>
+                                            <DialogTitle>
+                                                {editingLeave ? 'Modifier une absence' : 'Ajouter une absence'}
+                                            </DialogTitle>
+                                        </DialogHeader>
+                                        <form onSubmit={handleSubmit} className="space-y-4">
+                                            {errorMessage && (
+                                                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                                                    <p className="text-sm text-red-600">{errorMessage}</p>
+                                                </div>
+                                            )}
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="space-y-2">
+                                                    <DatePicker
+                                                        label="Date de début"
+                                                        value={formData.startDate}
+                                                        onChange={(date) => {
+                                                            if (date) {
+                                                                setFormData({ ...formData, startDate: date })
+                                                                setErrorMessage('') // Effacer le message d'erreur
+                                                                // Si la date de fin est antérieure à la nouvelle date de début, la mettre à jour
+                                                                if (formData.endDate < date) {
+                                                                    setFormData(prev => ({ ...prev, startDate: date, endDate: date }))
+                                                                }
                                                             }
-                                                        }
-                                                    }}
-                                                    required
-                                                    id="startDate"
-                                                />
-                                                <div className="flex gap-2">
-                                                    <Select
-                                                        value={formData.startPeriod}
-                                                        onValueChange={(value) => setFormData({ ...formData, startPeriod: value as DayPeriod })}
-                                                    >
-                                                        <SelectTrigger className="w-[120px]">
-                                                            <SelectValue placeholder="Période" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
-                                                            <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
-                                                        </SelectContent>
-                                                    </Select>
+                                                        }}
+                                                        required
+                                                        id="startDate"
+                                                    />
+                                                    <div className="flex gap-2">
+                                                        <Select
+                                                            value={formData.startPeriod}
+                                                            onValueChange={(value) => setFormData({ ...formData, startPeriod: value as DayPeriod })}
+                                                        >
+                                                            <SelectTrigger className="w-[120px]">
+                                                                <SelectValue placeholder="Période" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                                                <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <DatePicker
+                                                        label="Date de fin"
+                                                        value={formData.endDate}
+                                                        onChange={(date) => {
+                                                            if (date) {
+                                                                setFormData({ ...formData, endDate: date })
+                                                                setErrorMessage('') // Effacer le message d'erreur
+                                                            }
+                                                        }}
+                                                        required
+                                                        id="endDate"
+                                                        disabled={(date) => {
+                                                            // Griser seulement les dates antérieures à la date de début
+                                                            const startDate = new Date(formData.startDate)
+                                                            startDate.setHours(0, 0, 0, 0)
+                                                            const currentDate = new Date(date)
+                                                            currentDate.setHours(0, 0, 0, 0)
+                                                            return currentDate < startDate
+                                                        }}
+                                                    />
+                                                    <div className="flex gap-2">
+                                                        <Select
+                                                            value={formData.endPeriod}
+                                                            onValueChange={(value) => setFormData({ ...formData, endPeriod: value as DayPeriod })}
+                                                        >
+                                                            <SelectTrigger className="w-[120px]">
+                                                                <SelectValue placeholder="Période" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
+                                                                <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
                                                 </div>
                                             </div>
                                             <div className="space-y-2">
-                                                <DatePicker
-                                                    label="Date de fin"
-                                                    value={formData.endDate}
-                                                    onChange={(date) => {
-                                                        if (date) {
-                                                            setFormData({ ...formData, endDate: date })
-                                                            setErrorMessage('') // Effacer le message d'erreur
-                                                        }
-                                                    }}
-                                                    required
-                                                    id="endDate"
-                                                    disabled={(date) => {
-                                                        // Griser seulement les dates antérieures à la date de début
-                                                        const startDate = new Date(formData.startDate)
-                                                        startDate.setHours(0, 0, 0, 0)
-                                                        const currentDate = new Date(date)
-                                                        currentDate.setHours(0, 0, 0, 0)
-                                                        return currentDate < startDate
-                                                    }}
-                                                />
-                                                <div className="flex gap-2">
-                                                    <Select
-                                                        value={formData.endPeriod}
-                                                        onValueChange={(value) => setFormData({ ...formData, endPeriod: value as DayPeriod })}
-                                                    >
-                                                        <SelectTrigger className="w-[120px]">
-                                                            <SelectValue placeholder="Période" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectItem value={DayPeriod.MORNING}>Matin</SelectItem>
-                                                            <SelectItem value={DayPeriod.AFTERNOON}>Soir</SelectItem>
-                                                        </SelectContent>
-                                                    </Select>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="type">Type d'absence</Label>
-                                            <Select
-                                                value={formData.type}
-                                                onValueChange={(value) => setFormData({ ...formData, type: value as LeaveType })}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Sélectionner un type" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {availableLeaveTypes.length > 0 ? (
-                                                        availableLeaveTypes
-                                                            .filter(type => type.value !== "NONE")
-                                                            .map(({ value, label }) => (
+                                                <Label htmlFor="type">Type d'absence</Label>
+                                                <Select
+                                                    value={formData.type}
+                                                    onValueChange={(value) => setFormData({ ...formData, type: value as LeaveType })}
+                                                >
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Sélectionner un type" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {availableLeaveTypes.length > 0 ? (
+                                                            availableLeaveTypes
+                                                                .filter(type => type.value !== "NONE")
+                                                                .map(({ value, label }) => (
+                                                                    <SelectItem key={value} value={value}>
+                                                                        {label}
+                                                                    </SelectItem>
+                                                                ))
+                                                        ) : (
+                                                            Object.entries(typeLabels).map(([value, label]) => (
                                                                 <SelectItem key={value} value={value}>
                                                                     {label}
                                                                 </SelectItem>
                                                             ))
-                                                    ) : (
-                                                        Object.entries(typeLabels).map(([value, label]) => (
-                                                            <SelectItem key={value} value={value}>
-                                                                {label}
-                                                            </SelectItem>
-                                                        ))
-                                                    )}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="comment">Commentaire</Label>
-                                            <Textarea
-                                                id="comment"
-                                                value={formData.comment}
-                                                onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                                                className="min-h-[100px]"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label>Justificatifs d'absence</Label>
-                                            <LeaveDocuments
-                                                documents={formData.documents}
-                                                onChange={(documents) => setFormData({ ...formData, documents })}
-                                                maxDocuments={5}
-                                            />
-                                        </div>
-                                        <div className="flex justify-end space-x-2">
-                                            <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                                                Annuler
-                                            </Button>
-                                            <Button type="submit">
-                                                {editingLeave ? 'Modifier' : 'Ajouter'}
-                                            </Button>
-                                        </div>
-                                    </form>
-                                </DialogContent>
-                            </Dialog>
-                        )}
+                                                        )}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="comment">Commentaire</Label>
+                                                <Textarea
+                                                    id="comment"
+                                                    value={formData.comment}
+                                                    onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
+                                                    className="min-h-[100px]"
+                                                />
+                                            </div>
+                                            <div className="space-y-2">
+                                                <Label>Justificatifs d'absence</Label>
+                                                <LeaveDocuments
+                                                    documents={formData.documents}
+                                                    onChange={(documents) => setFormData({ ...formData, documents })}
+                                                    maxDocuments={5}
+                                                />
+                                            </div>
+                                            <div className="flex justify-end space-x-2">
+                                                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                                                    Annuler
+                                                </Button>
+                                                <Button type="submit">
+                                                    {editingLeave ? 'Modifier' : 'Ajouter'}
+                                                </Button>
+                                            </div>
+                                        </form>
+                                    </DialogContent>
+                                </Dialog>
+                            )}
 
-                        <Accordion type="single" collapsible defaultValue={currentYear.toString()}>
-                            {groupLeavesByYear(leaves).map(({ year, leaves }) => (
-                                <AccordionItem key={year} value={year.toString()}>
-                                    <AccordionTrigger className="text-lg font-semibold">
-                                        <div className="flex flex-col items-start">
-                                            <span>{year}</span>
-                                            <span className="text-sm font-normal text-gray-500 data-[state=closed]:block data-[state=open]:hidden">
-                                                {leaves.length} {leaves.length === 1 ? 'demande d\'absence' : 'demandes d\'absence'}
-                                            </span>
-                                        </div>
-                                    </AccordionTrigger>
-                                    <AccordionContent>
-                                        <div className="rounded-md border">
-                                            <Table>
-                                                <TableHeader>
-                                                    <TableRow>
-                                                        <TableHead>Statut</TableHead>
-                                                        <TableHead>Date de début</TableHead>
-                                                        <TableHead>Date de fin</TableHead>
-                                                        <TableHead>Type</TableHead>
-                                                        <TableHead>Commentaire</TableHead>
-                                                        <TableHead>Justificatifs</TableHead>
-                                                        <TableHead>Date d'approbation</TableHead>
-                                                        <TableHead>Raison du rejet</TableHead>
-                                                        <TableHead className="w-[100px]">Actions</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {leaves.length === 0 ? (
+                            <Accordion type="single" collapsible defaultValue={currentYear.toString()}>
+                                {groupLeavesByYear(leaves).map(({ year, leaves }) => (
+                                    <AccordionItem key={year} value={year.toString()}>
+                                        <AccordionTrigger className="text-lg font-semibold">
+                                            <div className="flex flex-col items-start">
+                                                <span>{year}</span>
+                                                <span className="text-sm font-normal text-gray-500 data-[state=closed]:block data-[state=open]:hidden">
+                                                    {leaves.length} {leaves.length === 1 ? 'demande d\'absence' : 'demandes d\'absence'}
+                                                </span>
+                                            </div>
+                                        </AccordionTrigger>
+                                        <AccordionContent>
+                                            <div className="rounded-md border">
+                                                <Table>
+                                                    <TableHeader>
                                                         <TableRow>
-                                                            <TableCell colSpan={9} className="text-center py-4 text-gray-500">
-                                                                Aucune absence enregistrée pour cette année.
-                                                            </TableCell>
+                                                            <TableHead>Statut</TableHead>
+                                                            <TableHead>Date de début</TableHead>
+                                                            <TableHead>Date de fin</TableHead>
+                                                            <TableHead>Type</TableHead>
+                                                            <TableHead>Commentaire</TableHead>
+                                                            <TableHead>Justificatifs</TableHead>
+                                                            <TableHead>Date d'approbation</TableHead>
+                                                            <TableHead>Raison du rejet</TableHead>
+                                                            <TableHead className="w-[100px]">Actions</TableHead>
                                                         </TableRow>
-                                                    ) : (
-                                                        leaves.map((leave) => (
-                                                            <TableRow key={leave._id}>
-                                                                <TableCell>
-                                                                    <div className="flex items-center gap-2">
-                                                                        {React.createElement(statusLabels[leave.status].icon, {
-                                                                            className: statusLabels[leave.status].color,
-                                                                            size: 16
-                                                                        })}
-                                                                        <span>{statusLabels[leave.status].label}</span>
-                                                                    </div>
-                                                                </TableCell>
-                                                                <TableCell>{formatDate(leave.startDate)}</TableCell>
-                                                                <TableCell>{formatDate(leave.endDate)}</TableCell>
-                                                                <TableCell>
-                                                                    {availableLeaveTypes.find(t => t.value === leave.type)?.label || typeLabels[leave.type]}
-                                                                </TableCell>
-                                                                <TableCell>{leave.comment || '-'}</TableCell>
-                                                                <TableCell>
-                                                                    {leave.documents && leave.documents.length > 0 ? (
-                                                                        <span className="text-sm text-blue-600">
-                                                                            {leave.documents.length} justificatif{leave.documents.length > 1 ? 's' : ''}
-                                                                        </span>
-                                                                    ) : (
-                                                                        <span className="text-muted-foreground">-</span>
-                                                                    )}
-                                                                </TableCell>
-                                                                <TableCell>{leave.approvedAt ? formatDate(leave.approvedAt) : '-'}</TableCell>
-                                                                <TableCell>{leave.rejectionReason || '-'}</TableCell>
-                                                                <TableCell>
-                                                                    <div className="flex gap-2">
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            size="icon"
-                                                                            onClick={() => handleEdit(leave)}
-                                                                        >
-                                                                            <Pencil className="h-4 w-4" />
-                                                                        </Button>
-                                                                        <Button
-                                                                            variant="ghost"
-                                                                            size="icon"
-                                                                            onClick={() => {
-                                                                                setLeaveToDelete(leave)
-                                                                                setIsDeleteDialogOpen(true)
-                                                                            }}
-                                                                        >
-                                                                            <Trash2 className="h-4 w-4 text-red-500" />
-                                                                        </Button>
-                                                                    </div>
+                                                    </TableHeader>
+                                                    <TableBody>
+                                                        {leaves.length === 0 ? (
+                                                            <TableRow>
+                                                                <TableCell colSpan={9} className="text-center py-4 text-gray-500">
+                                                                    Aucune absence enregistrée pour cette année.
                                                                 </TableCell>
                                                             </TableRow>
-                                                        ))
-                                                    )}
-                                                </TableBody>
-                                            </Table>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            ))}
-                        </Accordion>
+                                                        ) : (
+                                                            leaves.map((leave) => (
+                                                                <TableRow key={leave._id}>
+                                                                    <TableCell>
+                                                                        <div className="flex items-center gap-2">
+                                                                            {React.createElement(statusLabels[leave.status].icon, {
+                                                                                className: statusLabels[leave.status].color,
+                                                                                size: 16
+                                                                            })}
+                                                                            <span>{statusLabels[leave.status].label}</span>
+                                                                        </div>
+                                                                    </TableCell>
+                                                                    <TableCell>{formatDate(leave.startDate)}</TableCell>
+                                                                    <TableCell>{formatDate(leave.endDate)}</TableCell>
+                                                                    <TableCell>
+                                                                        {availableLeaveTypes.find(t => t.value === leave.type)?.label || typeLabels[leave.type]}
+                                                                    </TableCell>
+                                                                    <TableCell>{leave.comment || '-'}</TableCell>
+                                                                    <TableCell>
+                                                                        {leave.documents && leave.documents.length > 0 ? (
+                                                                            <span className="text-sm text-blue-600">
+                                                                                {leave.documents.length} justificatif{leave.documents.length > 1 ? 's' : ''}
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="text-muted-foreground">-</span>
+                                                                        )}
+                                                                    </TableCell>
+                                                                    <TableCell>{leave.approvedAt ? formatDate(leave.approvedAt) : '-'}</TableCell>
+                                                                    <TableCell>{leave.rejectionReason || '-'}</TableCell>
+                                                                    <TableCell>
+                                                                        <div className="flex gap-2">
+                                                                            <Button
+                                                                                variant="ghost"
+                                                                                size="icon"
+                                                                                onClick={() => handleEdit(leave)}
+                                                                            >
+                                                                                <Pencil className="h-4 w-4" />
+                                                                            </Button>
+                                                                            <Button
+                                                                                variant="ghost"
+                                                                                size="icon"
+                                                                                onClick={() => {
+                                                                                    setLeaveToDelete(leave)
+                                                                                    setIsDeleteDialogOpen(true)
+                                                                                }}
+                                                                            >
+                                                                                <Trash2 className="h-4 w-4 text-red-500" />
+                                                                            </Button>
+                                                                        </div>
+                                                                    </TableCell>
+                                                                </TableRow>
+                                                            ))
+                                                        )}
+                                                    </TableBody>
+                                                </Table>
+                                            </div>
+                                        </AccordionContent>
+                                    </AccordionItem>
+                                ))}
+                            </Accordion>
+                        </div>
                     </div>
-                </div>
-            </SidebarInset>
+                </SidebarInset>
+            </SidebarProvider>
+
             <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
@@ -617,6 +620,7 @@ export default function LeavesPage() {
                     </div>
                 </DialogContent>
             </Dialog>
-        </SidebarProvider>
+
+        </div>
     )
 } 
