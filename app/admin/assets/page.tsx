@@ -250,7 +250,7 @@ export default function AdminAssetsPage() {
     return (
         <div className="h-screen flex overflow-hidden">
             <SidebarProvider defaultOpen={true}>
-                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_USERS_ACCESS]}>
+                <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_ASSETS_ACCESS]}>
                     <AdminSidebar />
                     <SidebarInset className="flex flex-col h-screen">
                         <AdminHeader

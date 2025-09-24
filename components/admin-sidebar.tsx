@@ -114,7 +114,7 @@ const navigationGroups: NavigationGroup[] = [
                 title: "Matériel",
                 url: "/admin/assets",
                 icon: Package,
-                permissions: [PERMISSIONS.ADMIN_USERS_ACCESS],
+                permissions: [PERMISSIONS.ADMIN_ASSETS_ACCESS],
             }
         ]
     },
