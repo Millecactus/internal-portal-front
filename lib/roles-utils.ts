@@ -27,7 +27,8 @@ export const PERMISSIONS = {
     ADMIN_BADGES_ACCESS: 'AdminBadges_Access',
     ADMIN_QUEST_ACCESS: 'AdminQuests_Access',
     ADMIN_MAIL_TEMPLATES_ACCESS: 'AdminMailTemplates_Access',
-    ADMIN_WORK_CONTRACTS_ACCESS: 'AdminWorkContracts_Access'
+    ADMIN_WORK_CONTRACTS_ACCESS: 'AdminWorkContracts_Access',
+    ADMIN_ASSETS_ACCESS: 'AdminAssets_Access'
 
 } as const;
 

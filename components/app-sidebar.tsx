@@ -3,7 +3,7 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Command, Bolt, CircleParking, Star, Users, Calendar } from "lucide-react"
+import { Command, Bolt, CircleParking, Star, Users, Calendar, Package } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
 import {
   Sidebar,
@@ -52,6 +52,13 @@ const data = {
       title: "Levelling",
       url: "/levelling",
       icon: Star,
+      isActive: false,
+      permissions: undefined,
+    },
+    {
+      title: "Mon matériel",
+      url: "/my-assets",
+      icon: Package,
       isActive: false,
       permissions: undefined,
     }
