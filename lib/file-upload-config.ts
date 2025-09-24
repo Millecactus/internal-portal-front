@@ -112,6 +112,22 @@ export const ENTITY_FILE_CONFIGS: Record<string, FileTypeConfig> = {
         maxSize: 10 * 1024 * 1024, // 10MB
         entityName: "cv",
         description: "CV et lettres de motivation"
+    },
+
+    // Assets - Images d'illustration
+    asset: {
+        accept: "image/*",
+        maxSize: 10 * 1024 * 1024, // 10MB
+        entityName: "asset",
+        description: "Images d'illustration de matériel"
+    },
+
+    // Assets - Documents (factures, garanties, etc.)
+    "asset-document": {
+        accept: ".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png",
+        maxSize: 25 * 1024 * 1024, // 25MB
+        entityName: "asset-document",
+        description: "Documents de matériel (factures, garanties, etc.)"
     }
 }
 

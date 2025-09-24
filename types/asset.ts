@@ -72,4 +72,6 @@ export interface AssetFormData {
     status: AssetStatus;
     categories: string[];
     assignedUser?: string;
+    image?: string;
+    documents?: string[];
 }
