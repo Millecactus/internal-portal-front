@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Eye, AlertTriangle, UserPlus, UserMinus } from "lucide-react"
+import { Plus, Pencil, Trash2, Search, ArrowUpDown, Eye, AlertTriangle, UserPlus, UserMinus, Package } from "lucide-react"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
 import { AuthGuard } from "@/components/auth-guard"
@@ -47,6 +47,76 @@ import { SimpleUserSelect } from "@/components/ui/simple-user-select"
 import { AssetNotes } from "@/components/asset-notes"
 import { CategorySelect } from "@/components/ui/category-select"
 import { UserFilterSelect } from "@/components/ui/user-filter-select"
+import { FileUpload } from "@/components/ui/file-upload"
+import { ContractDocuments } from "@/components/contract-documents"
+import { fetchAPI } from "@/lib/api-request-utils"
+
+// Composant pour afficher l'image avec l'URL réelle d'edrm-storage
+function AssetImage({ fileId, assetName }: { fileId: string; assetName: string }) {
+    const [imageSrc, setImageSrc] = React.useState<string | null>(null)
+    const [isLoading, setIsLoading] = React.useState(true)
+    const [hasError, setHasError] = React.useState(false)
+
+    // Fonction pour récupérer l'URL de l'image depuis l'API
+    const fetchImageUrl = async (fileId: string) => {
+        try {
+            setIsLoading(true)
+            setHasError(false)
+            const response = await fetchAPI(`/edrm-storage/files/${fileId}/download`)
+            if (response.ok) {
+                const data = await response.json()
+                if (data.success && data.data.url) {
+                    setImageSrc(data.data.url)
+                    return
+                }
+            }
+            // Si l'API échoue, on marque l'erreur
+            setHasError(true)
+        } catch (error) {
+            console.error('Erreur lors de la récupération de l\'URL de l\'image:', error)
+            setHasError(true)
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    React.useEffect(() => {
+        if (fileId) {
+            fetchImageUrl(fileId)
+        }
+    }, [fileId])
+
+    // Si on a une image à afficher
+    if (imageSrc) {
+        return (
+            <img
+                src={imageSrc}
+                alt={assetName}
+                className="w-12 h-12 object-cover rounded-md"
+                onError={() => {
+                    console.error('Image failed to load:', fileId, 'for asset:', assetName)
+                    setHasError(true)
+                }}
+            />
+        )
+    }
+
+    // Si on est en train de charger
+    if (isLoading) {
+        return (
+            <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+            </div>
+        )
+    }
+
+    // Si on a une erreur ou pas d'image
+    return (
+        <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center">
+            <Package className="h-6 w-6 text-muted-foreground" />
+        </div>
+    )
+}
 
 export default function AdminAssetsPage() {
     const [assets, setAssets] = React.useState<Asset[]>([])
@@ -81,7 +151,9 @@ export default function AdminAssetsPage() {
         serialNumber: '',
         status: AssetStatus.ORDERED,
         categories: [],
-        assignedUser: undefined
+        assignedUser: undefined,
+        image: undefined,
+        documents: []
     })
     const [incidentDescription, setIncidentDescription] = React.useState('')
     const [selectedUser, setSelectedUser] = React.useState<string>('')
@@ -182,7 +254,9 @@ export default function AdminAssetsPage() {
                 serialNumber: selectedAsset.serialNumber,
                 status: selectedAsset.status,
                 categories: selectedAsset.categories,
-                assignedUser: selectedAsset.assignedUser?._id
+                assignedUser: selectedAsset.assignedUser?._id,
+                image: selectedAsset.image,
+                documents: selectedAsset.documents
             }
             const updatedAsset = await AssetAPI.updateAsset(selectedAsset._id, updateData)
             setAssets(assets.map(asset => asset._id === updatedAsset._id ? updatedAsset : asset))
@@ -303,6 +377,25 @@ export default function AdminAssetsPage() {
                                                         id="description"
                                                         value={newAsset.description}
                                                         onChange={(e) => setNewAsset({ ...newAsset, description: e.target.value })}
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label>Image d'illustration</Label>
+                                                    <FileUpload
+                                                        value={newAsset.image}
+                                                        onChange={(fileId) => setNewAsset({ ...newAsset, image: fileId || undefined })}
+                                                        accept="image/*"
+                                                        placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
+                                                        entityName="asset"
+                                                        tenantId="default"
+                                                    />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label>Documents (factures, garanties, etc.)</Label>
+                                                    <ContractDocuments
+                                                        documents={newAsset.documents || []}
+                                                        onChange={(documents) => setNewAsset({ ...newAsset, documents })}
+                                                        maxDocuments={10}
                                                     />
                                                 </div>
                                                 <div className="grid grid-cols-2 gap-4">
@@ -430,6 +523,7 @@ export default function AdminAssetsPage() {
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
+                                                <TableHead>Image</TableHead>
                                                 <TableHead>Nom</TableHead>
                                                 <TableHead>Description</TableHead>
                                                 <TableHead>Statut</TableHead>
@@ -441,6 +535,15 @@ export default function AdminAssetsPage() {
                                         <TableBody>
                                             {assets.map((asset) => (
                                                 <TableRow key={asset._id}>
+                                                    <TableCell>
+                                                        {asset.image ? (
+                                                            <AssetImage fileId={asset.image} assetName={asset.name} />
+                                                        ) : (
+                                                            <div className="w-12 h-12 bg-muted rounded-md flex items-center justify-center">
+                                                                <Package className="h-6 w-6 text-muted-foreground" />
+                                                            </div>
+                                                        )}
+                                                    </TableCell>
                                                     <TableCell className="font-medium">{asset.name}</TableCell>
                                                     <TableCell className="max-w-xs truncate">{asset.description}</TableCell>
                                                     <TableCell>
@@ -527,6 +630,25 @@ export default function AdminAssetsPage() {
                                                                                 id="edit-description"
                                                                                 value={selectedAsset?.description || ''}
                                                                                 onChange={(e) => setSelectedAsset(selectedAsset ? { ...selectedAsset, description: e.target.value } : null)}
+                                                                            />
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label>Image d'illustration</Label>
+                                                                            <FileUpload
+                                                                                value={selectedAsset?.image}
+                                                                                onChange={(fileId) => setSelectedAsset(selectedAsset ? { ...selectedAsset, image: fileId || undefined } : null)}
+                                                                                accept="image/*"
+                                                                                placeholder="Glissez-déposez une image ou cliquez pour sélectionner"
+                                                                                entityName="asset"
+                                                                                tenantId="default"
+                                                                            />
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label>Documents (factures, garanties, etc.)</Label>
+                                                                            <ContractDocuments
+                                                                                documents={selectedAsset?.documents || []}
+                                                                                onChange={(documents) => setSelectedAsset(selectedAsset ? { ...selectedAsset, documents } : null)}
+                                                                                maxDocuments={10}
                                                                             />
                                                                         </div>
                                                                         <div className="grid grid-cols-2 gap-4">
