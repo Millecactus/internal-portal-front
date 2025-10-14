@@ -1,22 +1,29 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { fetchAPI } from "@/lib/api-request-utils";
+import { AdminHeader } from "@/components/admin-header";
+import { AdminSidebar } from "@/components/admin-sidebar";
+import { AuthGuard } from "@/components/auth-guard";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Dialog,
-    DialogTrigger,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
     DialogClose,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle
 } from "@/components/ui/dialog";
-import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye, Loader2, ChevronUp, ChevronDown as ChevronDownIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { QuestionDisplay } from "@/components/ui/question-display";
 import {
     Select,
     SelectContent,
@@ -24,14 +31,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import {
     Table,
     TableBody,
@@ -40,14 +40,12 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AdminSidebar } from "@/components/admin-sidebar";
-import { AdminHeader } from "@/components/admin-header";
-import { SidebarInset } from "@/components/ui/sidebar";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { AuthGuard } from "@/components/auth-guard";
+import { Textarea } from "@/components/ui/textarea";
+import { fetchAPI } from "@/lib/api-request-utils";
 import { PERMISSIONS } from "@/lib/roles-utils";
-import { QuestionDisplay } from "@/components/ui/question-display";
+import { Check, ChevronDown, ChevronDown as ChevronDownIcon, ChevronUp, Eye, Filter, Loader2, Pencil, Search, Send, SortAsc, Trash2, UserPlus } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Category {
     _id: string;
@@ -133,7 +131,7 @@ const SENIORITY_LEVELS = [
     { label: "Confirmé", value: "confirmed" },
     { label: "Senior", value: "senior" },
     { label: "Expert", value: "expert" },
-];
+]; 
 
 const TEST_STATE_LABELS: Record<string, string> = {
     pending: "En attente",
@@ -292,6 +290,8 @@ export default function TestDetailsPage() {
         setOpenQuestionDialog(false);
         fetchQuestions(testId as string);
     };
+
+    
 
     const handleAddQuestion = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -522,6 +522,9 @@ export default function TestDetailsPage() {
             console.error("Erreur lors de la correction manuelle:", error);
         }
     };
+    
+
+    
 
     const handleMoveQuestion = async (questionId: string, direction: 'up' | 'down') => {
         if (!test) return;
@@ -594,9 +597,19 @@ export default function TestDetailsPage() {
         }
     };
 
+    const totalSeconds = test 
+    ? test.questions.reduce((sum, q) => {
+            const question = questions.find(qq => qq._id === q.questionId);
+            return sum + (question?.time ?? 0);
+        }, 0)
+    : 0;
+
+    const totalMinutes = Math.floor(totalSeconds / 60);
+
     if (loading) return <div className="p-6">Chargement...</div>;
     if (error) return <div className="p-6 text-red-600">{error}</div>;
     if (!test) return <div className="p-6">Test non trouvé</div>;
+    
 
     return (
         <div className="h-screen flex overflow-hidden">
@@ -637,6 +650,12 @@ export default function TestDetailsPage() {
                                                     <dt className="text-sm font-medium text-muted-foreground">Niveau</dt>
                                                     <dd className="mt-1 text-sm text-foreground">
                                                         {SENIORITY_LEVELS.find(lvl => lvl.value === test.seniorityLevel)?.label || test.seniorityLevel}
+                                                    </dd>
+                                                </div>
+                                                <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Durée</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">
+                                                    {totalMinutes} minutes
                                                     </dd>
                                                 </div>
                                                 <div>
