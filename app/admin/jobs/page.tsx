@@ -382,6 +382,7 @@ export default function AdminJobsPage() {
                                                             <SelectItem value={ContractType.CDD}>CDD</SelectItem>
                                                             <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
                                                             <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
+                                                            <SelectItem value={ContractType.ALTERNANCE}>Alternance</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
