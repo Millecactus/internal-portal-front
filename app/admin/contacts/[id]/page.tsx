@@ -1,20 +1,11 @@
 'use client'
 
-import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
+import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
-import { PERMISSIONS } from "@/lib/roles-utils"
-import {
-    SidebarInset,
-    SidebarProvider,
-} from "@/components/ui/sidebar"
-import { Separator } from "@/components/ui/separator"
-import { fetchAPI } from "@/lib/api-request-utils"
-import { ExternalLink, Mail, Phone, MapPin, Calendar, Briefcase, MessageSquare, UserCircle2, Pencil, Trash2, Building2, Plus, UserMinus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import {
     Dialog,
     DialogContent,
@@ -25,11 +16,19 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Check, ChevronsUpDown } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Separator } from "@/components/ui/separator"
+import {
+    SidebarInset,
+    SidebarProvider,
+} from "@/components/ui/sidebar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Textarea } from "@/components/ui/textarea"
+import { fetchAPI } from "@/lib/api-request-utils"
+import { PERMISSIONS } from "@/lib/roles-utils"
+import { Briefcase, Building2, Calendar, Check, ChevronsUpDown, ExternalLink, Mail, MapPin, MessageSquare, Pencil, Phone, Plus, Trash2, UserCircle2, UserMinus } from "lucide-react"
+import * as React from "react"
 
 enum ExperienceLevel {
     JUNIOR = 'JUNIOR',
@@ -338,7 +337,7 @@ export default function ContactPage({ params }: ContactPageProps) {
     }
 
     return (
-        <div className="h-screen flex overflow-hidden">
+        <div className="h-screen flex overflow-auto">
             <AuthGuard requiredPermissions={[PERMISSIONS.ADMIN_CONTACTS_ACCESS]}>
                 <SidebarProvider defaultOpen={true}>
                     <AdminSidebar />
