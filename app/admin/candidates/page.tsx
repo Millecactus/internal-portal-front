@@ -1,17 +1,33 @@
 'use client'
 
-import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Eye } from "lucide-react"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
+import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
-import { PERMISSIONS } from "@/lib/roles-utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     SidebarInset,
     SidebarProvider,
 } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import {
     Table,
     TableBody,
@@ -20,27 +36,11 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { fetchAPI } from "@/lib/api-request-utils"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-    DialogFooter,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { fetchAPI } from "@/lib/api-request-utils"
+import { PERMISSIONS } from "@/lib/roles-utils"
+import { ArrowUpDown, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import * as React from "react"
 
 interface Contact {
     _id: string
@@ -460,12 +460,12 @@ export default function AdminCandidatesPage() {
                                             {candidates.map((candidate) => (
                                                 <TableRow key={candidate._id}>
                                                     <TableCell className="font-medium">
-                                                        {candidate.contact.lastname}
+                                                        {candidate.contact?.lastname}
                                                     </TableCell>
-                                                    <TableCell>{candidate.contact.firstname}</TableCell>
-                                                    <TableCell>{candidate.contact.email}</TableCell>
-                                                    <TableCell>{candidate.contact.phone}</TableCell>
-                                                    <TableCell>{candidate.contact.city}</TableCell>
+                                                    <TableCell>{candidate.contact?.firstname}</TableCell>
+                                                    <TableCell>{candidate.contact?.email}</TableCell>
+                                                    <TableCell>{candidate.contact?.phone}</TableCell>
+                                                    <TableCell>{candidate.contact?.city}</TableCell>
                                                     <TableCell>
                                                         <div className="flex flex-col">
                                                             <span className="text-sm font-medium">{candidate.experienceLevel}</span>
