@@ -1,47 +1,38 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { fetchAPI } from "@/lib/api-request-utils";
-import {
-    Table,
-    TableHeader,
-    TableRow,
-    TableHead,
-    TableBody,
-    TableCell,
-} from "@/components/ui/table";
+import { AdminHeader } from "@/components/admin-header";
+import { AdminSidebar } from "@/components/admin-sidebar";
+import { AuthGuard } from "@/components/auth-guard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import { Pencil, Trash2, Check, ChevronDown, Filter, SortAsc, Eye } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Dialog,
-    DialogTrigger,
+    DialogClose,
     DialogContent,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
-    DialogFooter,
-    DialogClose,
+    DialogTrigger,
 } from "@/components/ui/dialog";
-import { AdminSidebar } from "@/components/admin-sidebar";
-import { AdminHeader } from "@/components/admin-header";
+import { Input } from "@/components/ui/input";
+import { Pagination, PaginationData } from "@/components/ui/pagination";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
     SidebarInset,
     SidebarProvider,
 } from "@/components/ui/sidebar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Pagination, PaginationData } from "@/components/ui/pagination";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search } from "lucide-react";
-import { AuthGuard } from "@/components/auth-guard";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { fetchAPI } from "@/lib/api-request-utils";
 import { PERMISSIONS } from "@/lib/roles-utils";
+import { Eye, Pencil, Search, SortAsc, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Test {
     _id: string;
@@ -560,6 +551,7 @@ export default function TestsPage() {
                                                 <TableHead className="font-bold px-4 py-3">Date de création</TableHead>
                                                 <TableHead className="font-bold px-4 py-3">État</TableHead>
                                                 <TableHead className="font-bold text-right px-4 py-3">Actions</TableHead>
+                                                <TableHead className="font-bold px-4 py-3">Durée</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
@@ -620,6 +612,7 @@ export default function TestsPage() {
                                                                     </Button>
                                                                 </div>
                                                             </TableCell>
+                                                            <TableCell className="px-4 py-3">{test.questions}</TableCell>
                                                         </TableRow>
                                                     );
                                                 })

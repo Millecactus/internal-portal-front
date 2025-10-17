@@ -1,17 +1,23 @@
 'use client'
 
-import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Search, ArrowUpDown, Eye, Check, X } from "lucide-react"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
+import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
-import { PERMISSIONS } from "@/lib/roles-utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     SidebarInset,
     SidebarProvider,
 } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import {
     Table,
     TableBody,
@@ -21,15 +27,9 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { fetchAPI } from "@/lib/api-request-utils"
-import { Input } from "@/components/ui/input"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { PERMISSIONS } from "@/lib/roles-utils"
+import { ArrowUpDown, Check, Eye, Search, X } from "lucide-react"
+import * as React from "react"
 
 interface Contact {
     _id: string
@@ -67,6 +67,12 @@ interface JobApplication {
     createdAt: string
     updatedAt: string
     candidate: Candidate
+    documents?: JobApplicationDocument[]
+}
+
+interface JobApplicationDocument {
+    name: string
+    url: string
 }
 
 interface JobApplicationResponse {
@@ -226,6 +232,18 @@ export default function AdminJobApplicationsPage() {
         }
     }
 
+    const fetchJobApplication = async (candidateId: string): Promise<JobApplication | null> => {
+        try {
+            const response = await fetchAPI(`/job-application/by-candidate/${candidateId}`)
+            if (!response.ok) throw new Error("Erreur lors de la récupération de la candidature")
+            const data: JobApplication = await response.json()
+            return data
+        } catch (error) {
+            console.error(error)
+            return null
+        }
+    }
+
     return (
         <div className="h-screen flex overflow-hidden">
             <SidebarProvider defaultOpen={true}>
@@ -295,6 +313,7 @@ export default function AdminJobApplicationsPage() {
                                                 <TableHead>Lieu</TableHead>
                                                 <TableHead>Mode de travail</TableHead>
                                                 <TableHead>Niveau d'expérience</TableHead>
+                                                <TableHead>CV</TableHead>
                                                 <TableHead>Étape</TableHead>
                                                 <TableHead>Statut</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
@@ -316,6 +335,23 @@ export default function AdminJobApplicationsPage() {
                                                     <TableCell>{application.jobId.location}</TableCell>
                                                     <TableCell>{application.jobId.workMode}</TableCell>
                                                     <TableCell>{application.jobId.experienceLevel}</TableCell>
+                                                    <TableCell>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={async () => {
+                                                            const appData = await fetchJobApplication(application.candidate._id)
+
+                                                            if (appData && appData.documents && appData.documents.length > 0) {
+                                                                window.open(appData.documents[0].url, "_blank")
+                                                            } else {
+                                                                alert("Aucun CV téléchargé")
+                                                            }
+                                                            }}
+                                                        >
+                                                            Voir CV
+                                                        </Button>
+                                                    </TableCell>
                                                     <TableCell>
                                                         <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800">
                                                             {getStepLabel(application.step)}

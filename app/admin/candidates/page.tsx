@@ -1,17 +1,33 @@
 'use client'
 
-import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Eye } from "lucide-react"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
+import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
-import { PERMISSIONS } from "@/lib/roles-utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     SidebarInset,
     SidebarProvider,
 } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import {
     Table,
     TableBody,
@@ -20,27 +36,11 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { fetchAPI } from "@/lib/api-request-utils"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-    DialogFooter,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { fetchAPI } from "@/lib/api-request-utils"
+import { PERMISSIONS } from "@/lib/roles-utils"
+import { ArrowUpDown, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import * as React from "react"
 
 interface Contact {
     _id: string
@@ -68,7 +68,27 @@ interface Candidate {
     skills: string[]
     createdAt: string
     updatedAt: string
+    
 }
+
+interface JobApplication {
+    _id: string
+    candidateId: Candidate
+    jobId: {
+        title: string
+        contractType: string
+        workMode: string
+        experienceLevel: string
+        requiredSkills: string[]
+        location: string
+        salaryRange: string
+    }
+    documents: { 
+        name: string; 
+        fileId: string;
+        url: string }[]
+}
+
 
 interface CandidateResponse {
     data: Candidate[]
@@ -132,6 +152,36 @@ export default function AdminCandidatesPage() {
 
         fetchCandidates()
     }, [pagination.currentPage, pagination.itemsPerPage, filters])
+
+    // Récupération des candidatures d'un candidat
+    const fetchJobApplication = async (candidateId: string): Promise<JobApplication | null> => {
+        try {
+            const response = await fetchAPI(`/job-application/by-candidate/${candidateId}`)
+            if (!response.ok) throw new Error("Erreur lors de la récupération de la candidature")
+            const data: JobApplication = await response.json()
+            return data
+        } catch (error) {
+            console.error(error)
+            return null
+        }
+    }
+
+    // Récupération de l'URL du CV d'un candidat
+    const fetchCVUrl = async (fileId: string): Promise<string | null> => {
+        try {
+            const response = await fetchAPI(`/edrm-storage/files/${fileId}/download-url`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ expiresIn: 3600 }) // 1 heure
+            })
+            if (!response.ok) throw new Error("Erreur lors de la récupération de l'URL")
+            const data = await response.json()
+            return data.data.downloadUrl
+        } catch (error) {
+            console.error('Erreur lors de la récupération du CV:', error)
+            return null
+        }
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -453,6 +503,7 @@ export default function AdminCandidatesPage() {
                                                 <TableHead>Ville</TableHead>
                                                 <TableHead>Expérience</TableHead>
                                                 <TableHead>Compétences</TableHead>
+                                                <TableHead>CV</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
                                             </TableRow>
                                         </TableHeader>
@@ -460,12 +511,12 @@ export default function AdminCandidatesPage() {
                                             {candidates.map((candidate) => (
                                                 <TableRow key={candidate._id}>
                                                     <TableCell className="font-medium">
-                                                        {candidate.contact.lastname}
+                                                        {candidate.contact?.lastname}
                                                     </TableCell>
-                                                    <TableCell>{candidate.contact.firstname}</TableCell>
-                                                    <TableCell>{candidate.contact.email}</TableCell>
-                                                    <TableCell>{candidate.contact.phone}</TableCell>
-                                                    <TableCell>{candidate.contact.city}</TableCell>
+                                                    <TableCell>{candidate.contact?.firstname}</TableCell>
+                                                    <TableCell>{candidate.contact?.email}</TableCell>
+                                                    <TableCell>{candidate.contact?.phone}</TableCell>
+                                                    <TableCell>{candidate.contact?.city}</TableCell>
                                                     <TableCell>
                                                         <div className="flex flex-col">
                                                             <span className="text-sm font-medium">{candidate.experienceLevel}</span>
@@ -480,6 +531,28 @@ export default function AdminCandidatesPage() {
                                                                 </span>
                                                             ))}
                                                         </div>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm"
+                                                            onClick={async () => {
+                                                                const application = await fetchJobApplication(candidate._id)
+                                                                if (application && application.documents?.length > 0) {
+                                                                    // Récupérer l'URL de téléchargement du premier document
+                                                                    const cvUrl = await fetchCVUrl(application.documents[0].fileId)
+                                                                    if (cvUrl) {
+                                                                        window.open(cvUrl, "_blank")
+                                                                    } else {
+                                                                        alert("Erreur lors de la récupération du CV")
+                                                                    }
+                                                                } else {
+                                                                    alert("Aucun CV téléchargé")
+                                                                }
+                                                            }}
+                                                        >
+                                                            Voir CV
+                                                        </Button>
                                                     </TableCell>
                                                     <TableCell className="text-right">
                                                         <div className="flex justify-end gap-2">
