@@ -1,36 +1,261 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portail Interne - Monorepo
 
-## Getting Started
+Ce projet est un monorepo contenant le frontend Next.js et l'API Express du portail interne.
 
-First, run the development server:
+## Structure du projet
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+internal-portal-monorepo/
+├── apps/
+│   ├── frontend/          # Application Next.js
+│   └── api/               # API Express
+├── packages/
+│   └── shared/            # Code partagé entre frontend et API
+│       ├── src/
+│       │   ├── types/     # Types TypeScript partagés
+│       │   ├── utils/     # Utilitaires partagés
+│       │   └── config/    # Configuration partagée
+│       └── package.json
+├── package.json           # Configuration du workspace
+└── tsconfig.json         # Configuration TypeScript racine
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts disponibles
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts du workspace (racine)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# Développement - Lance les deux apps en parallèle
+npm run dev
 
-## Learn More
+# Développement - Lance seulement l'API
+npm run dev:api
 
-To learn more about Next.js, take a look at the following resources:
+# Développement - Lance seulement le frontend
+npm run dev:frontend
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Build - Compile les deux apps
+npm run build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Build - Compile seulement l'API
+npm run build:api
 
-## Deploy on Vercel
+# Build - Compile seulement le frontend
+npm run build:frontend
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Production - Lance les deux apps
+npm start
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Linting
+npm run lint
+
+# Vérification des types
+npm run type-check
+
+# Nettoyage
+npm run clean
+
+# Installation de toutes les dépendances
+npm run install:all
+```
+
+### Scripts individuels
+
+Chaque app peut être gérée individuellement :
+
+```bash
+# Dans apps/frontend/
+npm run dev
+npm run build
+npm run start
+npm run lint
+
+# Dans apps/api/
+npm run dev
+npm run build
+npm run start
+```
+
+## Configuration partagée
+
+### Types partagés
+
+Les types sont définis dans `packages/shared/src/types/` et peuvent être importés dans les deux apps :
+
+```typescript
+import { User, Project, Asset } from '@shared/types';
+```
+
+### Utilitaires partagés
+
+Les utilitaires sont dans `packages/shared/src/utils/` :
+
+```typescript
+import { formatDate, formatCurrency, isValidEmail } from '@shared/utils';
+```
+
+### Configuration partagée
+
+Les constantes et configurations sont dans `packages/shared/src/config/` :
+
+```typescript
+import { STATUS, PRIORITY, ERROR_CODES } from '@shared/config';
+```
+
+## Développement
+
+### Prérequis
+
+- Node.js >= 18.0.0
+- npm >= 9.0.0
+
+### Installation
+
+```bash
+# Installation de toutes les dépendances
+npm run install:all
+```
+
+### Développement local
+
+```bash
+# Lance les deux apps en mode développement
+npm run dev
+```
+
+- Frontend : http://localhost:3000
+- API : http://localhost:3001 (ou port configuré)
+
+### Build et déploiement
+
+```bash
+# Build de production
+npm run build
+
+# Lancement en production
+npm start
+```
+
+### Déploiement Upsun
+
+Le projet est configuré pour être déployé sur Upsun avec deux applications :
+
+- **Frontend** : Route principale (`https://votre-domaine.com/`)
+- **API** : Sous-domaine API (`https://api.votre-domaine.com/`)
+
+```bash
+# Déploiement complet
+npm run deploy
+
+# Déploiement d'une app spécifique
+npm run deploy:api
+npm run deploy:frontend
+
+# Vérification du statut
+npm run upsun:status
+
+# Consultation des logs
+npm run upsun:logs
+```
+
+Voir [UPSUN_DEPLOYMENT.md](./UPSUN_DEPLOYMENT.md) pour plus de détails.
+
+## Architecture
+
+### Frontend (Next.js)
+
+- **Framework** : Next.js 15 avec App Router
+- **UI** : shadcn/ui + Tailwind CSS
+- **Authentification** : Azure AD avec middleware
+- **API** : Appels vers l'API Express via `fetchAPI`
+
+### API (Express)
+
+- **Framework** : Express.js avec TypeScript
+- **Base de données** : MongoDB avec Mongoose
+- **Authentification** : JWT + Azure AD
+- **Modules** : Architecture modulaire avec routes, models, etc.
+
+### Package partagé
+
+- **Types** : Types TypeScript communs
+- **Utils** : Fonctions utilitaires (formatage, validation, etc.)
+- **Config** : Constantes et configuration partagée
+
+## Conventions
+
+### Nommage
+
+- **Fichiers** : kebab-case (`user-info-card.tsx`)
+- **Composants** : PascalCase (`UserInfoCard`)
+- **Fonctions** : camelCase (`getUserInfo`)
+- **Hooks** : camelCase avec préfixe `use` (`useAuth`)
+
+### Imports
+
+- Utiliser les alias `@/*` pour le code local
+- Utiliser `@shared/*` pour le code partagé
+- Éviter les imports relatifs complexes
+
+### Structure des composants
+
+```typescript
+// Import des types partagés
+import { User, Project } from '@shared/types';
+
+// Import des utilitaires partagés
+import { formatDate, formatCurrency } from '@shared/utils';
+
+// Import des composants locaux
+import { Button } from '@/components/ui/button';
+```
+
+## Déploiement
+
+### Variables d'environnement
+
+Créer les fichiers `.env` nécessaires dans chaque app :
+
+- `apps/frontend/.env.local`
+- `apps/api/.env`
+
+### Build de production
+
+```bash
+# Build complet
+npm run build
+
+# Ou build individuel
+npm run build:api
+npm run build:frontend
+```
+
+## Maintenance
+
+### Mise à jour des dépendances
+
+```bash
+# Mise à jour dans le workspace
+npm update
+
+# Mise à jour dans une app spécifique
+npm update --workspace=apps/frontend
+npm update --workspace=apps/api
+```
+
+### Ajout de nouvelles dépendances
+
+```bash
+# Dépendance pour le frontend
+npm install package-name --workspace=apps/frontend
+
+# Dépendance pour l'API
+npm install package-name --workspace=apps/api
+
+# Dépendance partagée
+npm install package-name --workspace=packages/shared
+```
+
+## Support
+
+Pour toute question ou problème, consulter la documentation de chaque app ou contacter l'équipe de développement.
