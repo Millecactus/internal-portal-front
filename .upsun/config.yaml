@@ -59,9 +59,11 @@ applications:
         set -eux
         npm install --legacy-peer-deps
         npm run build
-        # S'assurer que les images statiques sont copiées
-        echo "Images statiques disponibles:"
+        # Vérifier que les images statiques sont bien présentes
+        echo "Vérification des images statiques:"
         ls -la public/ || echo "Pas de répertoire public"
+        echo "Vérification du build Next.js:"
+        ls -la .next/ || echo "Pas de répertoire .next"
       deploy: |
         set -eux
         echo "🚀 Frontend déployé avec succès"
