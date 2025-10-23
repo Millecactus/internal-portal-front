@@ -9,15 +9,11 @@ applications:
       root: apps/api
     build:
       flavor: none
-      commands:
-        - npm ci
-        - npm run build
     web:
       commands:
         start: npm start
       upstream:
         socket_family: tcp
-        socket_protocol: http
       locations:
         "/":
           passthru: true
@@ -47,15 +43,11 @@ applications:
       root: apps/frontend
     build:
       flavor: none
-      commands:
-        - npm ci
-        - npm run build
     web:
       commands:
         start: npm start
       upstream:
         socket_family: tcp
-        socket_protocol: http
       locations:
         "/":
           passthru: true
