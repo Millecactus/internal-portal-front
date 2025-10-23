@@ -35,6 +35,9 @@
         "concurrently": "^8.2.2",
         "typescript": "^5.7.2"
     },
+    "dependencies": {
+        "@programisto/endurance-core": "^1.1.14"
+    },
     "engines": {
         "node": ">=18.0.0",
         "npm": ">=9.0.0"
