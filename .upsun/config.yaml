@@ -44,17 +44,24 @@ applications:
       flavor: none
     web:
       commands:
-        start: npm start
+        start: npx next start -p $PORT
       upstream:
         socket_family: tcp
       locations:
         "/":
           passthru: true
+    mounts:
+      "/.npm":
+        source: "storage"
+        source_path: "npm"
     hooks:
       build: |
         set -eux
         npm install --legacy-peer-deps
         npm run build
+        # S'assurer que les images statiques sont copiées
+        echo "Images statiques disponibles:"
+        ls -la public/ || echo "Pas de répertoire public"
       deploy: |
         set -eux
         echo "🚀 Frontend déployé avec succès"

@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Configuration pour les images statiques
+  assetPrefix: process.env.NODE_ENV === 'production' ? '' : '',
+  // S'assurer que les images statiques sont servies correctement
+  trailingSlash: false,
 };
 
 export default nextConfig;
