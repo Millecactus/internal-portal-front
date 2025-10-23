@@ -31,7 +31,7 @@ applications:
       build: |
         set -eux
         cd ../../
-        npm ci
+        npm install
         npm run build:api
       deploy: |
         set -eux
@@ -56,7 +56,7 @@ applications:
       build: |
         set -eux
         cd ../../
-        npm ci
+        npm install
         npm run build:frontend
       deploy: |
         set -eux
