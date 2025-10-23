@@ -11,7 +11,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: npm start
+        start: cd ../.. && npm run start:api
       upstream:
         socket_family: tcp
       locations:
@@ -30,8 +30,9 @@ applications:
     hooks:
       build: |
         set -eux
+        cd ../../
         npm ci
-        npm run build
+        npm run build:api
       deploy: |
         set -eux
         echo "🚀 API déployée avec succès"
@@ -45,7 +46,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: npm start
+        start: cd ../.. && npm run start:frontend
       upstream:
         socket_family: tcp
       locations:
@@ -54,8 +55,9 @@ applications:
     hooks:
       build: |
         set -eux
+        cd ../../
         npm ci
-        npm run build
+        npm run build:frontend
       deploy: |
         set -eux
         echo "🚀 Frontend déployé avec succès"
