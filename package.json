@@ -3,28 +3,21 @@
     "version": "1.0.0",
     "private": true,
     "description": "Monorepo pour le portail interne avec frontend Next.js et API Express",
-    "workspaces": [
-        "apps/*",
-        "packages/*"
-    ],
     "scripts": {
-        "dev": "concurrently --kill-others-on-fail --prefix-colors \"cyan,magenta\" \"npm run dev:api\" \"npm run dev:frontend\"",
-        "dev:api": "npm run dev --workspace=apps/api",
-        "dev:frontend": "npm run dev --workspace=apps/frontend",
-        "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/frontend",
-        "build:api": "npm run build --workspace=apps/api",
-        "build:frontend": "npm run build --workspace=apps/frontend",
-        "start": "concurrently --kill-others-on-fail --prefix-colors \"cyan,magenta\" \"npm run start:api\" \"npm run start:frontend\"",
-        "start:api": "npm run start --workspace=apps/api",
-        "start:frontend": "npm run start --workspace=apps/frontend",
-        "lint": "npm run lint --workspace=apps/frontend",
-        "lint:fix": "npm run lint:fix --workspace=apps/frontend",
-        "type-check": "npm run type-check --workspace=apps/api && npm run type-check --workspace=apps/frontend",
-        "clean": "npm run clean --workspace=apps/api && npm run clean --workspace=apps/frontend",
-        "install:all": "npm install && npm install --workspace=apps/api && npm install --workspace=apps/frontend",
-        "shared:build": "npm run build --workspace=packages/shared",
-        "shared:dev": "npm run dev --workspace=packages/shared",
-        "shared:clean": "npm run clean --workspace=packages/shared",
+        "dev": "concurrently --kill-others-on-fail --prefix-colors \"cyan,magenta\" \"npm run dev --prefix=apps/api\" \"npm run dev --prefix=apps/frontend\"",
+        "dev:api": "npm run dev --prefix=apps/api",
+        "dev:frontend": "npm run dev --prefix=apps/frontend",
+        "build": "npm run build --prefix=apps/api && npm run build --prefix=apps/frontend",
+        "build:api": "npm run build --prefix=apps/api",
+        "build:frontend": "npm run build --prefix=apps/frontend",
+        "start": "concurrently --kill-others-on-fail --prefix-colors \"cyan,magenta\" \"npm run start --prefix=apps/api\" \"npm run start --prefix=apps/frontend\"",
+        "start:api": "npm run start --prefix=apps/api",
+        "start:frontend": "npm run start --prefix=apps/frontend",
+        "lint": "npm run lint --prefix=apps/frontend",
+        "lint:fix": "npm run lint:fix --prefix=apps/frontend",
+        "type-check": "npm run type-check --prefix=apps/api && npm run type-check --prefix=apps/frontend",
+        "clean": "npm run clean --prefix=apps/api && npm run clean --prefix=apps/frontend",
+        "install:all": "npm install --prefix=apps/api && npm install --prefix=apps/frontend",
         "deploy": "upsun deploy",
         "deploy:api": "upsun deploy --app=api",
         "deploy:frontend": "upsun deploy --app=frontend",
@@ -32,11 +25,7 @@
         "upsun:logs": "upsun logs"
     },
     "devDependencies": {
-        "concurrently": "^8.2.2",
-        "typescript": "^5.7.2"
-    },
-    "dependencies": {
-        "@programisto/endurance-core": "^1.1.14"
+        "concurrently": "^8.2.2"
     },
     "engines": {
         "node": ">=18.0.0",

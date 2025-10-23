@@ -1,8 +1,7 @@
-# Configuration Upsun pour le monorepo Portail Interne
-# Fusion des deux applications (API + Frontend) en un seul projet
+# Configuration Upsun simplifiée - Chaque app gère ses propres dépendances
 
 applications:
-  # Application API (Express)
+  # Application API (Express) - Déploiement simple
   api:
     type: nodejs:22
     source:
@@ -11,7 +10,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: cd ../.. && yarn start:api
+        start: npm start
       upstream:
         socket_family: tcp
       locations:
@@ -30,15 +29,13 @@ applications:
     hooks:
       build: |
         set -eux
-        cd ../../
-        rm -rf node_modules package-lock.json yarn.lock
-        yarn install
-        yarn build:api
+        npm install
+        npm run build
       deploy: |
         set -eux
         echo "🚀 API déployée avec succès"
 
-  # Application Frontend (Next.js)
+  # Application Frontend (Next.js) - Déploiement simple
   frontend:
     type: nodejs:22
     source:
@@ -47,7 +44,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: cd ../.. && yarn start:frontend
+        start: npm start
       upstream:
         socket_family: tcp
       locations:
@@ -56,10 +53,8 @@ applications:
     hooks:
       build: |
         set -eux
-        cd ../../
-        rm -rf node_modules package-lock.json yarn.lock
-        yarn install
-        yarn build:frontend
+        npm install
+        npm run build
       deploy: |
         set -eux
         echo "🚀 Frontend déployé avec succès"

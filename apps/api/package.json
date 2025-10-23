@@ -46,7 +46,7 @@
     "nodemon": "^3.1.4",
     "supertest": "^3.0.0",
     "ts-node": "^10.0.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.9.3"
   },
   "repository": {
     "type": "git",
