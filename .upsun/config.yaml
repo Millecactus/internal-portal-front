@@ -11,7 +11,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: cd ../.. && npm run start:api
+        start: cd ../.. && yarn start:api
       upstream:
         socket_family: tcp
       locations:
@@ -31,10 +31,9 @@ applications:
       build: |
         set -eux
         cd ../../
-        rm -rf node_modules package-lock.json
-        npm cache clean --force
-        npm install
-        npm run build:api
+        rm -rf node_modules package-lock.json yarn.lock
+        yarn install
+        yarn build:api
       deploy: |
         set -eux
         echo "🚀 API déployée avec succès"
@@ -48,7 +47,7 @@ applications:
       flavor: none
     web:
       commands:
-        start: cd ../.. && npm run start:frontend
+        start: cd ../.. && yarn start:frontend
       upstream:
         socket_family: tcp
       locations:
@@ -58,10 +57,9 @@ applications:
       build: |
         set -eux
         cd ../../
-        rm -rf node_modules package-lock.json
-        npm cache clean --force
-        npm install
-        npm run build:frontend
+        rm -rf node_modules package-lock.json yarn.lock
+        yarn install
+        yarn build:frontend
       deploy: |
         set -eux
         echo "🚀 Frontend déployé avec succès"
