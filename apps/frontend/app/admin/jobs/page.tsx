@@ -1,17 +1,33 @@
 'use client'
 
-import * as React from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Search, ArrowUpDown, Users, Eye } from "lucide-react"
-import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminHeader } from "@/components/admin-header"
+import { AdminSidebar } from "@/components/admin-sidebar"
 import { AuthGuard } from "@/components/auth-guard"
-import { PERMISSIONS } from "@/lib/roles-utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Pagination, PaginationData } from "@/components/ui/pagination"
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select"
 import {
     SidebarInset,
     SidebarProvider,
 } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import {
     Table,
     TableBody,
@@ -20,28 +36,12 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { fetchAPI } from "@/lib/api-request-utils"
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-    DialogFooter,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
-import { Pagination, PaginationData } from "@/components/ui/pagination"
+import { fetchAPI } from "@/lib/api-request-utils"
+import { PERMISSIONS } from "@/lib/roles-utils"
 import Editor from "@monaco-editor/react"
+import { ArrowUpDown, Eye, Pencil, Plus, Search, Trash2, Users } from "lucide-react"
+import * as React from "react"
 
 interface Job {
     _id: string
@@ -56,6 +56,7 @@ interface Job {
     applications: string[]
     minSalary?: number
     maxSalary?: number
+    alternance: AlternanceType
     applicationsCount: {
         total: number
         [key: string]: number
@@ -77,7 +78,8 @@ enum ContractType {
     CDI = 'CDI',
     CDD = 'CDD',
     FREELANCE = 'FREELANCE',
-    INTERNSHIP = 'STAGE'
+    INTERNSHIP = 'STAGE',
+    ALTERNANCE = 'ALTERNANCE'
 }
 
 enum WorkMode {
@@ -90,6 +92,12 @@ enum ExperienceLevel {
     JUNIOR = 'JUNIOR',
     CONFIRMED = 'CONFIRMED',
     SENIOR = 'SENIOR'
+}
+
+enum AlternanceType {
+    NONE = 'AUCUNE',
+    POSSIBLE = 'POSSIBLE',
+    REQUIRED = 'REQUISE'
 }
 
 export default function AdminJobsPage() {
@@ -122,7 +130,8 @@ export default function AdminJobsPage() {
         requiredSkills: [] as string[],
         status: JobStatus.Draft,
         minSalary: undefined as number | undefined,
-        maxSalary: undefined as number | undefined
+        maxSalary: undefined as number | undefined,
+        alternance: AlternanceType.NONE
     })
 
     React.useEffect(() => {
@@ -173,7 +182,8 @@ export default function AdminJobsPage() {
                     requiredSkills: [],
                     status: JobStatus.Draft,
                     minSalary: undefined,
-                    maxSalary: undefined
+                    maxSalary: undefined,
+                    alternance: AlternanceType.NONE
                 })
             }
         } catch (error) {
@@ -265,6 +275,19 @@ export default function AdminJobsPage() {
                 return 'Fermé'
             default:
                 return status
+        }
+    }
+
+    const getAlternanceLabel = (alternance: AlternanceType) => {
+        switch (alternance) {
+            case AlternanceType.NONE:
+                return 'Aucune'
+            case AlternanceType.POSSIBLE:
+                return 'Possible'
+            case AlternanceType.REQUIRED:
+                return 'Requis'
+            default:
+                return alternance
         }
     }
 
@@ -381,6 +404,7 @@ export default function AdminJobsPage() {
                                                             <SelectItem value={ContractType.CDD}>CDD</SelectItem>
                                                             <SelectItem value={ContractType.INTERNSHIP}>Stage</SelectItem>
                                                             <SelectItem value={ContractType.FREELANCE}>Freelance</SelectItem>
+                                                            <SelectItem value={ContractType.ALTERNANCE}>Alternance</SelectItem>
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
@@ -464,6 +488,22 @@ export default function AdminJobsPage() {
                                                         </SelectContent>
                                                     </Select>
                                                 </div>
+                                                <div className="space-y-2">
+                                                    <Label htmlFor="alternance">Alternance</Label>
+                                                    <Select
+                                                        value={newJob.alternance}
+                                                        onValueChange={(value) => setNewJob({ ...newJob, alternance: value as AlternanceType })}
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Sélectionner le type d'alternance" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value={AlternanceType.NONE}>Aucune</SelectItem>
+                                                            <SelectItem value={AlternanceType.POSSIBLE}>Possible</SelectItem>
+                                                            <SelectItem value={AlternanceType.REQUIRED}>Requis</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
                                                 <div className="flex justify-end gap-2">
                                                     <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                                                         Annuler
@@ -529,6 +569,7 @@ export default function AdminJobsPage() {
                                                 <TableHead>Type de contrat</TableHead>
                                                 <TableHead>Mode de travail</TableHead>
                                                 <TableHead>Niveau d'expérience</TableHead>
+                                                <TableHead>Alternance</TableHead>
                                                 <TableHead>Statut</TableHead>
                                                 <TableHead>Candidats</TableHead>
                                                 <TableHead className="text-right">Actions</TableHead>
@@ -542,6 +583,17 @@ export default function AdminJobsPage() {
                                                     <TableCell>{formatEnum(job.contractType)}</TableCell>
                                                     <TableCell>{formatEnum(job.workMode)}</TableCell>
                                                     <TableCell>{formatEnum(job.experienceLevel)}</TableCell>
+                                                    <TableCell>
+                                                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                                            job.alternance === AlternanceType.REQUIRED
+                                                                ? 'bg-blue-100 text-blue-800'
+                                                                : job.alternance === AlternanceType.POSSIBLE
+                                                                    ? 'bg-yellow-100 text-yellow-800'
+                                                                    : 'bg-gray-100 text-gray-800'
+                                                        }`}>
+                                                            {getAlternanceLabel(job.alternance)}
+                                                        </span>
+                                                    </TableCell>
                                                     <TableCell>
                                                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${job.status === 'PUBLISHED'
                                                             ? 'bg-green-100 text-green-800'
@@ -755,6 +807,22 @@ export default function AdminJobsPage() {
                                                                                     <SelectItem value={JobStatus.Draft}>Brouillon</SelectItem>
                                                                                     <SelectItem value={JobStatus.Published}>Publié</SelectItem>
                                                                                     <SelectItem value={JobStatus.Closed}>Fermé</SelectItem>
+                                                                                </SelectContent>
+                                                                            </Select>
+                                                                        </div>
+                                                                        <div className="space-y-2">
+                                                                            <Label htmlFor="edit-alternance">Alternance</Label>
+                                                                            <Select
+                                                                                value={selectedJob?.alternance || AlternanceType.NONE}
+                                                                                onValueChange={(value) => setSelectedJob(selectedJob ? { ...selectedJob, alternance: value as AlternanceType } : null)}
+                                                                            >
+                                                                                <SelectTrigger>
+                                                                                    <SelectValue placeholder="Sélectionner le type d'alternance" />
+                                                                                </SelectTrigger>
+                                                                                <SelectContent>
+                                                                                    <SelectItem value={AlternanceType.NONE}>Aucune</SelectItem>
+                                                                                    <SelectItem value={AlternanceType.POSSIBLE}>Possible</SelectItem>
+                                                                                    <SelectItem value={AlternanceType.REQUIRED}>Requis</SelectItem>
                                                                                 </SelectContent>
                                                                             </Select>
                                                                         </div>

@@ -1,7 +1,7 @@
-import { EnduranceRouter, EnduranceAuthMiddleware, type SecurityOptions } from '@programisto/endurance-core';
-import UserAdmin from '../models/user-admin.model.js';
-import Role from '../models/role.model.js';
+import { EnduranceAuthMiddleware, EnduranceRouter, type SecurityOptions } from '@programisto/endurance-core';
 import Group from '../../groups/models/group.model.js';
+import Role from '../models/role.model.js';
+import UserAdmin from '../models/user-admin.model.js';
 import office365Service from '../services/office365.service.js';
 
 class UserAdminRouter extends EnduranceRouter {

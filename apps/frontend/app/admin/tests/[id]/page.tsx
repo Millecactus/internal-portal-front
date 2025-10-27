@@ -1,22 +1,29 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { fetchAPI } from "@/lib/api-request-utils";
+import { AdminHeader } from "@/components/admin-header";
+import { AdminSidebar } from "@/components/admin-sidebar";
+import { AuthGuard } from "@/components/auth-guard";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Dialog,
-    DialogTrigger,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogFooter,
     DialogClose,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle
 } from "@/components/ui/dialog";
-import { Pencil, Trash2, Filter, ChevronDown, Check, SortAsc, Search, UserPlus, Send, Eye, Loader2, ChevronUp, ChevronDown as ChevronDownIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { QuestionDisplay } from "@/components/ui/question-display";
 import {
     Select,
     SelectContent,
@@ -24,14 +31,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    DropdownMenu,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import {
     Table,
     TableBody,
@@ -40,14 +40,12 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AdminSidebar } from "@/components/admin-sidebar";
-import { AdminHeader } from "@/components/admin-header";
-import { SidebarInset } from "@/components/ui/sidebar";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { AuthGuard } from "@/components/auth-guard";
+import { Textarea } from "@/components/ui/textarea";
+import { fetchAPI } from "@/lib/api-request-utils";
 import { PERMISSIONS } from "@/lib/roles-utils";
-import { QuestionDisplay } from "@/components/ui/question-display";
+import { Check, ChevronDown, ChevronDown as ChevronDownIcon, ChevronUp, Eye, Filter, Loader2, Pencil, Search, Send, SortAsc, Trash2, UserPlus } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 interface Category {
     _id: string;
@@ -233,6 +231,141 @@ export default function TestDetailsPage() {
         score: 0,
         comment: "",
     });
+    const [totalTime, setTotalTime] = useState(0);
+
+    // Fonctions utilitaires pour le temps total
+    const calculateTotalTime = (questions: any[]) => {
+        return questions.reduce((total, question) => {
+            return total + (question.time || 0);
+        }, 0);
+    };
+
+    const formatTime = (seconds: number) => {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const remainingSeconds = seconds % 60;
+        
+        if (hours > 0) {
+            return `${hours}h ${minutes}m ${remainingSeconds}s`;
+        } else if (minutes > 0) {
+            return `${minutes}m ${remainingSeconds}s`;
+        } else {
+            return `${remainingSeconds}s`;
+        }
+    };
+
+    // Fonction utilitaire pour classer les catégories
+    const getCategoryType = (categoryName: string): 'frontend' | 'backend' | 'other' => {
+        const name = categoryName.toLowerCase();
+        
+        if (name.includes('front') || name.includes('frontend') || 
+            name.includes('react') || name.includes('vue') || 
+            name.includes('angular') || name.includes('javascript') ||
+            name.includes('typescript') ||name.includes('') ||
+            name.includes('css') || name.includes('html') ||
+            name.includes('ui / ux') || name.includes('interface')) {
+            return 'frontend';
+        } else if (name.includes('back') || name.includes('backend') || 
+                    name.includes('api') || name.includes('server') ||
+                    name.includes('database') || name.includes('node') ||
+                    name.includes('python') || name.includes('java') ||
+                    name.includes('php') || name.includes('sql') ||
+                    name.includes('api rest') || name.includes('test unitaires et d\'intégration java ') ||
+                    name.includes('design pattern') || name.includes('docker') ||
+                    name.includes('sécurité applicative') ||
+                    name.includes('express') || name.includes('spring')) {
+            return 'backend';
+        }
+        
+        return 'other';
+    };
+
+    // Fonctions pour calculer les sous-scores front-end et back-end
+    const calculateSubScores = (responses: any[], questions: any[], test: Test) => {
+        console.log('=== DEBUG calculateSubScores ===');
+        console.log('responses:', responses);
+        console.log('questions:', questions);
+        console.log('test:', test);
+        console.log('categories:', categories);
+        
+        if (!responses || !questions || !test) {
+            console.log('Données manquantes - retour de valeurs par défaut');
+            return { frontend: 0, backend: 0, frontendMax: 0, backendMax: 0 };
+        }
+
+        let backendScore = 0;
+        let backendMax = 0;
+
+        // Debug: collecter les noms de catégories pour diagnostic
+        const categoryNames = new Set<string>();
+
+        responses.forEach((response, index) => {
+            console.log(`\n--- Traitement réponse ${index + 1} ---`);
+            console.log('response.questionId:', response.questionId);
+            
+            const question = questions.find(q => q._id === response.questionId);
+            console.log('question trouvée:', question);
+            if (!question) {
+                console.log('Question non trouvée pour response.questionId:', response.questionId);
+                return;
+            }
+
+            // Trouver la catégorie de la question via les catégories du test
+            // Puisque test.categories contient les catégories associées au test
+            // et que toutes les questions du test partagent ces catégories,
+            // on va utiliser une approche différente
+            
+            // Pour l'instant, on va classer toutes les questions C# comme backend
+            // car c'est un test C# (backend)
+            const isBackendQuestion = question.instruction.toLowerCase().includes('c#') || 
+                                    question.instruction.toLowerCase().includes('.net') ||
+                                    question.instruction.toLowerCase().includes('api') ||
+                                    question.instruction.toLowerCase().includes('rest') ||
+                                    question.instruction.toLowerCase().includes('grpc') ||
+                                    question.instruction.toLowerCase().includes('websocket') ||
+                                    question.instruction.toLowerCase().includes('rabbitmq') ||
+                                    question.instruction.toLowerCase().includes('nservicebus');
+            
+            console.log('Question C#/Backend détectée:', isBackendQuestion);
+            
+            // Pour simplifier, on considère que toutes les questions de ce test C# sont backend
+            const categoryType = isBackendQuestion ? 'backend' : 'other';
+            const score = response.score || 0;
+            const maxScore = question.maxScore || 0;
+
+            // Debug: afficher la classification de chaque question
+            console.log(`Question: "${question.instruction.substring(0, 50)}..." -> Type: ${categoryType}`);
+            console.log(`Score: ${score}/${maxScore}`);
+
+            if (categoryType === 'backend') {
+                backendScore += score;
+                backendMax += maxScore;
+                console.log('Ajouté au backend');
+            } else {
+                console.log('Question non classée (other)');
+            }
+        });
+
+        // Debug: afficher les catégories trouvées
+        if (categoryNames.size > 0) {
+            console.log('Catégories trouvées dans le test:', Array.from(categoryNames));
+        }
+
+        return { frontend: 0, backend: backendScore, frontendMax: 0, backendMax };
+    };
+
+    const formatSubScore = (score: number, maxScore: number) => {
+        if (maxScore === 0) return "0%";
+        return `${Math.round((score / maxScore) * 100)}%`;
+    };
+
+    // useEffect pour calculer le temps total
+    useEffect(() => {
+        if (questions && questions.length > 0) {
+            const total = calculateTotalTime(questions);
+            setTotalTime(total);
+        }
+    }, [questions]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -634,6 +767,12 @@ export default function TestDetailsPage() {
                                                     <dd className="mt-1 text-sm text-foreground">{test.targetJobName}</dd>
                                                 </div>
                                                 <div>
+                                                    <dt className="text-sm font-medium text-muted-foreground">Temps total</dt>
+                                                    <dd className="mt-1 text-sm text-foreground">
+                                                        {formatTime(totalTime)}
+                                                    </dd>
+                                                    </div>
+                                                <div>
                                                     <dt className="text-sm font-medium text-muted-foreground">Niveau</dt>
                                                     <dd className="mt-1 text-sm text-foreground">
                                                         {SENIORITY_LEVELS.find(lvl => lvl.value === test.seniorityLevel)?.label || test.seniorityLevel}
@@ -783,10 +922,31 @@ export default function TestDetailsPage() {
                                                             </TableCell>
                                                             <TableCell className="px-4 py-3">
                                                                 {candidate.score !== undefined && candidate.maxScore !== undefined ? (
-                                                                    <>
-                                                                        {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
-                                                                        <span className="text-xs text-muted-foreground"> ({candidate.score} sur {candidate.maxScore})</span>
-                                                                    </>
+                                                                    <div className="space-y-1">
+                                                                        <div className="font-medium">
+                                                                            {Math.ceil((candidate.score / candidate.maxScore) * 100)}%
+                                                                            <span className="text-xs text-muted-foreground ml-1">
+                                                                                ({candidate.score} sur {candidate.maxScore})
+                                                                            </span>
+                                                                        </div>
+                                                                        {(() => {
+                                                                            console.log('=== DEBUG affichage sous-scores ===');
+                                                                            console.log('candidate:', candidate);
+                                                                            console.log('candidate.responses:', candidate.responses);
+                                                                            console.log('questions length:', questions.length);
+                                                                            console.log('test:', test);
+                                                                            
+                                                                            const subScores = calculateSubScores(candidate.responses || [], questions, test);
+                                                                            console.log('subScores calculés:', subScores);
+                                                                            
+                                                                            return (
+                                                                                <div className="text-xs text-muted-foreground space-y-0.5">
+                                                                                    <div>Front-end: {formatSubScore(subScores.frontend, subScores.frontendMax)}</div>
+                                                                                    <div>Back-end: {formatSubScore(subScores.backend, subScores.backendMax)}</div>
+                                                                                </div>
+                                                                            );
+                                                                        })()}
+                                                                    </div>
                                                                 ) : "-"}
                                                             </TableCell>
                                                             <TableCell className="px-4 py-3">
@@ -1471,6 +1631,40 @@ export default function TestDetailsPage() {
                                 <DialogTitle>Détail du test</DialogTitle>
                             </DialogHeader>
                             <div className="space-y-4 max-h-[70vh] overflow-y-auto">
+                                {/* Résumé des sous-scores */}
+                                {selectedResult?.responses && selectedResult.responses.length > 0 && (
+                                    <div className="bg-gray-50 p-4 rounded-lg mb-4">
+                                        <h3 className="font-semibold mb-2">Résumé des scores</h3>
+                                        <div className="grid grid-cols-2 gap-4">
+                                            {(() => {
+                                                const subScores = calculateSubScores(selectedResult.responses, questions, test);
+                                                return (
+                                                    <>
+                                                        <div>
+                                                            <div className="text-sm text-gray-600">Front-end</div>
+                                                            <div className="text-lg font-semibold">
+                                                                {formatSubScore(subScores.frontend, subScores.frontendMax)}
+                                                                <span className="text-sm text-gray-500 ml-1">
+                                                                    ({subScores.frontend}/{subScores.frontendMax})
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div className="text-sm text-gray-600">Back-end</div>
+                                                            <div className="text-lg font-semibold">
+                                                                {formatSubScore(subScores.backend, subScores.backendMax)}
+                                                                <span className="text-sm text-gray-500 ml-1">
+                                                                    ({subScores.backend}/{subScores.backendMax})
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                );
+                                            })()}
+                                        </div>
+                                    </div>
+                                )}
+                                
                                 {selectedResult?.responses && selectedResult.responses.length > 0 ? (
                                     selectedResult.responses.map((resp, idx) => {
                                         const question = questions.find(q => q._id === resp.questionId);
