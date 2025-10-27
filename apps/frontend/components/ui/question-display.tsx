@@ -1,17 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import katex from "katex";
-import "katex/dist/katex.min.css";
-import CodeMirror from '@uiw/react-codemirror';
-import { php } from '@codemirror/lang-php';
-import { javascript } from '@codemirror/lang-javascript';
-import { python } from '@codemirror/lang-python';
-import { java } from '@codemirror/lang-java';
 import { cpp } from '@codemirror/lang-cpp';
+import { java } from '@codemirror/lang-java';
+import { javascript } from '@codemirror/lang-javascript';
 import { markdown } from '@codemirror/lang-markdown';
+import { php } from '@codemirror/lang-php';
+import { python } from '@codemirror/lang-python';
 import { sql } from '@codemirror/lang-sql';
 import { csharp } from '@replit/codemirror-lang-csharp';
+import CodeMirror from '@uiw/react-codemirror';
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import React, { useEffect, useState } from 'react';
 
 interface QuestionDisplayProps {
     content: string;
@@ -54,8 +54,23 @@ const getLanguageExtension = (language: string) => {
     }
 };
 
+// Fonction pour nettoyer le contenu des balises indésirables
+const cleanContent = (content: string): string => {
+    return content
+        // Nettoyer les balises MathJax malformées
+        .replace(/<MathJax\\[^>]*>/g, '')
+        .replace(/<MathJax[^>]*>/g, '')
+        // Nettoyer d'autres balises HTML indésirables
+        .replace(/<[^>]*>/g, '')
+        // Nettoyer les caractères d'échappement
+        .replace(/\\/g, '')
+        .trim();
+};
+
 // Fonction pour parser le contenu et identifier les blocs LaTeX et code
 const parseContent = (content: string): ContentPart[] => {
+    // Nettoyer le contenu d'abord
+    const cleanedContent = cleanContent(content);
     const parts: ContentPart[] = [];
     let currentIndex = 0;
 
@@ -68,7 +83,7 @@ const parseContent = (content: string): ContentPart[] => {
 
     // Trouver tous les blocs LaTeX
     let match;
-    while ((match = latexRegex.exec(content)) !== null) {
+    while ((match = latexRegex.exec(cleanedContent)) !== null) {
         matches.push({
             type: 'latex',
             start: match.index,
@@ -78,7 +93,7 @@ const parseContent = (content: string): ContentPart[] => {
     }
 
     // Trouver tous les blocs de code
-    while ((match = codeRegex.exec(content)) !== null) {
+    while ((match = codeRegex.exec(cleanedContent)) !== null) {
         matches.push({
             type: 'code',
             start: match.index,
@@ -95,7 +110,7 @@ const parseContent = (content: string): ContentPart[] => {
     matches.forEach((match) => {
         // Ajouter le texte avant le match
         if (currentIndex < match.start) {
-            const textContent = content.slice(currentIndex, match.start);
+            const textContent = cleanedContent.slice(currentIndex, match.start);
             if (textContent.trim()) {
                 parts.push({ type: 'text', content: textContent });
             }
@@ -112,8 +127,8 @@ const parseContent = (content: string): ContentPart[] => {
     });
 
     // Ajouter le texte restant
-    if (currentIndex < content.length) {
-        const textContent = content.slice(currentIndex);
+    if (currentIndex < cleanedContent.length) {
+        const textContent = cleanedContent.slice(currentIndex);
         if (textContent.trim()) {
             parts.push({ type: 'text', content: textContent });
         }
